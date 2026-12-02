@@ -1,0 +1,103 @@
+<!-- @dsCard group="Input" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SearchField · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+</head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>SearchField</span><a href="README.md">Guidelines</a></nav>
+<header class="preview-intro"><h1>SearchField</h1></header>
+<main>
+<section class="example">
+  <h2>Basic usage</h2>
+  <div style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:24px">
+    <div><h3>Search on Enter</h3>
+      <sui-search-field id="basic-search" value="" action="findGuide" semantic-label="Search guides">
+        <sui-text slot="placeholder" text="Search guides" max-lines="1" overflow="Ellipsis"></sui-text>
+      </sui-search-field>
+      <p id="guide-results" role="status">Field guide · Travel guide · Print guide</p>
+    </div>
+    <div><h3>Disabled</h3>
+      <sui-search-field id="disabled-search" value="Field guide" disabled semantic-label="Search guides"></sui-search-field>
+    </div>
+  </div>
+</section>
+<section class="example" id="segmented-filter" data-query>
+  <h2>Search and filter</h2>
+  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px">
+    <sui-search-field id="rule-search" value="" semantic-label="Search rules">
+      <sui-text slot="placeholder" text="Search rules"></sui-text>
+    </sui-search-field>
+    <sui-segment-control size="regular" options="All,Host,IP,App" style="width:280px;max-width:100%"></sui-segment-control>
+  </div>
+  <p class="query-count" role="status"></p><ul class="query-results" aria-label="Matching rules"></ul>
+</section>
+<section class="example">
+  <h2>Style adaptation · Herbarium</h2>
+  <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start; width:100%; max-width:420px; box-sizing:border-box; padding:20px; border-radius:12px; background:#F6EEDD">
+    <sui-text text="Specimen index" text-style="titleLarge" color="#253D31"></sui-text>
+    <sui-search-field id="specimen-search" value="" action="findSpecimen" semantic-label="Find a specimen" corner-radius="12"
+      text-color="#19392C" placeholder-color="#425C4B" background-color="#DCE6D7" focused-color="#CBDCC8">
+      <sui-icon slot="leading-content" src="botanical-leaf.svg" size="20" tint="#315C40"></sui-icon>
+      <sui-text slot="placeholder" text="Find a specimen" max-lines="1" overflow="Ellipsis"></sui-text>
+    </sui-search-field>
+    <p id="specimen-results" style="margin:0;color:#314A3C" role="status">Maidenhair fern · Silver birch · Field maple</p>
+  </div>
+</section>
+</main>
+<script>
+  function showMatches(resultId, names, query) {
+    const matches = names.filter(name => name.toLowerCase().includes(query.trim().toLowerCase()));
+    document.getElementById(resultId).textContent = matches.join(' · ') || 'No matches';
+  }
+  function findGuide(query) {
+    showMatches('guide-results', ['Field guide', 'Travel guide', 'Print guide'], query);
+  }
+  function findSpecimen(query) {
+    showMatches('specimen-results', ['Maidenhair fern', 'Silver birch', 'Field maple'], query);
+  }
+  const actions = { findGuide, findSpecimen };
+  for (const field of document.querySelectorAll('sui-search-field[action]')) {
+    field.addEventListener('search', event => actions[field.getAttribute('action')](event.detail.value));
+  }
+  const rules = [
+    { type: 'Host', name: 'example.org' },
+    { type: 'Host', name: 'docs.example.org' },
+    { type: 'IP', name: '192.0.2.10' },
+    { type: 'App', name: 'Updater' },
+  ];
+
+  for (const example of document.querySelectorAll('[data-query]')) {
+    const search = example.querySelector('sui-search-field');
+    const filter = example.querySelector('sui-segment-control');
+    const count = example.querySelector('.query-count');
+    const list = example.querySelector('.query-results');
+    let keyword = '';
+    let category = 'All';
+
+    function renderResults() {
+      const matches = rules.filter(({ type, name }) =>
+        (category === 'All' || type === category) && name.toLowerCase().includes(keyword),
+      );
+      count.textContent = keyword || category !== 'All'
+        ? `${matches.length} of ${rules.length} rules match`
+        : `${rules.length} rules`;
+      list.replaceChildren(...matches.map(({ type, name }) => {
+        const item = document.createElement('li');
+        item.textContent = `${type} · ${name}`;
+        return item;
+      }));
+    }
+
+    search.addEventListener('value-change', ({ detail }) => {
+      keyword = detail.value.trim().toLowerCase();
+      renderResults();
+    });
+    filter.addEventListener('select', ({ detail }) => {
+      category = detail.value;
+      renderResults();
+    });
+    renderResults();
+  }
+</script></body></html>

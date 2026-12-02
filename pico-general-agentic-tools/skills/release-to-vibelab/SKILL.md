@@ -1,13 +1,23 @@
 ---
 name: release-to-vibelab
-description: Orchestrate one-click VibeLab draft upload or review submission through PICO Auth and Release CLIs. Use when the user asks to upload, publish, or release an app to VibeLab.
+description: Orchestrate VibeLab draft upload or review submission through PICO Auth and Release. Use when the user asks to upload, publish, or release an app to VibeLab. NOT for individual Release commands or login diagnosis — use pico-release-cli or pico-auth-cli.
 license: 'Apache-2.0'
 ---
 
 # Release to VibeLab
 
-Own the end-to-end sequence. Provider Skills own individual CLI usage; bundled references own
-specialized policy. Do not duplicate their detailed contracts here.
+Python scripts: use `pico-env-doctor`'s Python script readiness; retain pins and prepared Python.
+
+Own the end-to-end sequence. Provider Skills own CLI usage; bundled references own specialized policy.
+
+Resolve mode and scope before mutation. Complete preflight/Auth, then Stage 2 source, icon, APK, asset and metadata checks. Stage 3 applies only to private repositories; Stage 4 saves the draft, and Stage 5 handles preview/legal confirmation and the selected submit/wait mode.
+
+## When to Use
+
+- Upload, synchronize, publish, or submit an application to VibeLab.
+- Prepare VibeLab publishing metadata and runtime-media assets as part of an end-to-end release.
+- Resume or monitor a VibeLab draft, review submission, build, or publication workflow.
+- Manage login, repository/configuration/media preparation and publication recovery.
 
 ## When NOT to Use
 
@@ -20,24 +30,26 @@ specialized policy. Do not duplicate their detailed contracts here.
 
 Load each provider only when the workflow reaches its responsibility:
 
-| Need                                    | Provider                                                                      | Load point                                                       |
-| --------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| PICO login and credential state         | [`pico-auth-cli`](../pico-auth-cli/SKILL.md)                                  | Immediately before Stage 1                                       |
-| VibeLab config, drafts, and review      | [`pico-release-cli`](../pico-release-cli/SKILL.md)                            | Before the first Release call in Stage 2                         |
-| Spatial multi-angle runtime screenshots | `capture-camera` from the user-level general plugin                           | After selecting a Spatial target in Agent-prepared asset capture |
-| Spatial runtime video actions           | `spatial-accessibility` from the configured Spatial platform plugin           | Before recording an interactive Spatial scenario                 |
-| Stage 2 release preparation             | [`stage-2-release-preparation.md`](references/stage-2-release-preparation.md) | When entering Stage 2                                            |
-| Unity Android repository export         | [`unity-android-export.md`](references/unity-android-export.md)               | After Unity detection in Stage 2                                 |
-| Source build readiness                  | [`source-build-readiness.md`](references/source-build-readiness.md)           | After resolving the Stage 2 publish root                         |
-| Submission quality and APK alignment    | [`submission-quality.md`](references/submission-quality.md)                   | After the final release APK is built in Stage 2                  |
-| Publishing asset policy                 | [`vibelab-asset-guidelines.md`](references/vibelab-asset-guidelines.md)       | Before asset review in Stage 2                                   |
-| Output allowlisting and redaction       | [`sensitive-output-redaction.md`](references/sensitive-output-redaction.md)   | Before the first command in Stage 0                              |
-| Cross-platform execution reliability    | [`execution-reliability.md`](references/execution-reliability.md)             | Before the first command in Stage 0                              |
-| Publishing metadata collection          | [`publishing-metadata.md`](references/publishing-metadata.md)                 | Before collecting fields in Stage 2                              |
+| Need                                    | Provider                                                                                                                                                             | Load point                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| PICO login and credential state         | [`pico-auth-cli`](../pico-auth-cli/SKILL.md)                                                                                                                         | Immediately before Stage 1                                                       |
+| VibeLab config, drafts, and review      | [`pico-release-cli`](../pico-release-cli/SKILL.md)                                                                                                                   | Before the first Release call in Stage 2                                         |
+| Spatial multi-angle runtime screenshots | `capture-camera` from the user-level general plugin                                                                                                                  | After selecting a Spatial target in Agent-captured asset mode                    |
+| Spatial video readiness                 | `spatial-accessibility` from the configured Spatial platform plugin                                                                                                  | Before recording an interactive Spatial scenario                                 |
+| Interactive Spatial video actions       | [`pico-app-interaction`](../pico-app-interaction/SKILL.md)                                                                                                           | After the recorder reports ready, before the first application action            |
+| Stage 2 release preparation             | [`stage-2-release-preparation.md`](references/stage-2-release-preparation.md)                                                                                        | When entering Stage 2                                                            |
+| Unity Android repository export         | [`unity-android-export.md`](references/unity-android-export.md)                                                                                                      | After Unity detection in Stage 2                                                 |
+| Application layer/SDF resources         | [`pico-project-icon`](../pico-project-icon/SKILL.md) and [application icon readiness](references/application-icon-readiness.md)                                      | In Stage 2 after resolving the application module, before final APK/media review |
+| Source build readiness                  | [`source-build-readiness.md`](references/source-build-readiness.md)                                                                                                  | After resolving the Stage 2 publish root                                         |
+| Submitted Git tree and release outputs  | [`submission-tree-check.md`](references/submission-tree-check.md)                                                                                                    | Stage 2 before building and every source push                                    |
+| Submission quality and APK alignment    | [`submission-quality.md`](references/submission-quality.md)                                                                                                          | After the final release APK is built in Stage 2                                  |
+| Publishing asset policy and readiness   | [`vibelab-asset-guidelines.md`](references/vibelab-asset-guidelines.md) and [capture readiness](references/asset-preparation-state.md#lightweight-capture-readiness) | Before asset capture and review in Stage 2                                       |
+| Output allowlisting and redaction       | [`sensitive-output-redaction.md`](references/sensitive-output-redaction.md)                                                                                          | Before the first command in Stage 0                                              |
+| Cross-platform execution reliability    | [`execution-reliability.md`](references/execution-reliability.md)                                                                                                    | Before the first command in Stage 0                                              |
+| Publishing metadata collection          | [`publishing-metadata.md`](references/publishing-metadata.md)                                                                                                        | Before collecting fields in Stage 2                                              |
 
-Read each provider once per run unless its file changes. Follow the provider when command syntax,
-result parsing, state, or recovery detail is needed. This Skill remains responsible for ordering,
-GitHub preparation, cross-provider handoffs, and stop conditions.
+Read each Provider once unless it changes; use it for command/result/state/recovery contracts.
+This Skill owns ordering, GitHub preparation, handoffs and stop conditions.
 
 ## Security and redaction
 
@@ -101,32 +113,36 @@ allow it. It is not atomic and cannot bypass:
 - correction of invalid metadata, assets, Git state, Deploy Key state, or remote draft conflicts.
 
 Show one compact plan before the first write when mode, metadata delta, update type, repository
-creation, visibility, asset preparation, or overwrite behavior is not already explicit. Confirm the
-required image plan first: icon, landscape poster, and 4-6 detail images, defaulting to five. Then
-ask one separate optional-video question that recommends one 30-60 second video and provides a skip
-choice. After those decisions, continue until a checkpoint, terminal result, cancellation, or
-non-recoverable error.
+creation, visibility, image or publish-video acquisition, or overwrite behavior is not explicit.
+Confirm the required image plan first: icon, landscape poster, and 4-6 detail images, defaulting to
+five. Recommend that the user capture the source runtime media once and let the Agent finish and
+validate it. Every user-visible `agent-captured` choice must carry this warning in its own option
+description; a warning elsewhere in the plan does not satisfy this requirement. The warning must say
+that Agent capture of the raw media can take a long time. Do not invent a duration or token estimate.
+Then ask one separate optional-video question that recommends one 30-60 second video and provides a
+skip choice. After those decisions, continue through authorized preparation and publication until a terminal result,
+cancellation, genuinely new user input, or non-recoverable error.
 
-The application-provided launcher icon is the authoritative source for the publishing icon. Never
-generate or redesign application-icon artwork, and never substitute a design-stage intermediate,
-preview, mockup, screenshot, or unrelated image. If that source already satisfies the publishing
-contract, use it unchanged. If it does not satisfy the required JPEG format, `.jpg` or `.jpeg`
-extension, dimensions, or size, stop and offer exactly two preparation paths: the user provides a
-compliant review file based on the same application icon, or the user gives explicit, icon-specific
-authorization for the Agent to convert or resize the application-provided source into a compliant
-review file under `<publish-root>/assets/`. Never overwrite the application's source icon. Preserve
-the source artwork, identity, visible composition, aspect ratio, padding, and color intent; do not
-crop, pad, redraw, recolor, add or remove content, or repair manual-review risks. Resolve this choice
-before any device availability check. Agent-prepared runtime-media mode does not authorize
-application-icon conversion.
+The application-provided launcher icon is the authoritative source for the publishing icon. Before accepting it, compare Manifest-referenced launcher/round icons with every installed template under `PICO_HOME/<version>/templates`. An exact match is a non-overridable template-icon failure: pause publication and ask whether the user supplies an application-specific icon or explicitly authorizes Agent creation. Risk
+acceptance cannot override it; unresolved inputs cannot pass. Do not generate or redesign application-icon artwork without explicit icon-creation authorization,
+or substitute an intermediate, preview, mockup, screenshot, or unrelated image. Use a compliant
+source unchanged. Reuse valid icon-specific authorization that already covers the operation; otherwise offer exactly two paths: the user provides a compliant review file from the same icon, or gives explicit, icon-specific authorization for conversion/resize into `<publish-root>/assets/`. Never overwrite the source. Preserve artwork,
+identity, composition, aspect ratio, padding and color intent; do not crop, pad, redraw, recolor,
+add/remove content or repair manual-review risks. JPEG plus `.jpg`/`.jpeg` is a hard candidate gate. Resolve this choice before any device availability check; block Release `add` while the icon remains machine-invalid.
+Neither runtime-media acquisition choice authorizes application-icon conversion.
+For application layer/SDF readiness, follow [application-icon-readiness.md](references/application-icon-readiness.md). Route resource integration to `pico-project-icon` with accepted artwork; finish its checks and the changed-source rebuild before final APK/media review.
 
 ## Stage 0 - Preflight and plan
 
 1. Read and apply the sensitive-output redaction and `execution-reliability.md` references before
    running any command on any platform; use their execution-context, outcome-propagation,
    temporary-path, and long-process contracts throughout.
-2. Confirm the source project root. Initialize the publish root to that path; Stage 2 replaces it
-   with the exported Android Gradle repository when Unity is detected.
+2. Confirm the source project root from the workspace path. Before the first environment-dependent
+   CLI call, follow [`pico-env-doctor`](../pico-env-doctor/SKILL.md). Reuse valid session readiness
+   evidence under its session reuse rule. Otherwise, run `pico-env-doctor` for the current project
+   and Host and inspect the complete report. Only failures affecting capabilities required for this
+   release block progress. Initialize the publish root to the source project root. Stage 2 replaces
+   it with the exported Android Gradle repository when Unity is detected.
 3. Inspect source project facts and Git state without mutation. Never stage unrelated changes or
    authentication state.
 4. Run one catalog query:
@@ -135,24 +151,23 @@ application-icon conversion.
    pico-cli tool list --format json
    ```
 
-5. Require compatible, `ready` `pico-auth` and `pico-release` entries. If either entry reports
-   `status: "unavailable"` (for example the selected region has no published product, or the
-   region is not configured), stop as a blocker before any further command. Report that the
-   selected region has no available managed Release/Auth CLI, relay the entry's reported message
-   and compatibility action, and direct the user to confirm the region via `pico-cli setup
---region` or wait for that region's CLI to publish. If an entry is `not-installed`, guide the
-   user to run `pico-cli setup`. Continue only with `ready` entries. Use each entry's resolved
-   `command` as the executable: throughout this document `<pico-auth-cli>` and
-   `<pico-release-cli>` are placeholders for the `pico-auth` and `pico-release` commands the
-   catalog reports for the selected region (CN currently resolves them to `pico-auth-cli-cn` and
-   `pico-release-cli-cn`). Never hardcode a regional suffix; always substitute the resolved
-   command. The catalog's top-level `region` also fixes the required application and publishing
-   language: `cn` requires Chinese; `us` and `row` require English.
-6. Run each exact catalog command when it is on `PATH`. Only when a ready entry is not on `PATH`, or
-   that exact executable returns `command not found`, use:
+5. If the catalog region is US, report that the managed Release CLI is unavailable and stop before
+   authentication or publishing preparation. Do not switch regions or use an old launcher.
+   Require compatible, `ready` `pico-auth` and `pico-release` entries. If either entry reports
+   `status: "unavailable"`, stop before any further command and relay the reported message and
+   compatibility action. If an entry is `not-installed`, guide the
+   user to run `pico-cli setup`. Continue only with `ready` entries. Standard authentication uses
+   `pico-cli auth` through the provider Skill. Throughout this document `<pico-release-cli>` is
+   the catalog-selected `pico-release` command (CN currently resolves it to `pico-release-cli-cn`).
+   Never hardcode a regional suffix; always substitute the resolved Release command.
+   The catalog's top-level `region` also fixes the required application and publishing
+   language: `cn` requires Simplified Chinese; `row` requires English.
+6. For Auth, follow the provider Skill's `pico-cli auth` entry and its direct path only for
+   child-only options. For Release, run the exact catalog
+   command when it is on `PATH`. Only when that ready entry is not on `PATH`, or the exact Release
+   executable returns `command not found`, use:
 
    ```bash
-   pico-cli tool exec pico-auth <args...>
    pico-cli tool exec pico-release <args...>
    ```
 
@@ -178,23 +193,36 @@ application-icon conversion.
    unless the user explicitly authorizes a persistent repair.
 
 9. Build one plan containing completion mode, new versus existing app, metadata versus code update,
-   asset-preparation mode (`user-supplied` or `agent-prepared`), asset paths, and the plain-language
-   origin of each selected asset for user suitability confirmation; these labels are review-only,
-   not schema fields or SHA/APK binding. Include 4-6 required detail-image paths and runtime moments
-   (default five), repository, visibility, allowed commit
-   paths, mandatory `.pico-env.json` and root publishing `assets/` ignore repair when needed,
-   selected region, required language, language-evidence source, and checkpoints. Confirm these
-   required assets together. Then ask a separate video question with exactly these choices: Agent
-   prepares one 30-60 second key-interaction video and dedicated cover; user supplies the video and
-   dedicated cover; or skip video. Track video provenance with four orchestration-only roles, not
-   `vibelab.yaml` keys: `video_for_stills`, `raw_publish_recording`, `publish_video`, and
-   `publish_video_cover`. Intermediate roles stay outside `<publish-root>/assets/`. Only
-   `publish_video` may map to `app.videos[].file`; only its corresponding `publish_video_cover` may
-   map to `app.videos[].cover`.
-   An Agent-prepared proposal names its scenario, visible action sequence, target duration, and
-   expected result. For Agent-prepared Spatial Stage or volumetric detail images, also record any
-   user-requested viewpoints; otherwise use the bounded five-view default in Stage 2. Resolve the
-   asset-preparation mode before any device check, and never switch it implicitly. For Unity,
+   `image_acquisition_mode` (`user-captured` or `agent-captured`) and
+   `publish_video_acquisition_mode` (`user-captured`, `agent-captured`, or `skip`), source and final
+   asset paths, permitted finishing operations, and the plain-language origin of each selected asset.
+   The two modes are independent: a user-captured image plan with an Agent-captured publish video,
+   or the inverse, is valid. The recommended choice for each included role is `user-captured`: the
+   user supplies raw or compliant runtime media, and the Agent preserves it while cropping,
+   rotating, selecting frames, resizing, transcoding, compressing, deriving covers, and validating
+   only as needed. Ask the required runtime-image question with these choices: user captures source
+   media and the Agent finishes or validates it (recommended); Agent captures and finishes the
+   required poster and 4-6 detail images — capturing the raw images can take a long time; requires
+   device or headset cooperation, may retry, and uses more model and tool calls. Include 4-6 image
+   paths and runtime moments (default five). Confirm the required images, then ask a separate video
+   question with exactly these choices: the user supplies a raw or already-compliant runtime video
+   and the Agent finishes or validates it; Agent captures and finishes one 30-60 second
+   runtime-experience video — capturing the raw video can take a long time; requires device or headset
+   cooperation, may retry, and uses more model and tool calls; or skip video. Record the answers
+   separately and authorize device access only for the asset role whose mode is `agent-captured`.
+   Track video provenance with the orchestration-only roles `video_for_stills`,
+   `raw_publish_recording`, `publish_video`, and `publish_video_cover`. Only `publish_video` may map
+   to `app.videos[].file`; only its corresponding `publish_video_cover` may
+   map to `app.videos[].cover`. A user source is never overwritten.
+   An Agent-captured proposal names its scenario, visible action sequence, target duration, and
+   expected result. For Agent-captured Spatial Stage or volumetric detail images, also record any
+   user-requested viewpoints; otherwise use the bounded five-view default in Stage 2.
+   Read [`asset-preparation-state.md`](references/asset-preparation-state.md) completely. Resolve
+   both role-scoped modes before checking a device and never switch either implicitly. Complete
+   independent processing-tool and output-path preflight before requesting source capture. After a
+   restart, resume asset preparation from `.vibelab/asset-preparation.json`; the reference owns
+   source readability, controlled copies, checkpoint writes, and the gate for ending device or
+   headset cooperation. For Unity,
    include the separate local target Git repository and explicit target-replacement approval.
    Keep every user-visible task list synchronized with the repository visibility:
    - Before visibility is known, use neutral repository-access wording. Do not predeclare a Deploy
@@ -215,21 +243,22 @@ Read the `pico-auth-cli` provider Skill now, then follow its status and login co
 Run:
 
 ```bash
-<pico-auth-cli> --json status
+pico-cli auth status --format json
 ```
 
 - Continue when authenticated without forcing refresh.
-- Otherwise run `<pico-auth-cli> --json login` and let the user complete browser authorization.
+- If status reports a valid pending request, follow the provider Skill to resume that request in
+  its original context; do not create another one.
+- If signed out with no valid pending request, run `pico-cli auth login --no-wait --format json` once,
+  show only its returned login link, and resume the same request after browser authorization.
+- Never use ordinary `login` or a second `login --no-wait` to wait, extend a timeout, or recover.
 - Never run `login --force` or `logout` in this workflow.
-- Resume from `status`; stop on pending, declined, expired, or unavailable authorization.
+- Finish by checking `status`; stop on pending, declined, expired, or unavailable authorization.
 
 ## Stage 2 - Prepare configuration, assets, and GitHub
 
-Read and follow
-[`stage-2-release-preparation.md`](references/stage-2-release-preparation.md) completely. It owns
-publish-root resolution, configuration initialization, asset preparation, metadata and APK gates,
-region-language alignment, GitHub publication, and the first-release single Git commit/push after
-`add`. Do not enter Stage 3 until every Stage 2 gate in that reference passes.
+1. Follow [release preparation](references/stage-2-release-preparation.md) to resolve the publish root, initialize configuration, prepare assets, and verify metadata, the APK, and region-language alignment; apply the authorized signing-repair gates when needed.
+2. Once those checks pass, follow [GitHub source publication](references/stage-2-github-publication.md) through Release `add` and source SHA verification. Enter Stage 3 only after the applicable first-release or existing-app checks pass.
 
 ## Stage 3 - Install the Private-Repository Deploy Key
 
@@ -295,6 +324,8 @@ browser checkpoint: the selected complete SHA must still match the guarded remot
 tracked worktree must be clean. On first release, keep `build.commit_sha` omitted and require the
 same final local `HEAD`; new source changes must be approved, published, and reverified first.
 
+When APK/resource or configured asset bytes changed, return to their existing Stage 2 checks before `commit`. Source/resource changes require rebuild; ignored asset/APK changes still require checks even when Git is clean. Reuse unchanged verified inputs and established approval.
+
 Run one smart draft save:
 
 ```bash
@@ -334,7 +365,7 @@ Deploy Key metadata, agreement notice, and the exact Provider-returned `data.pre
 Do not classify or infer how the Provider obtained that URL. For a private repository, verify any
 returned key matches the installed key.
 
-Stop here for `draft` mode after reporting the durable IDs and preview URL.
+For `version_create`, preserve the application ID and adopt the new version ID from this commit receipt. The pre-commit review may bind the published baseline ID; all subsequent preview, legal, push and state checks bind the committed version ID. Stop here for `draft` mode after reporting the durable IDs and preview URL.
 
 ## Stage 5 - Confirm and Submit
 
@@ -425,8 +456,23 @@ Resume observation without resubmitting:
   after explicit user approval of an update-type conflict.
 - On cancellation, clean temporary public-key files and report completed stages, durable IDs,
   repository URL, pushed SHA, and the smallest safe resume action.
-- Reconstruct progress from `vibelab.yaml`, `.vibelab/state.json`, Git/GitHub, and Release
-  `state`. Do not create a second orchestration state file.
+- Reconstruct release progress from `vibelab.yaml`, `.vibelab/state.json`, Git/GitHub, and Release
+  `state`. Use `.vibelab/asset-preparation.json` only for its asset-finishing recovery contract;
+  never mirror Provider state into it or create another orchestration state file.
+
+## Verification
+
+- [ ] Both role-scoped acquisition choices are recorded; device access occurred only for an asset
+      role explicitly delegated as `agent-captured`.
+- [ ] Every user-captured source remains unchanged; only validated final publishing files appear in
+      `<publish-root>/assets/` and `vibelab.yaml`.
+- [ ] Each derived asset records its source, transformation summary, final path, and content hash.
+- [ ] Template identity, layer/SDF integration and the separate JPEG upload icon pass their direct gates; the current release APK and approved metadata pass their existing Stage 2 checks.
+- [ ] Required images and any included video pass the asset checklist and structured Release
+      validation.
+- [ ] Stage durations and retries are reported separately without inventing upload or token usage.
+- [ ] The selected draft, submit, or wait end state is verified from the corresponding Provider
+      receipt or readback.
 
 ## Final report
 

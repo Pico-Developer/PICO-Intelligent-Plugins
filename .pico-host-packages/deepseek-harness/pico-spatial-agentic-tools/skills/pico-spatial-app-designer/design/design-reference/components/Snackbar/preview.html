@@ -1,0 +1,114 @@
+<!-- @dsCard group="Overlay" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snackbar · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_check_circle":"../../assets/icons/svg/editing/ic_check_circle.svg","ic_undo":"../../assets/icons/svg/arrows/ic_undo.svg"}}</script>
+  <style>
+    sui-snackbar:not(:defined) { display:none }
+    .basic-examples, .proof { display:flex; align-items:center; gap:24px; flex-wrap:wrap }
+    .basic-examples { align-items:flex-start; column-gap:48px }
+    .proof { width:fit-content; gap:16px; padding:20px; border-radius:12px; color:#402D25; background:#F6ECDD }
+  </style>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Snackbar</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>Snackbar</h1></header>
+  <main class="sui-stage">
+    <h2>Basic usage</h2>
+    <div class="basic-examples">
+      <section>
+        <h3>Copy a link</h3>
+        <sui-snackbar-host id="copy-feedback">
+          <sui-button id="copy-link" action="copyLink" aria-controls="link-copied copy-failed" size="small">
+            <sui-text text="Copy link"></sui-text>
+          </sui-button>
+          <sui-snackbar id="link-copied" message="Link copied"></sui-snackbar>
+          <sui-snackbar id="copy-failed" message="Could not copy link"></sui-snackbar>
+        </sui-snackbar-host>
+      </section>
+      <section id="library-example">
+        <h3>Save to library</h3>
+        <sui-snackbar-host id="library-feedback">
+          <sui-button id="save-library" action="saveToLibrary" aria-controls="saved-notice" size="small">
+            <sui-text text="Save to library"></sui-text>
+          </sui-button>
+          <sui-snackbar id="saved-notice" message="Saved to library" action="Undo">
+            <sui-icon slot="leading-icon" name="ic_check_circle" size="24"></sui-icon>
+          </sui-snackbar>
+        </sui-snackbar-host>
+      </section>
+    </div>
+    <section id="warm-style">
+      <h2>Style adaptation · Print queue</h2>
+      <div class="proof">
+        <img src="../ListItem/paper-stock.svg" width="32" height="32" alt="">
+        <sui-text text="Botanical proof · A4" text-style="titleMedium"></sui-text>
+        <sui-snackbar-host id="proof-feedback">
+          <sui-button id="queue-proof" action="queueProof" aria-controls="proof-queued" size="small" container-color="#76442E" content-color="#FFFFFF">
+            <sui-text text="Queue proof"></sui-text>
+          </sui-button>
+          <sui-snackbar id="proof-queued" message="Proof queued" description="Botanical proof · A4"
+            duration="5000" enable-background-material="false" background-color="#F3DBB9">
+            <img slot="leading-icon" src="../ListItem/paper-stock.svg" width="32" height="32" alt="">
+            <sui-button slot="trailing-actions" action="performAction" size="min"
+              container-color="#633928" content-color="#FFF5E7">
+              <sui-icon slot="leading-icon" name="ic_undo" size="14"></sui-icon>
+              <sui-text text="Undo"></sui-text>
+            </sui-button>
+          </sui-snackbar>
+        </sui-snackbar-host>
+      </div>
+    </section>
+  </main>
+  <script>
+    // The three standalone hosts share this preview window's presentation space.
+    let nextNotice = Promise.resolve();
+    const pending = new Map();
+    function showNotice(host, notice) {
+      if (pending.has(notice)) return pending.get(notice);
+      const result = nextNotice.then(() => host.show(notice)).finally(() => pending.delete(notice));
+      pending.set(notice, result);
+      nextNotice = result.catch(() => {});
+      return result;
+    }
+
+    async function copyLink(host, button, copied, failed) {
+      try {
+        await navigator.clipboard.writeText(new URL('#library-example', location.href).href);
+      } catch {
+        return showNotice(host, failed);
+      }
+      return showNotice(host, copied);
+    }
+
+    // Once the operation succeeds the same button replays its confirmation.
+    // Undo restores the original operation. Expiry leaves the result available.
+    async function confirmOperation(host, button, notice, initialLabel, replayLabel) {
+      const label = button.querySelector('sui-text');
+      label.setAttribute('text', replayLabel);
+      if (await showNotice(host, notice) === 'action-performed') {
+        label.setAttribute('text', initialLabel);
+      }
+    }
+
+    const actions = {
+      copyLink,
+      saveToLibrary: (host, button, notice) =>
+        confirmOperation(host, button, notice, 'Save to library', 'Show saved notice'),
+      queueProof: (host, button, notice) =>
+        confirmOperation(host, button, notice, 'Queue proof', 'Show queued notice'),
+    };
+    for (const button of document.querySelectorAll('sui-button[action][aria-controls]')) {
+      const host = button.closest('sui-snackbar-host');
+      const notices = button.getAttribute('aria-controls').split(/\s+/).map(id => host.querySelector('#' + id));
+      button.addEventListener('click-action', () => actions[button.getAttribute('action')](host, button, ...notices));
+    }
+  </script>
+</body>
+</html>

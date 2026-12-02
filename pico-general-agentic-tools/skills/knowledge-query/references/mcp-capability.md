@@ -72,14 +72,23 @@ server.
 ## Workspace Model
 
 - A single MCP server session supports one active workspace at a time.
-- `graph_stats` reports graph statistics, not the live workspace path. Establish the usable
-  disk-selection restore baseline and explicitly activate the target as described in the Skill.
-- `switch_workspace` hot-swaps to a different version's data.
-- Restore the validated baseline after the query under the Skill’s restoration protocol.
+- `graph_stats` reports graph statistics, not the live workspace path. Define the baseline from
+  the effective disk selection: the project selection when it has a usable graph, otherwise a
+  same-platform user-level fallback. Never treat the disk record as proof of the live workspace.
+- A current-platform query must call `query_graph` directly and must not call `switch_workspace`.
+  Only a cross-platform or cross-version target switches workspace.
+- A `graph_stats` startup fallback note means the connection may still serve the user-level
+  fallback after the project selection is repaired. Treat the connection identity as unconfirmed
+  and reconnect `pico-dev-knowledge` before a direct query; keep the fast path only for a
+  confirmed baseline.
+- `switch_workspace` hot-swaps to a different version's data. Every switch must be followed by a
+  restore of the validated baseline, even when the query fails for a non-permission reason.
   Permission denial or pending approval stops recovery; report the last confirmed state and
-  wait for user instructions without retrying through another execution context. Ordinary
-  errors or timeouts may use the main-thread recovery described in Step 4. If that recovery
-  remains incomplete, report it without claiming the baseline was restored.
+  wait for user instructions without retrying through another execution context.
+- After a restore failure, treat the connection as dirty: do not serve a current-platform query
+  until the baseline is restored or the MCP is reconnected.
+- Queries that may switch workspace must be serialized within one MCP session; concurrent
+  subagents must not interleave workspace changes.
 - Workspace paths come from the Agent Vault layout managed by `pico-cli setup`.
 
 ## Unavailable State
@@ -96,3 +105,11 @@ When no knowledge graph is configured (missing `graphify`, no installed vault, o
 **Diagnosis:** Run `pico-env-doctor` to identify and repair the missing component. The most
 common causes are: graphify binary not installed, no Agent Vault version installed, or
 `.pico-env.json` not pointing to a valid workspace.
+
+A successful `initialize` handshake does not prove that the knowledge is usable. The server
+completes the handshake in unavailable mode, so a Host can show a connected server whose
+`query_graph` always fails. `pico-cli knowledge doctor --format json` launches the same
+`knowledge:server` entrypoint as the Host, verifies `initialize` → `tools/list` →
+`graph_stats`, and reports `KNOWLEDGE_MCP_UNAVAILABLE_CONNECTION` for this connected-but-
+unavailable state. Stage-specific probe failures use `KNOWLEDGE_MCP_HANDSHAKE_TIMEOUT`,
+`KNOWLEDGE_MCP_TOOLS_TIMEOUT`, or `KNOWLEDGE_MCP_GRAPH_STATS_TIMEOUT`.

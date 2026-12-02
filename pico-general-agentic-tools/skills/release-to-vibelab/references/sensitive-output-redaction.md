@@ -192,10 +192,13 @@ For every finding:
 - Adding an ignore rule is insufficient for an already tracked or staged file. Explain that state
   and obtain confirmation before unstaging it or removing it from the Git index. Never delete the
   working-tree file automatically.
-- The user may explicitly state that a flagged file or key is required and approve retaining it.
-  Record the decision by path and risk category, then continue without repeating the sensitive
-  value. Do not silently override the finding or silently allow it.
-- Let the user resolve or explicitly accept findings as one consolidated review. Do not interrupt
+- Confirmed real credentials, private keys, tokens and signing passwords must be excluded from
+  the submitted tree; user risk acceptance cannot waive this prohibition. Preserve local files and
+  correct the staged/selected commit before publication.
+- For suspected findings that are verified false positives, placeholders or non-secret content, the
+  user may explain why a flagged file is required and approve retaining it.
+  Record the decision by the concrete file, its content hash and risk category, then continue without repeating the sensitive value. Reuse an unchanged-file decision; recheck new or changed content. Do not silently override the finding or silently allow it.
+- Let the user resolve findings and accept only verified non-secret concerns in one consolidated review. Do not interrupt
   the scan with one confirmation per match.
 
 The second scan before Release `commit` is a fallback reminder, not a hard rule-based rejection. It must

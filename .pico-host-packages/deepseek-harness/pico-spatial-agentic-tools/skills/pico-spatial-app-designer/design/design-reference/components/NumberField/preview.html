@@ -1,0 +1,29 @@
+<!-- @dsCard group="Input" height=220 subtitle="SDK-aligned" -->
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>NumberField · Design reference</title><link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css"><script src="../../runtime/components.js" defer></script><meta charset="utf-8"></head><body><nav class="preview-nav"><a href="../../index.html">All components</a><span>NumberField</span><a href="README.md">Guidelines</a></nav><header class="preview-intro"><h1>NumberField</h1></header>
+<section class="example">
+  <h2>Basic usage</h2>
+  <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:24px">
+    <div><h3>Default · 40dp</h3>
+      <sui-number-field id="quantity" value="3" semantic-label="Default quantity"></sui-number-field>
+    </div>
+    <div><h3>Small · 32dp</h3>
+      <sui-number-field id="quantity-small" size="small" value="3" semantic-label="Small quantity"></sui-number-field>
+    </div>
+  </div>
+  <h3>Weight</h3>
+  <p>0–5 kg · 0.5 kg per step</p>
+  <sui-number-field id="weight" value="4.5" min="0" max="5" step-length="0.5" fraction-digits="1" unit="kg" semantic-label="Weight"></sui-number-field>
+</section>
+<section class="example">
+  <h2>Style adaptation · Recording track</h2>
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; max-width:420px; box-sizing:border-box; padding:16px; border-radius:12px; background:#171B30">
+    <sui-text text="Input gain" text-style="bodyLarge" color="#F3F1FF"></sui-text>
+    <sui-number-field id="input-gain" action="setInputGain" value="-6" min="-24" max="0" unit="dB"
+      background-color="#37375D" focused-color="#46466E" content-color="#FAF9FF" semantic-label="Input gain"></sui-number-field>
+  </div>
+</section>
+<script>
+  const inputGain = document.getElementById('input-gain');
+  function setInputGain(value) { inputGain.dataset.appliedGain = String(value); }
+  inputGain.addEventListener('value-change', event => setInputGain(event.detail.value));
+</script></body></html>

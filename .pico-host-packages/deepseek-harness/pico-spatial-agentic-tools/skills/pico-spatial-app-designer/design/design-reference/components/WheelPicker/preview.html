@@ -1,0 +1,62 @@
+<!-- @dsCard group="Pickers" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WheelPicker · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <style>
+    .weight-pair{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px 40px}
+    .weight-pair figure{display:grid;gap:8px;margin:0}
+    .weight-pair sui-wheel-picker{width:128px}
+    .weight-pair figcaption{font-weight:600}
+  </style>
+  <script src="../../runtime/components.js" defer></script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>WheelPicker</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>WheelPicker</h1></header>
+  <div class="sui-stage stack" style="gap:16px;align-items:flex-start">
+    <h2 id="weight-title" style="margin:0;font-size:20px">Basic usage · Weight</h2>
+    <p class="muted" style="margin:0">40–90 kg · 128px wide</p>
+    <div class="weight-pair">
+      <figure>
+        <figcaption>Default · 7 rows · 308px</figcaption>
+        <sui-wheel-picker id="weight-picker" semantic-label="Default weight" action="showWeight" count="51" start="40" initial-selected-index="22" right-text="kg"></sui-wheel-picker>
+        <output id="weight-result" class="status" for="weight-picker">Selected weight: 62 kg</output>
+      </figure>
+      <figure>
+        <figcaption>Compact · 3 rows · 132px</figcaption>
+        <sui-wheel-picker id="compact-weight-picker" semantic-label="Compact weight" action="showWeight" count="51" start="40" initial-selected-index="22" row-number="3" right-text="kg"></sui-wheel-picker>
+        <output id="compact-weight-result" class="status" for="compact-weight-picker">Selected weight: 62 kg</output>
+      </figure>
+    </div>
+  </div>
+  <section class="example">
+    <h2>Style adaptation · Film speed</h2>
+    <p class="muted">160px fits “ISO 1600” on one line. Five rows need 220px of wheel height.</p>
+    <div style="width:fit-content;padding:16px 28px;border-radius:12px;background:#352B24;color:#FFEAD6"><sui-wheel-picker id="film-speed" style="width:160px" semantic-label="Film speed" items="100,200,400,800,1600"
+      initial-selected-index="2" row-number="5" item-text-color="#F1D7C0" selected-text-color="#462C20" selected-indicator-color="#F3C695"
+      action="showFilmSpeed"><sui-text slot="left-text" text="ISO" text-style="labelLarge" color="#462C20"></sui-text></sui-wheel-picker>
+    <output id="film-result" style="display:block;text-align:center">ISO 400</output></div>
+  </section>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const film = document.getElementById('film-speed');
+      function showFilmSpeed(event) {
+        document.getElementById('film-result').textContent = 'ISO ' + event.detail.value;
+      }
+      film.addEventListener('select', showFilmSpeed);
+      document.querySelectorAll('.weight-pair figure').forEach(sample => {
+        const picker = sample.querySelector('sui-wheel-picker');
+        const result = sample.querySelector('output');
+        picker.addEventListener('select', event => {
+          result.textContent = 'Selected weight: ' + event.detail.value + ' kg';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

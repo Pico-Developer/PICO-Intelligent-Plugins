@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380">
+  <defs>
+    <path id="stratum" d="M-125 0 C-123-14-96-17-85-27 S-64-31-49-32 C-23-32-20-47 11-43 S42-29 65-28 C87-26 89-17 104-12 S136 0 121 11 C108 21 86 18 73 28 S42 35 22 33 C-8 30-14 42-40 36 S-69 25-91 21 C-109 18-129 14-125 0Z"/>
+  </defs>
+  <path fill="#CAD0BE" d="m42 233 298-128 226 98-300 135z"/>
+  <path fill="#9D8456" d="M32 202 337 70 568 167 261 304Z"/>
+  <path fill="#AE9361" d="m32 202 229 102v24L32 226z"/>
+  <path fill="#8F7952" d="m261 304 307-137v24L261 328z"/>
+  <path fill="none" stroke="#D2B983" stroke-width="2" d="m33 208 228 102 306-137m-534 44 228 102 306-137"/>
+  <path fill="#DAC696" d="m32 202 305-132 231 97-307 137z"/>
+  <path d="M419 104 C405 118 385 116 376 129 S363 145 345 151 S336 162 335 170 S303 177 300 189 S291 203 276 207 S249 212 252 224 S237 240 221 246 S216 258 204 263 S191 268 184 270" fill="none" stroke="#8BA8A4" stroke-width="4"/>
+  <use href="#stratum" transform="translate(0 5) translate(305.0 118.0) scale(0.860 0.670)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(305.0 118.0) scale(0.860 0.670)" fill="#81977C" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(307.2 111.0) scale(0.750 0.584)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(307.2 111.0) scale(0.750 0.584)" fill="#91A287" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(309.4 104.0) scale(0.640 0.498)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(309.4 104.0) scale(0.640 0.498)" fill="#A5B295" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(311.6 97.0) scale(0.530 0.413)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(311.6 97.0) scale(0.530 0.413)" fill="#B8C2A0" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(313.8 90.0) scale(0.420 0.327)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(313.8 90.0) scale(0.420 0.327)" fill="#D0CEAA" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(316.0 83.0) scale(0.310 0.241)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(316.0 83.0) scale(0.310 0.241)" fill="#D9D2B3" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(197.0 176.0) scale(1.030 0.900)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(197.0 176.0) scale(1.030 0.900)" fill="#788F74" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(198.8 169.0) scale(0.898 0.785)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(198.8 169.0) scale(0.898 0.785)" fill="#899E7D" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(200.6 162.0) scale(0.766 0.670)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(200.6 162.0) scale(0.766 0.670)" fill="#98AB88" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(202.4 155.0) scale(0.634 0.554)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(202.4 155.0) scale(0.634 0.554)" fill="#ACB897" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(204.2 148.0) scale(0.503 0.439)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(204.2 148.0) scale(0.503 0.439)" fill="#C2C3A0" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(206.0 141.0) scale(0.371 0.324)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(206.0 141.0) scale(0.371 0.324)" fill="#D4CCA7" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(207.8 134.0) scale(0.239 0.209)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(207.8 134.0) scale(0.239 0.209)" fill="#DFCFAD" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(429.0 176.0) scale(0.800 0.680)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(429.0 176.0) scale(0.800 0.680)" fill="#94A482" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(430.7 169.0) scale(0.698 0.593)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(430.7 169.0) scale(0.698 0.593)" fill="#A5AF89" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(432.4 162.0) scale(0.595 0.506)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(432.4 162.0) scale(0.595 0.506)" fill="#B5BB96" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(434.1 155.0) scale(0.493 0.419)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(434.1 155.0) scale(0.493 0.419)" fill="#C7C3A0" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(435.8 148.0) scale(0.390 0.332)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(435.8 148.0) scale(0.390 0.332)" fill="#D6CBA6" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(323.0 235.0) scale(0.700 0.600)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(323.0 235.0) scale(0.700 0.600)" fill="#99A982" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(321.7 228.0) scale(0.610 0.523)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(321.7 228.0) scale(0.610 0.523)" fill="#A9B38C" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(320.4 221.0) scale(0.521 0.446)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(320.4 221.0) scale(0.521 0.446)" fill="#BAC098" stroke="#EDF0D3" stroke-width="1.2"/>
+  <use href="#stratum" transform="translate(0 5) translate(319.1 214.0) scale(0.431 0.370)" fill="#677C64"/>
+  <use href="#stratum" transform="translate(319.1 214.0) scale(0.431 0.370)" fill="#D0C7A1" stroke="#EDF0D3" stroke-width="1.2"/>
+</svg>

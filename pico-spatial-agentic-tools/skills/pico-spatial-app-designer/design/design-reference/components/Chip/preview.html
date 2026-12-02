@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../runtime/tokens.css">
   <link rel="stylesheet" href="../../runtime/preview.css">
   <script src="../../runtime/components.js" defer></script>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_music_note":"../../assets/icons/svg/media/ic_music_note.svg"}}</script>
 </head>
 <body>
   <nav class="preview-nav"><a href="../../index.html">All components</a><span>Chip</span><a href="README.md">Guidelines</a></nav>
@@ -16,25 +17,32 @@
     <p>Basic labels · SDK sizes, colors and typography · no selection or remove action</p>
   </header>
   <main class="sui-stage">
-    <h2>Small labels</h2>
-    <p class="example-note">Short tags describing content. These labels are read-only.</p>
-    <div class="sui-row" role="group" aria-label="Small content labels">
-      <sui-chip label="Landscape" clickable="false"></sui-chip>
-      <sui-chip label="Music" clickable="false"></sui-chip>
-      <sui-chip label="Travel" clickable="false"></sui-chip>
+    <h2>Basic usage</h2>
+    <h3>Sizes</h3>
+    <div class="sui-row" role="group" aria-label="Small and Regular">
+      <sui-chip id="chip-small"><sui-text text="Music"></sui-text></sui-chip>
+      <sui-chip id="chip-regular" size="regular"><sui-text text="Music"></sui-text></sui-chip>
     </div>
-    <h2>Regular labels</h2>
-    <p class="example-note">The same tags in the larger SDK size.</p>
-    <div class="sui-row" role="group" aria-label="Regular content labels">
-      <sui-chip size="regular" label="Landscape" clickable="false"></sui-chip>
-      <sui-chip size="regular" label="Music" clickable="false"></sui-chip>
-      <sui-chip size="regular" label="Travel" clickable="false"></sui-chip>
-    </div>
-    <h2>Labels with an icon</h2>
-    <p class="example-note">An optional leading icon supports the label; it is not a separate action.</p>
-    <div class="sui-row" role="group" aria-label="Content labels with icons">
-      <sui-chip label="Music" leading-icon="ic_music_note" clickable="false"></sui-chip>
-      <sui-chip size="regular" label="Music" leading-icon="ic_music_note" clickable="false"></sui-chip>
+    <h3>Leading icon</h3>
+    <sui-chip id="chip-icon" size="regular">
+      <sui-icon slot="leading-icon" name="ic_music_note" size="12"></sui-icon>
+      <sui-text text="Music"></sui-text>
+    </sui-chip>
+    <h2>Style adaptation</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:16px">
+    <section style="flex:1 1 220px;background:#252238;color:#f6efff;border-radius:16px;padding:20px">
+      <h3>Midnight sessions</h3>
+      <sui-chip id="chip-live" container-color="#DDD4FA" content-color="#332650">
+        <sui-text text="Live recording"></sui-text>
+      </sui-chip>
+    </section>
+    <section style="flex:1 1 220px;background:#21343C;color:#EEF8F8;border-radius:16px;padding:20px">
+      <h3>Equipment rack</h3>
+      <sui-chip id="chip-studio" shape-polygon="6% 0%, 100% 0%, 94% 100%, 0% 100%"
+        container-color="#B6DBD9" content-color="#193A42">
+        <sui-text text="Studio A"></sui-text>
+      </sui-chip>
+    </section>
     </div>
   </main>
 </body>

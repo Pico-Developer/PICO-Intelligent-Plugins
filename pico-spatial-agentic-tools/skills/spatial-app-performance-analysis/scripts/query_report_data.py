@@ -12,11 +12,11 @@ Purpose:
 
 Examples:
   python3 scripts/query_report_data.py \
-    --trace ./session-output-<timestamp>/performance-data/trace-perf.perfetto-trace \
-    --fast-perf ./session-output-<timestamp>/performance-data/fast-perf.json
+    --trace ./session-output-<timestamp>/performance-data/spatial-trace-<timestamp>/channels/perfetto/trace.perfetto-trace \
+    --fast-perf ./session-output-<timestamp>/performance-data/spatial-trace-<timestamp>/channels/fast-perf/fast-perf.json
 
   python3 scripts/query_report_data.py \
-    --trace ./session-output-<timestamp>/performance-data/trace-perf.perfetto-trace \
+    --trace ./session-output-<timestamp>/performance-data/spatial-trace-<timestamp>/channels/perfetto/trace.perfetto-trace \
     --app-package com.example.app \
     --output ./session-output-<timestamp>/performance-data/report-data.json
 """
@@ -782,7 +782,7 @@ def build_report_data(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Extract trace and fast-perf data required for report rendering")
-    parser.add_argument("--trace", required=True, help="Path to trace-perf.perfetto-trace")
+    parser.add_argument("--trace", required=True, help="Path to a Perfetto trace")
     parser.add_argument(
         "--fast-perf",
         help="Optional path to fast-perf.json; trace-derived details are still emitted when absent",

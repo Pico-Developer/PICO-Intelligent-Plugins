@@ -1,42 +1,26 @@
 # Menu
 
-A popup list of commands anchored to a control. Radius 20 (`radiusExtraLarge`), padding 8, width 160 to 480 (the content width), at most 480 high and scrollable; `Thick` material from the system, a blurred fill on the web.
+Place a trigger and its Menu in the same layout. In Preview, `for` points to the trigger ID. For a SubMenu it points to the owning MenuItem. The main panel aligns to the start edge and opens 8dp below the trigger. A submenu opens at the end edge of its item with zero gap and their top edges aligned. Explicit offsets adjust this placement.
 
-## Placement
-- Below the anchor, aligned to its start, 8dp offset. A `SubMenu` opens to the end of its item, with its panel aligned to the item's top (SDK `VerticalPlacement.alignTop()`). The panel retains its own 8dp content padding.
-- The icon preview explicitly sets `offset-y="-8"` on the submenu to align the **first child item row** with the parent item row. This compensates for panel padding; it is an example override, not the SDK's default panel position.
-- The Web runtime follows the anchor with side/top placement on every frame. At viewport edges it flips sideways or clamps vertically; edge clamping may prevent exact row alignment. The runtime treats a child popup anchored to a parent item as part of that parent's interaction area. Keep the popup as a sibling to avoid transformed/material ancestors becoming a new fixed-position containing block, and close the child when the parent closes.
+Menu and SubMenu take a `content` slot and arrange its children in a column. Each panel uses Thick material, 8dp padding, 20dp corners, width 160–480dp and maximum height 480dp. Overflow scrolls; use `has-scroll-indicator` to show a browser scroll indicator.
 
-## MenuItem
-- At least 48 high, radius 12, padding 16 start and 8 on the other sides, title `titleMedium` (16/20, 600) in `labelPrimary`, subtitle `labelMedium` (12/16, 600) in `labelTertiary`. Leading gap 8; trailing box at least 32 wide with 8 start gap.
-- Pressed draws the 12% overlay. Dismisses on outside click and Back.
+MenuItem takes `slot="title"` and optional `subtitle`, `leading-icon` and `trailing-icon`. The default minimum height is 48dp, with a 12dp corner radius and 16dp start / 8dp other insets. The trailing content occupies at least 32dp of width after an 8dp gap. Use `container-color`, `title-color` and `subtitle-color` on the item. BasicMenuItem supplies a full-width Row for its `content` slot.
 
-## When to use
-- **Use for:** a short list of commands or choices that are hidden until asked for: More, Sort by, Share.
-- **Don't use for:** confirmations (use `AlertDialog`), forms (use `Sheet`), always-visible navigation (use `SideNavigation`), a single binary choice (use `Switch`).
-- **Alternatives:** `Sheet` for richer content, `AlertDialog` for a required decision, `Option` for visible choices.
-- **Do:** keep to about seven items; put the destructive item last; add a subtitle only when it prevents a mistake.
-- **Don't:** nest more than one level or mix icons and no icons.
+Bind an item's `action` to its onClick handler. Omit the action for passive items. Each popup emits `dismiss-request` on outside click or Escape by default; the owner closes the appropriate level. The owner also decides whether selecting a command closes the menu. Use `dismiss-on-click-outside="false"` or `dismiss-on-escape="false"` to disable the corresponding request.
 
-## Web API
-- `<sui-menu>` attributes: `for` (anchor id), `offset-x`, `offset-y`, `corner-radius`, `max-height`, `hidden`, `dismiss-on-click-outside`, `dismiss-on-escape`, `keep-open`. Children: `<sui-menu-item title subtitle leading-icon trailing-icon disabled>`.
-- Events: `select` on the item (`detail.title`), `dismiss-request` on the menu.
+The [preview](preview.html) separates commands, subtitles and nested menus. Change day opens a single warm-colored menu; choosing a day updates the appointment.
 
-## Icon examples and command callbacks
+For default placement, restore the composition anchor and omit `positionProvider`. For an explicit main-menu `offset-y="12"`, pass `positionProvider = rememberMenuPositionProvider(verticalPlacement = VerticalPlacement.below(offset = 12.dp))`. The 12dp replaces the default 8dp gap. SubMenu uses its own default provider at the owning item's end edge with aligned tops. Both File actions submenus set `offset-x="8"` to span the parent panel’s 8dp end padding, so the panel edges meet when space permits. Restore this explicit offset with `rememberSubMenuPositionProvider(horizontalPlacement = HorizontalPlacement.toEndOf(offset = 8.dp))`. Omitting it keeps the SDK default of 0dp.
 
-The preview includes leading icons for all command items, including Move to, Favorites and Archive. Move to also has a trailing directional arrow. Icons are 24px local catalog assets: Copy `ICON7-A059`, Share `ICON7-P003`, Delete `ICON7-P264`, folder `ICON7-S029`, star `ICON7-P564`, arrow `ICON7-P006`. BasicMenuItem demonstrates a caller-owned icon/text layout.
+Field atlas paints the contour SVG once on the panel, with cover sizing and 0.44 image opacity. Restore the panel modifier with clip, background and paint (sizeToIntrinsics = false). Items scroll over the fixed artwork. Caller state supplies the current row’s subtle fill, trailing check and initial menu focus.
 
-```html
-<sui-menu-item title="Move to" leading-icon="ICON7-S029"
-  trailing-icon="ICON7-P006" data-opens="nested-child"></sui-menu-item>
-```
+Darkroom uses three toned versions of the same boardwalk photograph. Each 48×32 image occupies the leading icon slot. Selecting a tone updates the large proof and moves the checkmark. Restore the thumbnails as Image content with the corresponding painter.
 
-The example's `actions` map intentionally contains `null` callbacks. Selection demonstrates menu dismissal only; no clipboard, share or delete operation is performed and no success message is implied. Applications supply these callbacks and any confirmation or feedback required by the actual command. Keep business behavior outside the generic Menu component.
+## Two submenus in File actions
 
-## Plan composition boundary
+| Parent MenuItem ID | Its aria-controls | Matching SubMenu for | Choices |
+| --- | --- | --- | --- |
+| `folders` (Move to) | `folder-menu` | `folders` | Inbox, Archive |
+| `labels` (Label as) | `label-menu` | `labels` | Draft, Final |
 
-Use the family for its stated purpose: commands (Menu), anchored content (SpatialPopup), guidance (Coachmark), or transient feedback (Snackbar). The title-bar close rule for task surfaces does not mean adding a TitleBar to these compact components. Keep ownership, trigger and dismissal clear, avoid a second wrapper background over the built-in surface, and use named local icons where an action needs one. See [general rules](../../general-rules.md) for operation scope and color choices.
-
-## Preview and shared rules
-
-[Open this family’s preview](preview.html). The first section preserves the reference examples. Any added section is labelled as a Plan recommendation and sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+When starting from a SubMenu, follow its `for` back to the owning item and place it in that item's `subMenu` lambda. Starting from an item, follow its `aria-controls` to the corresponding popup. Both popups start hidden; opening one closes its sibling.

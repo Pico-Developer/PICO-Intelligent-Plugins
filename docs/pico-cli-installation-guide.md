@@ -59,7 +59,7 @@ Resolve the following values from the user's request and the current workspace, 
   - `row` for the rest of the world.
   - `us` for the United States.
 
-  Non-interactive setup fails when no region was saved by an earlier setup, so always include the confirmed region in the command. A later run can reuse the saved region, but stating it explicitly avoids silently keeping an outdated choice.
+  Pass the confirmed region explicitly. If you omit it, non-interactive setup reuses the saved region and fails when no region has been saved.
 
   Suggest a region from what the user has said about their location or network, but always let the user confirm it. PICO CLI does not detect the region before setup; it only warns during setup when the selected region does not match the detected environment.
 
@@ -72,12 +72,17 @@ Resolve the following values from the user's request and the current workspace, 
   - OpenCode V2: `opencode2`
   - CodeBuddy Code: `codebuddy`
   - Qoder CLI: `qoder`
+  - Qwen Code: `qwen-code` (alias `qwen`)
   - Antigravity CLI: `antigravity`
   - Grok CLI: `grok`
+  - Kimi Code: `kimi-code` (alias `kimi`)
+  - DeepSeek Harness: `deepseek-harness` (alias `dsh`)
 
   Suggest the Agent tool you are running in, and add others only when the user asks for them. Trae IDE is not supported; see [Trae IDE](#trae-ide). If the user only says "Trae", ask whether they mean Trae IDE or Trae CLI.
 
-  `--agent-tool` accepts several values separated by spaces, for example `--agent-tool codex traecli`. The list is the complete set of Agent tools configured for the user: a tool that an earlier setup configured and that is missing from the list is removed. Projects already configured for a removed tool then report a `project.general` error in `pico-cli doctor` until setup includes that tool again. Ask the user whether earlier tools should stay before you leave them out. Do not silently choose `all`; use it only when the user explicitly asks to configure every supported tool. `all` selects every Agent tool this PICO CLI release supports, not only the tools installed on the machine.
+  `--agent-tool` in `setup` accepts spaces or commas: `--agent-tool codex traecli` and `--agent-tool codex,traecli` select the same two tools. The list is the complete set of Agent tools configured for the user: a tool that an earlier setup configured and that is missing from the list is removed. Projects already configured for a removed tool then report a `project.general` error in `pico-cli doctor` until setup includes that tool again. Ask the user whether earlier tools should stay before you leave them out. Do not silently choose `all`; use it only when the user explicitly asks to configure every supported tool. `all` selects every Agent tool this PICO CLI release supports, not only the tools installed on the machine.
+
+  For Qwen Code, install the official CLI with `npm install -g @qwen-code/qwen-code` first and ensure `qwen` is on `PATH`. Setup performs the native extension installation; users do not run `qwen extensions install` separately. Reload Qwen Code after setup or project configuration.
 
   Setup installs the general plugin through each Agent tool's own plugin mechanism, so some tools need their CLI on `PATH` (Cursor requires the Cursor application). Setup skips and reports a tool it cannot configure; that tool cannot be used for a project until a later setup configures it.
 
@@ -111,7 +116,7 @@ Use a confirmation message equivalent to this one:
 > Please confirm the PICO CLI setup parameters:
 >
 > - Region: `<cn|row|us>`
-> - Supported Agent tool: `<AI_CODING_TOOL>`
+> - Complete set of Agent tools to keep configured: `<AI_CODING_TOOLS>`
 > - Project Directory: `<PROJECT_ABSOLUTE_PATH>` (or "none")
 > - Resource Workspace Root: `<WORKSPACE_ABSOLUTE_PATH>` (only when distinct)
 > - Development target: `<spatial|unity>` (only with a project)
@@ -126,14 +131,15 @@ Replace every placeholder, show the exact command to the user, explain that it c
 
 ```shell
 pico-cli setup \
-  --agent-tool <AI_CODING_TOOL> \
+  --agent-tool <AI_CODING_TOOLS> \
   --region <cn|row|us> \
-  --yes
+  --yes \
+  --format json
 ```
 
 `--yes` indicates that the user has already reviewed the complete command. Do not add it before the command and all resolved values have been shown to the user.
 
-After approval, run the command non-interactively. Preserve the original setup output so warnings and failed steps can be reported accurately. If setup warns that the selected region does not match the detected environment, report the warning and ask whether the user wants to rerun with a different region.
+After approval, run the command non-interactively. Capture stdout for the JSON result, and retain stderr and the process exit status for diagnostics. If setup warns that the selected region does not match the detected environment, report the warning and ask whether the user wants to rerun with a different region.
 
 Setup can take several minutes on a new machine because it also prepares a Java runtime, PICO development knowledge data, and the local knowledge query service. Let it finish instead of interrupting it as stalled while it is still producing output.
 
@@ -153,7 +159,7 @@ pico-cli project configure \
   --format json
 ```
 
-Pass only Agent tools that setup configured. Running the command again for the same target is safe; it refreshes the project. Configuring a different target replaces the platform plugin for every Agent tool already configured in the project, so confirm that with the user first.
+Pass only requested Agent tools whose setup result reports `status: "configured"`. Running the command again for the same target is safe; it refreshes the project. Configuring a different target replaces the platform plugin for every Agent tool already configured in the project, so confirm that with the user first.
 
 Read the JSON result. The top-level `tool_status` is `SUCCESS`, `PARTIAL`, or `FAILED`; `data` holds the configure result, and is `null` when the command failed before configuring any Agent tool. On `PARTIAL` or `FAILED`, `errors[]` names each problem with a `code` and a `message`:
 
@@ -169,12 +175,10 @@ Read the JSON result. The top-level `tool_status` is `SUCCESS`, `PARTIAL`, or `F
 
 ## 5. Recover from Setup Failures
 
-Read the end of the setup output before deciding what to do:
+Check the exit status and the top-level `tool_status` in the setup result. If the CLI exits before returning a setup result, report the diagnostic from stderr or the error response. For project configuration failures, see [Configure the Project](#configure-the-project).
 
-These rules apply to `pico-cli setup`. For `pico-cli project configure`, use the `errors[]` table in [Configure the Project](#configure-the-project) first.
-
-- Exit status `0` means the selected Agent tool was configured. The output can still contain dependency warnings. Report them, and handle them through the read-only check in [Verify the Result](#6-verify-the-result).
-- A non-zero exit status means setup did not complete. Read the error at the end of the output instead of matching a fixed prefix. Common forms are:
+- For a successful run, match each requested tool to its entry in `data.hosts[]`. Only an entry with `status: "configured"` qualifies that tool for project configuration. Report the entry's `message` for `manual`, `skipped`, or `failed`. A `removed` entry records a removal. If a requested tool is absent, report its setup as unverified. Report any `data.dependencies.warnings[]` and use [Verify the Result](#6-verify-the-result) to check the environment.
+- On failure, read `errors[]` and any available host and dependency results. Successful host changes can persist even when another host or dependency fails. Address the reported cause and retry with the full approved host set. Common failure points include:
   - an option or parameter error, such as a missing region. Correct the command, show it to the user again, and rerun it.
   - a planning failure before confirmation, such as `Setup planning failed before confirmation`. No planned writes or dependency installation were started.
   - a failure while applying the plan, such as `Setup completed with failures` or `Setup completed with dependency failures`, which names the failed step and includes its error.
@@ -210,9 +214,10 @@ macOS or Linux:
 
 ```shell
 JAVA_HOME="<JDK_21_HOME>" pico-cli setup \
-  --agent-tool <AI_CODING_TOOL> \
+  --agent-tool <AI_CODING_TOOLS> \
   --region <cn|row|us> \
-  --yes
+  --yes \
+  --format json
 ```
 
 Windows PowerShell:
@@ -221,7 +226,7 @@ Windows PowerShell:
 $previousJavaHome = $env:JAVA_HOME
 try {
   $env:JAVA_HOME = "<JDK_21_HOME>"
-  pico-cli setup --agent-tool <AI_CODING_TOOL> --region <cn|row|us> --yes
+  pico-cli setup --agent-tool <AI_CODING_TOOLS> --region <cn|row|us> --yes --format json
 } finally {
   $env:JAVA_HOME = $previousJavaHome
 }
@@ -257,7 +262,7 @@ pico-cli project detect --project "<PROJECT_ABSOLUTE_PATH>" --workspace-root "<W
 
 Inspect the JSON and process exit status instead of relying only on the final console message. `pico-cli doctor` exits with `0` when every check passes, `4` for a usable environment with warnings, and `3` when a check reports an error. Each check in `data.checks[].checks[]` has an `id`, a `status` of `ok`, `warn`, `error`, or `skip`, and, when something needs attention, a `nextAction` and a `repair` list. Report each failed, warning, or skipped check with its `nextAction`. A wider environment finding does not by itself mean setup failed.
 
-Setup is complete when the setup command succeeds and these checks are `ok` for the selected Agent tool:
+Verify each requested Agent tool separately. For a tool reported as `configured` by a successful setup, confirm that the following checks pass:
 
 - `plugin.doctor`, which covers the user-level plugin for the Agent tool.
 - When a project was configured, `project.plugin.doctor`, which covers the project's platform plugin.
@@ -361,8 +366,7 @@ Report all of the following:
 
 - installed PICO CLI version
 - region
-- configured Agent tool
-- setup result, including dependency warnings
+- setup outcome for each requested Agent tool, any removed tools, and dependency warnings
 - configured project path and development target, or that no project was configured
 - `project configure` result, including `errors[]` and `hostActions[]`
 - fallbacks that were applied, such as a user-installed JDK passed through `JAVA_HOME`, a proxy, or a mirror, and whether any of them were persisted

@@ -188,10 +188,14 @@ def require_swan_identity(summary: Dict[str, object], props: Dict[str, str]) -> 
         summary["confidence"] = 0.0
 
 
+def device_label(verdict: str) -> str:
+    return "PICO Space Pro" if verdict == "swan" else verdict
+
+
 def print_cli_output(signals: List[Signal], summary: Dict[str, object], serial: str, props: Dict[str, str]) -> None:
     name_w = max(len("DIMENSION"), max(len(s.name) for s in signals))
     value_w = max(len("VALUE"), min(50, max(len(s.value if s.value else "<empty>") for s in signals)))
-    verdict_w = max(len("VERDICT"), max(len(s.verdict) for s in signals))
+    verdict_w = max(len("VERDICT"), len("physical"), *(len(s.verdict) for s in signals))
     score_w = len("SCORE")
 
     title = "ADB Device Classification"
@@ -200,7 +204,7 @@ def print_cli_output(signals: List[Signal], summary: Dict[str, object], serial: 
     print(title)
     print(sep)
     print(f"Serial      : {serial}")
-    print(f"Final       : {summary['final_verdict']}")
+    print(f"Final       : {device_label(summary['final_verdict'])}")
     print(f"Confidence  : {summary['confidence']:.2%}")
     print(f"PICO OS     : {classify_pico_os_from_ota(props.get('ro.pico.ota.version', ''))['status']}")
     print("")
@@ -216,13 +220,14 @@ def print_cli_output(signals: List[Signal], summary: Dict[str, object], serial: 
     print("-" * len(header))
 
     for s in signals:
+        verdict = "physical" if s.verdict == "swan" else s.verdict
         value = s.value if s.value else "<empty>"
         if len(value) > value_w:
             value = value[: value_w - 3] + "..."
         print(
             f"{s.name:<{name_w}}  "
             f"{value:<{value_w}}  "
-            f"{s.verdict:<{verdict_w}}  "
+            f"{verdict:<{verdict_w}}  "
             f"{s.score:>{score_w}.2f}  "
             f"{s.reason}"
         )
@@ -231,18 +236,18 @@ def print_cli_output(signals: List[Signal], summary: Dict[str, object], serial: 
     print("Summary")
     print("-------")
     print(f"Emulator score sum        : {summary['emulator_score_sum']:.2f}")
-    print(f"Swan score sum            : {summary['swan_score_sum']:.2f}")
+    print(f"Physical score sum        : {summary['swan_score_sum']:.2f}")
     print(f"Emulator normalized score : {summary['emulator_score_normalized']:.2%}")
-    print(f"Swan normalized score     : {summary['swan_score_normalized']:.2%}")
+    print(f"Physical normalized score : {summary['swan_score_normalized']:.2%}")
     print(f"Max possible score sum    : {summary['max_possible_score_sum']:.2f}")
     print("Rule                      : ro.boot.qemu, then ro.kernel.qemu when boot is absent")
 
 
 def print_simple_output(summary: Dict[str, object], serial: str, props: Dict[str, str]) -> None:
     pico = detect_pico(props)
-    print(f"device={summary['final_verdict']} | confidence={summary['confidence']:.2%}")
+    print(f"device={device_label(summary['final_verdict'])} | confidence={summary['confidence']:.2%}")
     print(f"serial={serial}")
-    print(f"is_pico_swan={'true' if pico['is_pico_swan'] else 'false'}")
+    print(f"is_pico_space_pro={'true' if pico['is_pico_swan'] else 'false'}")
     print(f"pico_os={pico['os']['status']}")
 
 
@@ -268,7 +273,7 @@ def print_json(signals: List[Signal], summary: Dict[str, object], serial: str, p
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Classify a PICO target as emulator or Swan via adb")
+    parser = argparse.ArgumentParser(description="Classify a PICO target as emulator or PICO Space Pro via adb")
     parser.add_argument("-s", "--serial", "--sn", dest="serial", help="Device serial; if omitted, auto-select the only online device")
     parser.add_argument("--json", action="store_true", help="Output result in JSON format")
     parser.add_argument("--detail", action="store_true", help="Output detailed analysis")

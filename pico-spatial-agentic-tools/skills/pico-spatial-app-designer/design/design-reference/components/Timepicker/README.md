@@ -1,38 +1,37 @@
 # Timepicker
 
-One to three wheels for hours, minutes and seconds. 416 wide, 16 between wheels (the wheels share the width: 128 each for three), 7 rows of 44 (308 high).
+| SDK parameter | Type | Default | Web and restoration |
+| --- | --- | --- | --- |
+| `config` | `TimepickerConfig` | Hours, minutes and seconds, seven rows | `fields` selects one to three fields. Use the corresponding `TimepickerElement.hours/minutes/seconds(text)` in `TimepickerConfig.create`. Unit attributes are `hours-text`, `minutes-text`, `seconds-text`. `row-number` must be positive, odd and fit every wheel. |
+| `onHoursChanged`, `onMinutesChanged`, `onSecondsChanged` | `(Int) -> Unit` each | Empty callbacks | Each settled wheel supplies its integer value. Web emits `hours-change`, `minutes-change` or `seconds-change` and a combined `time-change`. The combined event includes only visible fields. A single `action` names the page handler. |
+| `gap` | `Dp` | 16.dp | `gap` is the space between equal-width wheels. |
+| `colors` | `WheelPickerColors` | `wheelPickerColors()` | `item-text-color`, `selected-text-color`, `selected-indicator-color` map to `itemTextColor`, `selectedTextColor`, `selectedIndicatorColor`. |
+| `modifier` | `Modifier` | `Modifier` | The SDK row uses a 416dp width. Apply explicit owner sizing through the shared layout mapping. |
 
-## Details
-- Each wheel is a `WheelPicker`. Hours run 0 to 23, minutes and seconds 0 to 59. An optional unit text follows the number (`labelLarge`).
-- A wheel starts on its middle row (index 3) unless a value is set. Seconds can be dropped with `seconds="false"`; at least one wheel stays.
-- Hover is the native spatial effect on a PICO device; the web build approximates it with the non-spatial fallback (12% white).
+With seven visible rows, the middle row initially selects 3 in each wheel. Each visible wheel reports its first settled value and subsequent selections. Hours range from 0 to 23, minutes and seconds from 0 to 59. The columns always follow hour, minute, second order. Each column heading belongs to the surrounding layout.
 
-## When to use
-- **Use for:** setting a time of day or a duration.
-- **Don't use for:** a date (use `DatePicker`), a free numeric value (use `NumberField`).
-- **Alternatives:** `WheelPicker` for any other ordered list, `NumberField` for one number.
-- **Do:** name the field, identify each column, and drop seconds unless they matter. Distinguish a clock time from a duration and use explicit units for durations.
-- **Don't:** use it for time zones or durations beyond a day.
+## Examples
 
-## Web API
-- `<sui-timepicker>` attributes: `hour`, `minute`, `second`, `seconds` (`false` hides the seconds wheel), `hours-text`, `minutes-text`, `seconds-text`, `row-number` (odd), `width`.
-- Events: `hours-change`, `minutes-change`, `seconds-change` (`detail.value`), `time-change` (`detail.hour`, `minute`, `second`).
+- **Default** uses `<sui-timepicker></sui-timepicker>` for all three wheels.
+- **Reminder time** uses `fields="hour,minute" action="showReminder"`. The page listens for `time-change` and formats `detail.hour` and `detail.minute` as a single time, such as `03:04`.
+- **Darkroom timer** uses `fields="minute,second"`, units of `min` and `s`, and a 12px gap. The card supplies the burgundy background. The wheel colors set the ordinary text, selected text and amber selection band.
 
-## Preview scenarios
+An explicit `fields` list must contain at least one supported field. For a picker with hours, the largest valid odd row count is 23. For minutes or seconds alone or together, it is 59. The optional `hour`, `minute` and `second` attributes capture a Web preview position. SDK restoration uses its own initial wheel position.
 
-The examples are stacked with a 40px gap between sections. Both keep the reference 416px width, 16px wheel gaps and seven rows; headings, column labels and live results are caller-provided page content.
+[Open the preview](preview.html).
 
-- **Reminder time:** 24-hour clock, initially 09:30. `seconds="false"` shows only Hours and Minutes; `hours-text="h"` and `minutes-text="min"` identify the selected values. The result updates as HH:mm and omits seconds.
-- **Countdown duration:** initially 1 h 20 min 30 s. `seconds="true"` shows Hours, Minutes and Seconds; `hours-text="h"`, `minutes-text="min"`, `seconds-text="s"` make the units explicit. The result uses duration units rather than a clock-time label. Hours remain 0–23, so this example is for durations under 24 hours.
+## Fitting the picker into a card
 
-Listen to `time-change` to refresh the result. Hiding the seconds wheel does not remove `second` from the event payload; omit it from the clock-time display when seconds are hidden. These inline examples update immediately and do not schedule a reminder or start a countdown.
+Allow 44dp per visible row: 40dp for the digits and 2dp above and below. Units such as `h` and `min` sit beside the selected number and share its height.
 
-## Plan grouping and handoff
+| Visible rows | Wheel height | Rows above and below the selection |
+| --- | --- | --- |
+| 7 (default) | 308dp | 3 each |
+| 5 | 220dp | 2 each |
+| 3 | 132dp | 1 each |
 
-For a coordinated multi-field picker, group the complete field set on one intentional `fillLight` surface with consistent insets when the design needs that grouping. Do not add separate extra backgrounds around each wheel and another around the group. A single picker does not automatically need a new wrapper surface. This concerns caller-added grouping; retain the control's own selected indicator.
+Budget for the title, buttons, padding and gaps separately. For example, a 220dp card with 16dp top and bottom padding, a 24dp title and a 12dp gap leaves 152dp for the picker. Three rows fit at 132dp.
 
-Record actual row count, size, selected values and units. The reference seven-row wheel remains its baseline; do not substitute the old spatial-web wheel dimensions. Browser inertia, infinite scrolling and native interaction feedback are approximations. Confirm the chosen value through the surrounding task's action semantics, rather than adding a redundant submit button to an immediate control.
+The default group width is 416dp. After the 16dp gaps, each of three columns gets 128dp, or each of two columns gets 200dp. Column count affects width allocation only.
 
-## Preview and shared rules
-
-[Open this family’s preview](preview.html). It demonstrates clock time without seconds and duration with seconds; the visibility and unit attributes are explicit. Any added Plan recommendation sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+Set `row-number="5"` or `row-number="3"` for a compact wheel. The two compact examples use the same hour and minute columns so their heights can be compared directly.

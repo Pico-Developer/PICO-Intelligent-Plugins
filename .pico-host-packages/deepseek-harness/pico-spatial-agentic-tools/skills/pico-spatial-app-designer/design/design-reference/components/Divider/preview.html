@@ -1,0 +1,48 @@
+<!-- @dsCard group="Display" height=220 subtitle="SDK-aligned" -->
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Divider · Design reference</title><link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css"><script src="../../runtime/components.js" defer></script><meta charset="utf-8"></head><body><nav class="preview-nav"><a href="../../index.html">All components</a><span>Divider</span><a href="README.md">Guidelines</a></nav><header class="preview-intro"><h1>Divider</h1></header>
+<main class="sui-stage">
+  <h2>Basic usage</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:24px">
+    <section style="width:min(100%,320px)">
+      <h3>Horizontal</h3>
+      <div style="background:#fff;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between">
+          <sui-text text="Input"></sui-text><sui-text text="Microphone"></sui-text>
+        </div>
+        <sui-divider id="divider-horizontal"></sui-divider>
+        <div style="display:flex;justify-content:space-between">
+          <sui-text text="Output"></sui-text><sui-text text="Headphones"></sui-text>
+        </div>
+      </div>
+    </section>
+    <section style="width:min(100%,320px)">
+      <h3>Vertical</h3>
+      <div style="background:#fff;border-radius:12px;padding:16px">
+        <div style="height:32px;display:flex;align-items:center;gap:16px">
+          <sui-text text="Mono"></sui-text>
+          <sui-divider id="divider-vertical" orientation="Vertical"></sui-divider>
+          <sui-text text="Stereo"></sui-text>
+        </div>
+      </div>
+    </section>
+  </div>
+  <h2>Style adaptation · Studio mixer</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:24px">
+    <section style="width:min(100%,320px)">
+      <h3>Mixer color</h3>
+      <div style="background:#233333;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <sui-text text="Inputs" color="#ECFFF9"></sui-text>
+        <sui-divider id="mixer-separator" color="#81B8AB"></sui-divider>
+        <sui-text text="Outputs" color="#ECFFF9"></sui-text>
+      </div>
+    </section>
+    <section style="width:min(100%,320px)">
+      <h3>Mixer color · 16dp inset</h3>
+      <div style="background:#233333;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <sui-text text="Inputs" color="#ECFFF9"></sui-text>
+        <sui-divider id="mixer-inset-separator" color="#81B8AB" style="padding:0 16px"></sui-divider>
+        <sui-text text="Outputs" color="#ECFFF9"></sui-text>
+      </div>
+    </section>
+  </div>
+</main></body></html>

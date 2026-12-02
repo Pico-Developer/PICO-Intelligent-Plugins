@@ -7,31 +7,22 @@
 
 ## Cheatsheet
 
-XR Origin is not a standalone block tool — it is a shared dependency ensured
-by the orchestration loop (step B.1). When `pico_xr_status()` shows
-`xr_origin` is missing:
+Standalone creation is owned by `pico-unity-buildingblocks` and executes
+`pico_xr_origin(action=ensure)`. The MCP tool uses `EnsureXROrigin()` to create or
+reuse the agent rig without enabling another feature. Package/sample imports only
+prepare the prefab; they do not instantiate a scene object.
 
-```
-B.1.a Ensure XRI package
-      pico_xr_package(action=info, packageName=com.unity.xr.interaction.toolkit)
-      If skipped:
-        pico_xr_package(action=add, identifier=com.unity.xr.interaction.toolkit)
-        → run the post-write settle loop
+Before the first call, require `{pico_xr_origin, pico_xr_status}`. Call the read-only
+`pico_xr_status()` snapshot. When `data.xr_origin.installed=false`, require
+`pico_xr_package` before preparing XRI and Starter Assets. Stop before mutation if
+any required tool is missing. For an existing Origin, call ensure directly.
 
-B.1.b Ensure Starter Assets sample
-      pico_xr_package(action=list_samples,
-                       packageName=com.unity.xr.interaction.toolkit)
-      If "Starter Assets" not in imported list:
-        pico_xr_package(action=import_sample,
-                         packageName=com.unity.xr.interaction.toolkit,
-                         sampleName="Starter Assets")
-        → run the post-write settle loop
-```
-
-The C# layer's `EnsureXROrigin()` finds or creates the agent XR Origin from
-the XRI Starter Assets prefab. No separate `pico_xr_*` tool call is needed
-to create the Origin itself — the block tools (VST, Controller, etc.) will
-trigger `EnsureXROrigin()` internally.
+The ensure response contains `data.created` (new rig versus reuse),
+`data.xr_origin.installed`, `data.xr_origin.instanceId`, `data.xr_origin.name`,
+and `data.camera.single`. A missing prefab returns an error. A repeated ensure
+reuses the same rig and may repair tracking, manager, or camera state, so save the
+scene after verification even when `data.created=false`. The ensure itself does
+not require a settle loop; package/sample changes use the shared post-write loop.
 
 ## Notes — PXR_Manager on every XR Origin
 
@@ -59,22 +50,28 @@ Android manifest `<meta-data>` + permissions. Each block turns on its own flag
 on enable; without it the OS delivers no sense data even though the driver is
 mounted.
 
-## Typical pipeline — ensure XR Origin (when `xr_origin` is missing)
+## Typical pipeline — standalone XR Origin
 
 ```
-pico_xr_status()                                              → xr_origin=missing
-pico_xr_package(action=info, packageName=com.unity.xr.interaction.toolkit)
-  └─ if skipped: pico_xr_package(action=add, identifier=com.unity.xr.interaction.toolkit)
-                  → settle loop (poll pico_xr_status until bridge online)
-pico_xr_package(action=list_samples, packageName=com.unity.xr.interaction.toolkit)
-  └─ if "Starter Assets" missing:
-        pico_xr_package(action=import_sample, packageName=…, sampleName="Starter Assets")
-                  → settle loop (poll pico_xr_status until bridge online)
-pico_xr_status()                                              → xr_origin=ok
+pico_xr_status()                              → inspect data.xr_origin.installed
+  └─ if false, require pico_xr_package before the first dependency mutation:
+       pico_xr_package(action=info, packageName=com.unity.xr.interaction.toolkit)
+         └─ if not installed: pico_xr_package(action=add, identifier=com.unity.xr.interaction.toolkit)
+                              → settle on a reloading result
+       pico_xr_package(action=list_samples, packageName=com.unity.xr.interaction.toolkit)
+         └─ if Starter Assets not imported:
+              pico_xr_package(action=import_sample, packageName=com.unity.xr.interaction.toolkit,
+                               sampleName="Starter Assets")
+              → settle on a reloading result
+pico_xr_origin(action=ensure)                  → created or reused agent Origin
+pico_xr_status()                              → data.xr_origin.installed=true
+                                               data.camera.single=true
+Save Scene                                   → persist creation or repairs
 ```
 
-No `pico_xr_*` call creates the Origin GameObject directly — the next block
-action (e.g. `pico_xr_vst(action=enable)`) invokes `EnsureXROrigin()` internally.
+Stop and relay an ensure error; do not claim creation from a successful sample
+import. A pure Origin status request uses `pico_xr_status()` only and does not
+create objects, import dependencies, or save the scene.
 
 ## Notes — single-active-camera invariant
 

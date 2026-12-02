@@ -64,6 +64,9 @@ instead of asking the user to start over.
   loader use, or package verification, stay in this skill and read `references/pipeline-zoo.md`.
 - A full app request continues from the package sub-workflow into application integration, build, and
   runtime verification. A package-only request may stop after verified SDK-owned import.
+  After implementation, use `pico-unity-build` for application packaging when the original request
+  explicitly includes it; the build skill hands verified APKs to `pico-emulator-usage` for requested
+  installation and launch.
 - For missing PICO Unity SDK setup in a project that has not completed initialization, continue with
   `pico-unity-init`, then resume this skill. The developer does not need to type `/pico-unity-init`.
 - For ordinary UPM package changes, or to repair a recognized official moving Git SDK reference in

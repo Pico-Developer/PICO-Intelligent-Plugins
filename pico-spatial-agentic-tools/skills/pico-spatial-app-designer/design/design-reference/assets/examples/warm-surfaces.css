@@ -1,0 +1,19 @@
+/* Explicit warm-calendar example styles; runtime material tokens remain unchanged. */
+.warm-example{margin:32px 24px;color:#48251b;--warm-surface:#f7e3c4d6;--warm-stroke:#71463166;--label-darkest-alpha:#48251b;--label-ultradark-alpha:#48251bcc;--label-semidark-alpha:#48251ba6}
+.warm-example>p{max-width:90ch;line-height:1.6}.warm-scroll{overflow:auto;padding:12px 0 24px}
+.warm-scene{position:relative;isolation:isolate;width:1120px;min-height:620px;padding:24px;box-sizing:border-box;background:#d5cec5;border-radius:24px}
+.warm-owner{width:680px;height:540px}
+.warm-page{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;box-sizing:border-box;background:var(--warm-surface);border:1px solid var(--warm-stroke);border-radius:32px;overflow:hidden;color:#48251b}
+.warm-page>*:not(.warm-art){position:relative}.warm-heading{padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px}.warm-heading h3{margin:0;font-size:24px}.warm-heading p{margin:8px 0 0}
+.warm-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.15;pointer-events:none}
+.warm-days{padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.warm-day{min-height:110px;background:#fff6e5b3;border:1px solid #71463133;border-radius:16px;padding:16px;box-sizing:border-box}.warm-day strong,.warm-day span{display:block;margin-bottom:8px}.warm-day.selected{background:#ecb38ab3;border-color:#d84c2b}.warm-summary{padding:24px;margin:0;max-width:32ch}
+.warm-modal{position:absolute;inset:0;padding:24px;justify-items:end;align-items:center}
+.warm-tinted::part(surface){background-image:linear-gradient(var(--warm-surface),var(--warm-surface));border:1px solid var(--warm-stroke);color:#48251b}
+.warm-floating{position:absolute!important;left:auto!important;right:24px;top:160px!important}
+.warm-content{position:relative;box-sizing:border-box;min-height:100%;background:var(--warm-surface);border:1px solid var(--warm-stroke);border-radius:32px;overflow:hidden;color:#48251b}
+.warm-padded{padding:24px;display:flex;flex-direction:column;gap:16px}.warm-content>*:not(.warm-art){position:relative}.warm-basic{border-radius:20px;width:480px}.warm-basic h3,.warm-padded h3{margin:0}
+.warm-controls{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.warm-caption{font-size:13px;line-height:1.6}.warm-attachment{position:absolute;right:24px;top:160px;width:320px}.warm-augment-reference{position:absolute;left:140px;top:520px;background:var(--material-regular,#d2cfccd6);border-radius:20px}.warm-augment-reference .warm-content{border-radius:20px;min-height:0}.warm-tabs{--fill-darker-alpha:#714631}.warm-example [hidden]{display:none!important}
+
+/* These families store the runtime Thick material in background-image, not background-color.
+   Keep that existing layer below the app tint; do not replace the material gradient. */
+sui-menu.warm-tinted::part(surface),sui-sub-menu.warm-tinted::part(surface),sui-spatial-popup.warm-tinted::part(surface){background-image:linear-gradient(var(--warm-surface),var(--warm-surface)),linear-gradient(rgba(221,221,221,.86),rgba(221,221,221,.86))}

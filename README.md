@@ -43,9 +43,12 @@ Install Node.js 20+ and the agent host you plan to use. Make sure the host CLI i
 - [Trae CLI](https://www.trae.ai/) — `traecli`: `traecli`
 - [OpenCode V2](https://opencode.ai/v2/docs/skills/) — `opencode2`: `opencode2`, or the official `opencode` command when it reports version 2.x
 - [CodeBuddy Code](https://www.codebuddy.ai/docs/cli/plugins-reference) — `codebuddy`: `codebuddy`
+- [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/overview/) — `qwen-code` (alias `qwen`): `qwen`
 - [Qoder CLI](https://docs.qoder.com/cli/plugins) — `qoder`: `qoder`
 - [Antigravity CLI](https://antigravity.google/docs/cli/plugins) — `antigravity`: `agy`
 - [Grok CLI](https://docs.x.ai/build/features/skills-plugins-marketplaces) — `grok`: `grok`
+- [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/) — `deepseek-harness` (alias `dsh`): `dsh`
+- [Kimi Code](https://github.com/MoonshotAI/kimi-code) — `kimi-code` (alias `kimi`): `kimi`
 
 Install `pico-cli`:
 
@@ -89,6 +92,7 @@ Hosts differ in how setup delivers the plugin:
 - Trae CLI and CodeBuddy Code: setup adds this repository as a local marketplace and installs or upgrades the plugin from that marketplace.
 - Qoder CLI, Antigravity CLI, and Grok CLI: setup installs or updates the plugin from a prepared local bundle. Grok installs it as a trusted plugin so its Skills and MCP servers activate.
 - OpenCode V2: setup writes Skills and MCP configuration into the OpenCode configuration you already use, rather than installing a host plugin.
+- DeepSeek Harness: setup installs the General plugin as a standard DSH bundle in the calling profile. Project configuration installs the platform Skills.
 - Trae IDE is not supported: it does not read the Trae CLI marketplace that setup uses. See the [installation guide](docs/pico-cli-installation-guide.md#trae-ide).
 
 ### Manual Codex MCP configuration
@@ -120,3 +124,7 @@ For plugin-specific capabilities and setup notes, see:
 - Privacy: see `PRIVACY.md`.
 
 Unless otherwise noted, all marketplace manifests, plugin manifests, skills, examples, and bundled references in this marketplace are licensed under Apache-2.0.
+
+Kimi Code setup installs the General plugin through the authenticated local Kimi API. Run `/reload` or start a new session after installation or update. Configure platform Skills per project at the Git root, or in an independent project outside Git.
+
+Qwen Code setup installs the General plugin as a native extension through `qwen extensions install`; users do not run this separately after setup. Install the official `qwen` CLI first. Project configuration adds Qwen Skills, MCP settings and `QWEN.md`. Reload Qwen Code after setup or project configuration.

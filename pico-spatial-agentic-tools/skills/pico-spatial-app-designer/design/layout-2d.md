@@ -1,53 +1,53 @@
-# 2D Page Layout and Window Sizing Guide
+# 2D Page Layout Guide
 
 ## 1. Purpose and Scope
 
-Use this guide during Explore, after Frame has established the content form and container. Determine the window dimensions, page regions, content arrangement, navigation structure, and placement of supporting information.
+Use this guide during Explore, after Frame has established the content form and container. Determine the page regions, content arrangement, navigation structure, and placement of supporting information at the chosen window size.
 
-Design for a chosen, fixed window size. Layout changes caused by window resizing are outside the scope of this guide.
+Explore starts from the main task and its visual focus, then establishes page structure and content relationships. Compose navigation, any page header, the body and supporting surfaces around that focus using the arrangement guidance below. Plan selects concrete controls and specifies exact padding, spacing, typography, icons, and visual details.
 
-Explore establishes the page structure and relationships. Consider whether TabBar or Toolbar fits the task before arranging the page body. Plan selects concrete controls and specifies exact padding, spacing, typography, icons, and visual details.
+### Main content and spatial organization
+
+Give the current task's main content and primary actions a clear visual emphasis and enough
+space for reading and operation. Actively consider TabBar for switching between main pages,
+Toolbar for operations specific to the current page's task, Subwindow for accompanying
+details or tools, and suitable popups, Sheets or dialogs for temporary content. Use the
+navigation, task-tool and supporting-content sections below to choose their roles.
+
+Make required functions discoverable through useful entries and complete interactions. Show
+supporting content when users need it, preserving its relationship with the main task.
+Evaluate a default view that expands navigation, metrics, lists, details, logs and settings
+together for competing emphasis and loss of usable main-content space. Simultaneous comparison
+or monitoring views can serve the task when their roles, priorities and relationships are clear.
+
+In the existing design record, explain the relevant window ownership, opening/closing behavior
+and selection updates. Demonstrate those states in Preview, including whether the main content
+remains usable when a supporting surface opens. Apply
+[CE-012](counterexamples.md#ce-012-persistent-tools-and-duplicate-workspace-navigation)
+while composing the layout. Select components for their actual task role, with no component quota.
 
 ## 2. Window Dimensions
 
-Determine the window width, height, and unit from the content that users need to see at the same time.
-
-The following dimensions are initial design candidates, not mandatory SDK size classes:
-
-| Suggested Size    | Suitable Uses                                                                                  |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| **800 × 600 dp**  | Single-column settings, forms, articles, and simple detail pages.                              |
-| **1280 × 720 dp** | Categories with content, lists with details, and typical product browsing.                     |
-| **1600 × 900 dp** | Information-rich split layouts, comparisons, and large images displayed alongside information. |
-
-Apply these principles:
-
-- Choose dimensions based on the regions needed for the task, considering the main pages that share the window.
-- Use scrolling for long lists and documents. Total content length does not directly determine window size.
-- Increase the window area when multiple regions genuinely need to remain visible together.
-- Pages within the same window use the selected dimensions, with their own internal layouts.
-- Describe a TabBar above the window and attached panels beside it separately. Their space is not part of the main window's internal layout.
-- Record dimensions with explicit units.
+Read the [Planar sizing guide](sizing-planar.md) to determine the window dimensions, units, and initial region allocations before arranging the content. Use those values from the shared design record throughout this guide.
 
 ## 3. Common Page Layout Patterns
 
-Select a pattern based on the task and content. Patterns can be combined.
+After establishing the task's visual focus, select a pattern based on the content relationships. Patterns can be combined; the left/right examples below are options, not defaults for every category or selection. A compact selector above content may be sufficient.
 
-| Pattern                                            | Suitable Tasks                                                                            | Example Region Arrangement                                                                                                                                                                       |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Title and single content region**                | Settings, forms, articles, and simple details.                                            | Place the title above the main content. When no title is needed, let the content occupy the page directly.                                                                                       |
-| **Categories on the left, content on the right**   | Product browsing, resource libraries, and feature entry points.                           | Use a narrower category region and a larger content region. In a 1280 dp window, approximately 240 dp can be an initial allocation for categories.                                               |
-| **List on the left, primary content on the right** | Browsing documents or images where reading or viewing the selected item is the main task. | Keep the object list visible beside the main content. In a 1280 dp window, approximately 360 dp can be an initial allocation for the list. Auxiliary properties and inspectors follow Section 6. |
-| **Side-by-side content**                           | Comparing two objects or their properties.                                                | Usually allocate equal widths and arrange corresponding information in the same order.                                                                                                           |
-| **Tools above, content below**                     | Search results, filtered lists, and resource grids.                                       | Place search, filtering, or sorting above the content they affect.                                                                                                                               |
+| Pattern                                            | Suitable Tasks                                                                            | Example Region Arrangement                                                                                  |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Title and single content region**                | Settings, forms, articles, and simple details.                                            | Place the title above the main content. When no title is needed, let the content occupy the page directly.  |
+| **Categories on the left, content on the right**   | Product browsing, resource libraries, and feature entry points.                           | Use a narrower category region and a larger content region.                                                 |
+| **List on the left, primary content on the right** | Browsing documents or images where reading or viewing the selected item is the main task. | Keep the object list visible beside the main content. Auxiliary properties and inspectors follow Section 6. |
+| **Side-by-side content**                           | Comparing two objects or their properties.                                                | Usually allocate equal widths and arrange corresponding information in the same order.                      |
+| **Tools above, content below**                     | Search results, filtered lists, and resource grids.                                       | Place search, filtering, or sorting above the content they affect.                                          |
 
-Region dimensions are design targets. Plan resolves exact usable widths using the applicable padding and component specifications.
+Use the [region allocation guidance](sizing-planar.md#region-allocation) for initial width allocations.
 
 Additional rules:
 
 - A category region may contain categories, a directory, or navigation. Name it according to its actual role.
-- A list containing summaries or status information needs more width than a region containing only short category names.
-- A title can belong to the whole page or to an individual pane.
+- Compose each page's header and body together within their owning region. When using TitleBar, follow its [page ownership and composition](design-reference/components/TitleBar/README.md#page-compositions): page navigation and search can identify the scope without an extra text title. A sidebar/page pair places the page header above that page, not across both regions. A column or card does not automatically need its own TitleBar. See [CE-004](counterexamples.md#ce-004-competing-titles-and-redundant-context).
 - Combine patterns when useful. For example, the right side of a category-and-content layout may contain tools above a product grid.
 - Titles, sidebars, and tool regions are optional. Include them when the task needs them.
 
@@ -56,6 +56,8 @@ Additional rules:
 Use the page relationships to determine the main destinations and local content changes.
 
 Actively consider TabBar for a small set of stable main destinations that users revisit, and describe which destinations it switches between. Many or deeply grouped destinations may suit a side region; a single-task window may not need main-destination switching.
+
+Give each top-level destination a main page with its own content and user task. Specify what users come to do there, which content supports that task and what deserves visual emphasis. The body should make the selected destination recognizable. Pages can share the window, visual style and base components while retaining content and composition suited to their own tasks.
 
 | Form                                                   | Suitable Uses                                                                                 | Layout Rules                                                                                          |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -74,16 +76,37 @@ Local switching     → Switch content sets within the current page
 
 Combine these forms as needed; an application does not need all of them. TabBar does not prescribe the layout within a destination. Preserve a useful sidebar or object list; do not duplicate the same destination set in both the TabBar and sidebar.
 
-For example, a store can keep one window-level TabBar while its destinations use different structures:
+For example, a content app can use Home / Categories / Favorites:
 
-- **Browse:** in-page horizontal categories such as Recommended / Games / Apps, then type filters and a content grid.
-- **My account:** left navigation such as App Management / Downloads / Subscriptions, with the selected page on the right. App Management can contain its own Installed / Not Installed switch.
+- **Home:** featured content and recommendation sections.
+- **Categories:** a category directory and the corresponding content list.
+- **Favorites:** the user's saved items and actions for organizing them.
+
+These pages can share card components and visual style. They should not all contain the same featured cards, category sidebar and content list with only a different page title. This example illustrates distinct content organization; it does not prescribe these three destinations for every app.
 
 The main Tab changes the destination; the sidebar changes a page within that destination; local categories and filters change their own content region. These in-page regions remain inside the main window. Describe any selections that need to persist on return as part of the page relationships. A navigation sidebar is primary page structure, not a subordinate detail panel.
 
 ## 5. Content Arrangement and Scrolling
 
-Determine how each region presents its content and the order in which users read and act on it.
+Use the main task's visual focus to decide what needs to be present, then group and order the
+content. Page-level region arrangement and the arrangement of repeated items within a region
+are separate decisions:
+
+- Give a large primary surface, such as a web page, map, canvas, video or model preview, enough
+  continuous space. Do not fragment it into dashboard cards to fill the window.
+- Repeated objects in one collection can use a grid, list or table according to how users browse
+  or compare them. A page can have vertically ordered sections containing multi-row card grids.
+- For business sections with different responsibilities, first decide which need to be expanded.
+  Prefer an order based on priority and reading flow, normally top to bottom, rather than a
+  default multi-column workbench. Current route, traffic trends, incidents and recent decisions
+  are distinct sections, not interchangeable collection items just because each has a heading.
+- Put independent sections side by side when the task calls for comparison or joint observation.
+  Sharing an app, heading level or card style is insufficient. Preserve clear priority and the
+  [supporting-surface boundary](#6-supporting-information-and-temporary-content); this does not
+  require moving useful navigation or every brief label out of the page.
+
+These choices do not require all information to remain expanded in a vertical stack. Keep
+occasional details available on demand and retain useful navigation/selection layouts for the task.
 
 | Content Type                             | Suggested Arrangement     | What Explore Specifies                                                                                   |
 | ---------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -93,27 +116,46 @@ Determine how each region presents its content and the order in which users read
 | Information entry                        | Grouped form.             | Field order, grouping, and the location of submission actions.                                           |
 | Object comparison                        | Aligned parallel content. | Corresponding fields appear in the same order to support comparison.                                     |
 
+Use [CE-013](counterexamples.md#ce-013-repeated-status-and-duplicate-actions) when deciding which states and actions to repeat across a collection or its detail views.
+
 Place actions according to their scope:
 
-- Put page-level actions near the page title.
+- Place page-level actions using the [TitleBar guidance](design-reference/components/TitleBar/README.md#when-to-use).
 - Put filtering, sorting, and batch actions near the list they affect.
 - Put actions for an individual object within its item or detail view.
 - For page-wide pending edits, consider the Toolbar described below. Form submission can remain at the end of the form or in a fixed action area when that association is clearer; avoid duplicating it in both places.
 
+### Search and query placement
+
+Decide whether the collection needs keyword search before adding a search field. Small, stable collections that are easy to browse can use direct access. Search is useful for large or growing collections and when users regularly look up specific items. Consider whether the existing categories or groups already support the task. When search is present, keep its entry stable as the number of matches changes, including when no items match.
+
+Choose the input component by purpose before placing it: SearchField finds content by a query; TextField collects a field value such as a name or title. State/category/time choices are filters and use suitable selection controls, not a SearchField merely because they narrow results.
+
+| Scope and query needs                          | Preferred composition                                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Global search across pages or categories       | SearchField in SideNavigation's header.                                                        |
+| Simple search of the current page's collection | SearchField in that page's TitleBar title region.                                              |
+| Search combined with filters                   | One query region above the affected results, grouping SearchField with the applicable filters. |
+
+Use coordinated heights for related controls sharing a row. Give the search field a useful width, reserve room for filter labels and let space between groups flex. A result count can sit above the affected list or at the end of the query row when it fits comfortably. Label counts by what they measure, such as matches, collection total or the range currently displayed. See the [SearchField and SegmentControl composition](design-reference/components/SearchField/README.md#matching-heights-in-a-row).
+
+In-page search is valid. Do not force a multi-condition query into TitleBar. Default to one entry for the same search task. Before adding a second SearchField, identify each field's searched objects, result region and reason users need both entries at the same time. Different placeholders, positions or searchable attributes alone do not establish separate tasks. When the body already has a query region, check whether TitleBar repeats that search. Record the reason for multiple entries in the existing design notes. For address/search input, use SearchField and define whether submission navigates to a supplied address or searches for the query.
+
+Place creation of the current page's objects in TitleBar's trailing actions where practical. Keep item actions with their item, form submissions with their form, and actions on filtered results with the query/results region. A text label or its length alone does not determine placement. For example, a resource page can have Create in TitleBar, keyword/type/status controls above results, and Open on each result. A page needing only keyword search can keep search in TitleBar. See [TitleBar's slots and example](design-reference/components/TitleBar/README.md#page-compositions).
+
 ### Task tools and Toolbar
 
-Actively consider a window-attached Toolbar for related operations on the current content, selected objects, a page-wide task or an ongoing session. It is especially useful when those operations need to remain available while content changes or scrolls. Describe its main operations and the content they affect within the corresponding page description, using the actual task to identify suitable uses:
+Define the page's content and task before deciding whether it needs a window-attached Toolbar. Use the Toolbar only for operations specific to that task, such as working on the current selection, changing a page mode or applying pending changes. It is useful when those operations need to remain available as content changes or scrolls. Describe the operations and their targets in the corresponding page description.
 
-| Task                                      | Operations a Toolbar may carry                                                            |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Media playback                            | Play or pause, switch media, and adjust playback position or volume.                      |
-| Content viewing and browsing              | Switch the current item or page, zoom or fit the view, and find content.                  |
-| Editing                                   | Change editing tools or modes, modify the current object, undo or redo, and save changes. |
-| 3D inspection or manipulation in a window | Move, rotate or scale the current model, inspect its parts, and reset the view.           |
-| Selection and batch work                  | Apply actions to selected items and exit selection.                                       |
-| Page-wide pending changes                 | Preview, apply or discard changes to the current page.                                    |
+| Task           | Operations and content a Toolbar may carry                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Meeting        | Main content groups microphone, session modes and related controls; supporting content can hold the end-session action. |
+| Music playback | Main content groups previous, play/pause and next; supporting content can group repeat, queue and favorite actions.     |
+| Calendar       | Previous, Today and Next operate on the current calendar period. Place view selectors in the page.                      |
 
-TabBar switches between a window's main destinations; Toolbar can change a tool or mode within the current task. Toolbar's scope follows the task: an editing Toolbar may act on the selected object, a selection Toolbar may appear only while items are selected, and a playback Toolbar may remain available across main destinations. Include these relationships in the page description when the task requires them.
+Editing, window-based 3D inspection/manipulation, selection/batch work and page-wide pending changes can also use Toolbar. Choose the actual task's controls rather than copying a complete example's feature list.
+
+Keep main-page navigation in TabBar when it is the chosen navigation component. Keep operations that already have a suitable entry in the page at that entry. When the main page changes, update the Toolbar to serve the newly selected page's task or hide it when that page needs no Toolbar.
 
 Keep single-item operations such as Open or Update associated with the item. A page with immediate per-field updates may not need a Toolbar; a task with page-wide pending changes may benefit from one.
 

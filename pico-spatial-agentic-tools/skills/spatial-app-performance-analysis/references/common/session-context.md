@@ -8,14 +8,12 @@ Before entering data capture or performance analysis, collect the information on
 
 If the following information is missing, first use existing script capabilities to auto-detect what is detectable yourself (device type via `check_device.py`; APK type via `check_debuggable.py` once the package is known and a device is reachable; a candidate package name via `check_foreground.py` when an app is in the foreground), and follow up with the user only for fields that have no auto-detection path. Auto-detection only proposes candidate values: it never counts as the user stating them, and every resolved value must still be acknowledged through the Environment Confirmation Gate below; do not enter root cause analysis directly, and do not default to asking the user for every mandatory item when some are auto-detectable.
 
-| Field            | Description                                     | Example                  |
-| ---------------- | ----------------------------------------------- | ------------------------ |
-| App Package Name | Package name of the target PICO OS6 application | `com.example.spatialapp` |
-| Device Type      | Swan or emulator                                | Swan / Emulator          |
+| Field            | Description                                     | Example                   |
+| ---------------- | ----------------------------------------------- | ------------------------- |
+| App Package Name | Package name of the target PICO OS6 application | `com.example.spatialapp`  |
+| Device Type      | PICO Space Pro or emulator                      | PICO Space Pro / Emulator |
 
-> **Auto-detection**: `python scripts/check_device.py [-s <serial>] --json` uses QEMU properties
-> to distinguish emulator from physical Android, then requires PICO brand/manufacturer and
-> `ro.product.device=swan` before returning `swan`; unmatched physical devices are `unknown`.
+> **Auto-detection**: `python scripts/check_device.py [-s <serial>] --json` identifies PICO Space Pro and emulator targets; other physical devices return `unknown`.
 
 | APK Type | release or debug | release / debug |
 
@@ -57,7 +55,7 @@ Use this template only for the mandatory items that could not be auto-detected (
 ```text
 Before continuing the analysis, I need to confirm 3 mandatory pieces of information:
 1. What is the app package name?
-2. Is the device type Swan or emulator?
+2. Is the device type PICO Space Pro or emulator?
 3. Is the APK type release or debug?
 
 If you already have a trace / SQL / screenshot, you can also send it over.
@@ -84,7 +82,7 @@ Behavior:
 
 1. Present the resolved values the analysis will actually use, so the user can verify or correct them:
    - App package name.
-   - Device type (Swan / emulator), including `final_verdict` and `pico_os` from `check_device.py` when auto-detected.
+   - Device type (PICO Space Pro / emulator), including `final_verdict` and `pico_os` from `check_device.py` when auto-detected.
    - APK type (release / debug), including the `check_debuggable.py` result when it was auto-detected.
    - Foreground status, when it was checked above.
 2. Wait for the user to confirm or correct these values before proceeding to "Capture Performance Data".
@@ -93,7 +91,7 @@ Behavior:
 5. Never auto-proceed on a low-confidence detection. If `check_debuggable.py` returns `UNKNOWN`, the device verdict is ambiguous, or auto-detection disagrees with what the user said, surface the conflict and ask before capture.
 6. When the APK type is `NOT_DEBUGGABLE` (a release build), do not silently proceed. State the evidence impact in the gate, then continue capture without blocking (unless the user asks to switch builds) and carry the impact forward as an analysis limitation:
    - Still fully available on a release build: system-level Perfetto trace, `SpatialFrames` / `SpatialMetrics`, and the `fast-perf` live report — none of these require a debuggable app.
-   - Possibly limited or unavailable: app-level `simpleperf` call-stack profiling (the one-click script's `app_profiler.py -p <package>` step) and any `run-as`-based per-app data, because Android app-level profiling generally requires a debuggable or profileable app. If this data cannot be collected, record `simpleperf_not_enabled` / limited app-level CPU stacks as a limitation in the conclusion rather than treating its absence as evidence.
+   - Possibly limited or unavailable: any `run-as`-based per-app data, because Android app-level access generally requires a debuggable or profileable app. If this data cannot be collected, record the limitation in the conclusion rather than treating its absence as evidence.
 
 ## Trace Identity Confirmation Convention
 

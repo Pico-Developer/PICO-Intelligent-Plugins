@@ -6,50 +6,95 @@
 
 Trigger words: virtual hand / hand / hand interaction / hand tracking / hands.
 
+## Runtime policy
+
+Hand tracking uses Unity XR Hands on **both** supported runtimes:
+
+- The tracking data source is always an `XRHandSubsystem`.
+- The hand models are always the XR Hands `HandVisualizer` sample prefabs
+  (`Left Hand Tracking` / `Right Hand Tracking`), mounted as
+  `[PICO_MCP] Hand Left` / `[PICO_MCP] Hand Right`.
+- PICO-native projects consume the `XRHandSubsystem` provider supplied by the
+  PICO SDK (the "PICO Hands" subsystem created by `PXR_Loader` when
+  `com.unity.xr.hands` is installed) and use the PICO `handTracking` project
+  setting as the runtime gate.
+- OpenXR projects use the OpenXR Hand Tracking subsystem and the
+  `HandTracking` / `HandInteractionProfile` features.
+- `pico_xr_hand` never mounts the PICO `PXR_Hand` / `HandLeft` / `HandRight`
+  prefabs. The PICO-native hand model is not part of this block.
+- XR Hands owns tracking, visuals, and hand-joint data only. Pinch-to-select
+  remains runtime-specific: PICO-native delivers it through the
+  `PicoHandInteraction` input device; OpenXR delivers it through the
+  `HandInteraction` profile. This block does not rewire the XRI `Select` source.
+
+Consequence: `com.unity.xr.hands` and its `HandVisualizer` sample are required
+on both runtimes; they are not OpenXR-only.
+
 ## Dependency
 
-- XR Origin present
-- Hand-model prefabs, runtime-branched: PICO-native path needs the PICO
-  `HandLeft` / `HandRight` prefabs (in the PICO SDK); OpenXR path needs the Unity
-  XR Hands `HandVisualizer` sample (`com.unity.xr.hands`, imported on demand).
+- XR Origin present.
+- **Consent before dependencies.** If the existing scene may contain legacy
+  PICO hand models, run the read-only `pico_xr_hand(action=status)` check and
+  obtain developer approval **before** installing `com.unity.xr.hands` or
+  importing samples. Declining must leave the package set and lockfile
+  unchanged.
+- **Unity XR Hands package `com.unity.xr.hands` + its `HandVisualizer` sample**
+  on **both** runtimes. The models are always the XR Hands
+  `Left Hand Tracking` / `Right Hand Tracking` prefabs
+  (root = `XRHandSkeletonDriver`). Pre-resolve them through
+  `pico-unity-package-manager` before calling `enable` when possible; if the
+  package is missing, `enable` auto-installs it and returns a two-phase
+  `skipped`; if `HandVisualizer` is missing, `enable` imports it and returns a
+  two-phase `skipped`. A package/sample failure is a hard error.
+- **PICO-native**: the PICO SDK must supply the `XRHandSubsystem` provider
+  ("PICO Hands"). `handTracking = true` +
+  `handTrackingSupportType = ControllersAndHands` are the runtime gate. The
+  PICO `HandLeft` / `HandRight` prefabs are **not** used. If the PICO SDK is
+  missing or `handTracking` cannot be applied, enable is an error; do not
+  auto-install the SDK.
+- **OpenXR**: the OpenXR loader and the `HandTracking` /
+  `HandInteractionProfile` features must be available. Hand enable flips the
+  features on (reflection, R3) and no model branch is needed.
 - **XRI `Hands Interaction Demo` sample** — resolve this sample from
   `com.unity.xr.interaction.toolkit` before enable to source the hand-interactor
   rig. Importing it copies assets and triggers an Editor recompile, so settle
   before calling enable. If this pre-resolution is bypassed, the C# layer retains
   a two-phase on-demand import fallback. If XRI is not installed and cannot be
   resolved, the interactor cannot be mounted.
-- The hand _models_ are runtime-branched. On the **PICO-native** path they use
-  the PICO-native prefabs (`PXR_Hand` + `HandLeft`/`HandRight`), which need no
-  `com.unity.xr.hands` package. On the **OpenXR** path (`ENABLE_PICO_OPENXR_SDK`)
-  the native `PXR_Hand` script is not compiled, so enable instead mounts the
-  Unity **XR Hands `HandVisualizer`** prefabs (`Left Hand Tracking` /
-  `Right Hand Tracking`, root = `XRHandSkeletonDriver`) from `com.unity.xr.hands`
-  — mirroring the PICO SDK's own OpenXR hand building block (`GenerateXRHands`).
-  Mounting the PICO prefabs under OpenXR would leave a missing-script on the
-  prefab root, so the two paths must not be mixed.
-- Resolve the runtime-specific model dependency and the shared XRI interactor
-  sample through `pico-unity-package-manager` before calling `enable`. This keeps
-  each package/sample mutation and domain reload explicit. The MCP tool retains
-  on-demand imports as an idempotent fallback when this pre-resolution is
-  bypassed.
+- The XR Hands package install and the two sample imports (`HandVisualizer`,
+  `Hands Interaction Demo`) are independent recompile stages on either runtime.
+  Each may return `skipped` with `data.recompiling=true`; run one bounded settle
+  loop per distinct stage.
 
 ## Cheatsheet
 
 ### Enable Hand
 
 - Pre: XR Origin (via orchestration step B.1).
+- Pre-check (read-only): call `pico_xr_hand(action=status)`. If it reports
+  legacy PICO hand models, obtain developer approval **before** installing
+  `com.unity.xr.hands` or importing samples.
 - Call: `pico_xr_hand(action=enable)`.
-- **Mounts the hand models** (runtime-branched): on the PICO-native path the
-  PICO `HandLeft` / `HandRight` prefabs; on the OpenXR path the Unity XR Hands
-  `Left Hand Tracking` / `Right Hand Tracking` prefabs (imported on demand from
-  the `HandVisualizer` sample — two-phase like the interactor rig). Either way
-  they are mounted under the XR Origin's Camera Offset as agent-owned markers
+- **Legacy PICO hand models are consent-gated.** If `[PICO_MCP] Hand Left` /
+  `[PICO_MCP] Hand Right` still holds the old PICO hand prefab (no XR Hands
+  components), `enable` does NOT replace it. In an interactive Editor the call
+  shows a Migrate / Keep dialog; in batchmode, or when the developer chooses
+  Keep, it returns `status=skipped` with `data.legacyHandModels=true` and
+  changes neither the scene nor the package set. Relay that result and ask the
+  developer; only after explicit approval call
+  `pico_xr_hand(action=enable, migrate_legacy=true)`. Once authorized, the
+  normal two-phase package/sample flow applies.
+- **Mounts the XR Hands hand models on both runtimes**: the Unity XR Hands
+  `Left Hand Tracking` / `Right Hand Tracking` prefabs from the `HandVisualizer`
+  sample (imported on demand — two-phase like the interactor rig). They are
+  mounted under the XR Origin's Camera Offset as agent-owned markers
   (`[PICO_MCP] Hand Left` / `[PICO_MCP] Hand Right`), the PICO project settings
   `handTracking = true` and `handTrackingSupportType = ControllersAndHands` are
-  applied, and the mounted hands are wired into the XR Origin's
-  `XRInputModalityManager`.
-- **Mounts the XRI hand INTERACTOR rig** (defect ② + ③ fix): the PICO hand models
-  are visual/tracking only and carry **no** interactor, so on their own a pinch
+  applied when the PICO SDK is present, and the mounted hands are wired into the
+  XR Origin's `XRInputModalityManager`. No PICO `PXR_Hand` /
+  `HandLeft` / `HandRight` prefab is mounted on either runtime.
+- **Mounts the XRI hand INTERACTOR rig** (defect ② + ③ fix): the XR Hands hand
+  models are visual/tracking only and carry **no** interactor, so on their own a pinch
   can never become an XRI select and `pico_xr_grab` has nothing to grab with.
   Enable instantiates the sample's top-level `XR Origin Hands (XR Rig)` prefab
   (identified reflection-first by an `XROrigin` component + a
@@ -104,13 +149,88 @@ Trigger words: virtual hand / hand / hand interaction / hand tracking / hands.
 - **Import/recompile fallback.** If an expected sample was not pre-resolved,
   `enable` may import it and return `skipped` with `data.recompiling=true`. Record
   the imported sample, run the post-write settle loop, and retry. Allow each
-  distinct documented stage once: OpenXR may first import `HandVisualizer` and
-  later import `Hands Interaction Demo`; repeating the same stage means no
+  distinct documented stage once: either runtime may first import `HandVisualizer`
+  and later import `Hands Interaction Demo`; repeating the same stage means no
   progress and must stop. Once both samples are present, enable is single-phase.
-- On the PICO-native path only, an `error` mentioning missing
-  `HandLeft`/`HandRight` means the PICO SDK install is incomplete; do NOT
-  auto-fix—relay the error and ask the user to verify/update the PICO SDK. On
-  OpenXR, diagnose `com.unity.xr.hands` / `HandVisualizer` instead.
+- An `error` mentioning a missing `com.unity.xr.hands` package or
+  `HandVisualizer` sample means the XR Hands dependency is unresolved on either
+  runtime; relay it and resolve the package/sample through
+  `pico-unity-package-manager`. On PICO-native, an `error` about the PICO SDK
+  or `PXR_ProjectSetting.handTracking` means the SDK install is incomplete or
+  the project gate could not be applied; do NOT auto-fix—relay the error and
+  ask the user to verify/update the PICO SDK and the `handTracking` project
+  setting.
+
+## PICO hand mesh and weight recommendations (developer gate)
+
+After the baseline XR Hands hand tracking is enabled, present these two
+recommendations and wait for an explicit developer choice. Never run either
+adaptation on your own, and never treat a missing answer as consent.
+
+### Recommendation 1 — PICO hand mesh drive
+
+Ask exactly:
+
+> [Recommendation] Use the PICO hand mesh to drive hand gestures?
+> The hand appearance will match the PICO system instead of the current Unity
+> XR Hands HandVisualizer models.
+>
+> - Yes: adapt the PICO hand mesh and replace the mounted hand models.
+> - No: keep the current XR Hands models; no assets or scene changes.
+>
+> No files are written until you choose.
+
+- **Yes** -> call `pico_xr_hand(action=enable, model_source=pico_mesh)`. This
+  path requires the unified `com.bytedance.pico.xr` SDK, works on PICO-native
+  and PICO OpenXR, and generates project-owned prefabs under
+  `Assets/PICOXRHandsAdapter` (26 semantic joint mappings, no raw `PXR_Hand`).
+  - The first call may copy the bundled adapter templates and return
+    `status=skipped`, `data.recompiling=true`, and
+    `data.transition=hand:PicoHandAdapterTemplates`. Run ONE bounded settle loop
+    on `pico_xr_status`, then retry the same call.
+  - A repeated `hand:PicoHandAdapterTemplates` transition means no progress:
+    stop and report.
+  - On success, `pico_xr_hand(action=status)` must report
+    `handModel=pico_mesh` and `picoMeshAdapted=true`.
+  - `pico_xr_hand(action=validate_mesh)` must return zero validation errors
+    before you report the adaptation as complete.
+- **No** -> keep the default `model_source=xr_hands`. Skip Recommendation 2 and
+  do not call `configure_weights`.
+
+### Recommendation 2 — PICO recommended mesh weight configuration
+
+Only ask this when Recommendation 1 was accepted. Ask exactly:
+
+> [Recommendation] Apply the PICO-recommended mesh weight configuration?
+> This operation only sets every Quality level's Skin Weights to 4 Bones. It is
+> a project-wide setting and affects every skinned asset, not just the hands.
+> The previous setting is restored automatically on failure.
+>
+> - Yes: run it after a second explicit confirmation.
+> - No: leave the current import and Quality settings unchanged.
+>
+> No global setting is changed until you confirm again.
+
+The hand model import stays at the default Standard (4 Bones); no Custom
+importer change is made. Only ProjectSettings/QualitySettings.asset is modified.
+Re-run this after regenerating the hand models.
+
+- **Yes** -> after the developer explicitly confirms, call
+  `pico_xr_hand(action=configure_weights, confirm_global_skin_weights=true)`.
+  Without `confirm_global_skin_weights=true`, the tool returns `status=skipped`
+  with the same warning and changes nothing.
+- **No** -> leave the import and Quality settings unchanged. The adapted hand
+  mesh still works, but its deformation may differ from the PICO-recommended
+  profile.
+
+### Choice matrix
+
+| PICO hand mesh | Global 4 Bones | Action                                                                                              |
+| -------------- | -------------- | --------------------------------------------------------------------------------------------------- |
+| No             | not asked      | Keep XR Hands models; generate no assets; change no Quality setting.                                |
+| Yes            | No             | Adapt and mount the PICO hand mesh; leave import and Quality settings unchanged.                    |
+| Yes            | Yes            | Adapt and mount the PICO hand mesh; after explicit confirmation set every Quality level to 4 Bones. |
+| No             | Yes            | Not offered. Never change global Quality without adapted hand models.                               |
 
 ### Disable Hand
 
@@ -122,25 +242,51 @@ Trigger words: virtual hand / hand / hand interaction / hand tracking / hands.
 ### Status
 
 - Call: `pico_xr_hand(action=status)`.
-- `installed` is true only when both model markers (`[PICO_MCP] Hand Left` /
-  `[PICO_MCP] Hand Right`) AND both Hand Interactor markers
-  (`[PICO_MCP] Hand Interactor L` / `[PICO_MCP] Hand Interactor R`) are
-  present. The models alone provide visuals/tracking but cannot initiate Grab.
+- `installed` is true only when both XR Hands model markers (`[PICO_MCP] Hand Left` /
+  `[PICO_MCP] Hand Right`, carrying the XR Hands model marker) AND both Hand
+  Interactor markers (`[PICO_MCP] Hand Interactor L` / `[PICO_MCP] Hand Interactor R`)
+  are present. The models alone provide visuals/tracking but cannot initiate Grab.
+- A legacy PICO `HandLeft` / `HandRight` marker pair reports `installed=false`
+  with a migration reason. Do not retry enable blindly: it asks the developer to
+  confirm the replacement (`migrate_legacy=true` authorizes it) and otherwise
+  returns `skipped`.
 - A model-only Hand state reports `installed=false`; relay `reason` and call
   `pico_xr_hand(action=enable)` again to repair/mount the missing interactors
   before treating Hand as ready.
+- `handModel` reports `xr_hands`, `pico_mesh`, `mixed`, or `none`. A `mixed`
+  state means the two mounted hands come from different model sources; re-run
+  enable with the intended `model_source`.
+- `picoMeshAdapted` is true when the generated PICO hand prefabs and manifest
+  exist under `Assets/PICOXRHandsAdapter/Generated`. It can be true while
+  `handModel` is `xr_hands` if the adapted assets exist but are not mounted.
+- `skinWeights` reports the current global Quality Skin Weights values and the
+  adapter import mode (`Standard` or `Modified`); it is `null` before
+  adaptation. A global value of `-1` means the Quality levels are mixed.
+- `pico_xr_hand(action=validate_mesh)` runs the adapter's static validator. Use
+  it as the completion evidence for the adapted assets; it never edits the
+  scene or project settings.
 
 ## Typical pipeline — enable, PICO-native cold start
 
 ```
 pico_xr_status()               → runtime=native, xr_origin=ok, hand=off
+pico_xr_package(action=info, packageName=com.unity.xr.hands)
+                               → skipped if package is missing
+pico_xr_package(action=add, identifier=com.unity.xr.hands)
+                               → ok when installation is needed
+pico_xr_status() [settle loop] → poll until the MCP bridge returns
+pico_xr_package(action=list_samples, packageName=com.unity.xr.hands)
+                               → HandVisualizer not imported
+pico_xr_package(action=import_sample, packageName=com.unity.xr.hands,
+                sampleName=HandVisualizer) → ok
+pico_xr_status() [settle loop] → poll until the MCP bridge returns
 pico_xr_package(action=list_samples, packageName=com.unity.xr.interaction.toolkit)
                                → Hands Interaction Demo not imported
 pico_xr_package(action=import_sample,
                 packageName=com.unity.xr.interaction.toolkit,
                 sampleName="Hands Interaction Demo") → ok
 pico_xr_status() [settle loop] → poll until the MCP bridge returns
-pico_xr_hand(action=enable)    → ok   (PICO models + interactors mounted)
+pico_xr_hand(action=enable)    → ok   (XR Hands models + interactors mounted)
 pico_xr_status()               → hand=on   (internal verify)
 Save Scene                     → ok
 ```
@@ -178,10 +324,28 @@ is already installed/imported. If the idempotent mutation itself returns
 
 ```
 pico_xr_status()               → xr_origin=ok, hand=off
-pico_xr_hand(action=enable)    → ok   (runtime-appropriate models + interactors)
+pico_xr_hand(action=enable)    → ok   (XR Hands models + interactors)
 pico_xr_status()               → hand=on   (internal verify)
 Save Scene                     → ok
 ```
+
+## Typical pipeline — enable PICO hand mesh (after baseline enable)
+
+```
+pico_xr_hand(action=enable)                         → ok (baseline XR Hands)
+pico_xr_hand(action=enable, model_source=pico_mesh) → skipped (templates copied, recompiling)
+pico_xr_status() [settle loop]                      → poll until the MCP bridge returns
+pico_xr_hand(action=enable, model_source=pico_mesh) → ok, data.handModel=pico_mesh
+pico_xr_hand(action=validate_mesh)                  → ok, zero validation errors
+pico_xr_hand(action=status)                         → data.handModel=pico_mesh, data.picoMeshAdapted=true
+pico_xr_hand(action=configure_weights, confirm_global_skin_weights=true)
+                                                    → ok, globalSkinWeights=4
+Save Scene                                          → ok
+```
+
+The `configure_weights` line runs only after the Recommendation 2 warning and a
+second explicit developer confirmation. Skip it when the developer declined
+Recommendation 2.
 
 ### Typical pipeline — disable
 
@@ -193,24 +357,31 @@ Save Scene                     → ok
 
 ## Notes
 
-- PICO hand prefabs ship with the PICO SDK already in the project (PICO-native
-  path). No extra package install is needed for the MODELS on that path. On the
-  OpenXR path the models come from the Unity XR Hands `HandVisualizer` sample,
+- The default hand models come from the Unity XR Hands `HandVisualizer` sample,
   which enable imports on demand (two-phase, same handshake as the interactor
-  rig).
+  rig) on both runtimes. PICO-native projects still need the PICO SDK for the
+  `XRHandSubsystem` provider and the `handTracking` gate. The default path never
+  mounts the raw PICO `HandLeft` / `HandRight` prefabs. The explicit
+  `model_source=pico_mesh` path mounts project-owned adapted copies instead; it
+  still never mounts the raw `PXR_Hand` prefabs.
 - The INTERACTOR rig comes from the XRI `Hands Interaction Demo` sample, which
   enable imports on demand (two-phase — see above). This is the ONLY thing that
   makes a pinch actually grab; mounting the models without an interactor (the old
   behaviour) looked correct but could not pick anything up.
-- This block is idempotent: re-enabling when both hand markers AND both interactor
-  markers already exist is a no-op (returns `already_present`).
+- This block is idempotent for the same `model_source`: re-enabling when both
+  hand markers AND both interactor markers already exist is a no-op (returns
+  `already_present`). Changing `model_source` intentionally replaces the two
+  hand model markers while keeping the XRI interactor markers.
 - Enabling applies the PICO project settings (`handTracking = true` +
-  `handTrackingSupportType = ControllersAndHands`) via reflection; if the PICO
-  SDK project-setting type is absent, that step is a silent no-op, the hand
-  models are still mounted, and the C# layer logs a warning that tracking will
-  not run until Hand Tracking is enabled in the PICO XR project settings.
-- `handTracking` is the ONLY runtime gate for the PICO-native hand path; if
-  hands mount but do not track at runtime, verify this project setting is on.
+  `handTrackingSupportType = ControllersAndHands`) via reflection on the
+  PICO-native runtime. If the PICO SDK project-setting type is absent or the
+  gate cannot be applied, `enable` returns `error` instead of mounting models
+  that would never track; verify/reinstall the PICO XR SDK, enable Hand
+  Tracking in the PICO XR project settings, and retry. On OpenXR the setting
+  is irrelevant, so a reflection failure is only a warning.
+- `handTracking` is the ONLY runtime gate for the PICO-native provider; if
+  XR Hands models mount but do not track at runtime, verify this project setting
+  and that the PICO SDK exposes the "PICO Hands" subsystem.
 - **Pinch → grab** has TWO halves and enable now wires BOTH:
   (1) the _action_ — a pinch must be DELIVERED as an XRI `Select`. This needs two
   things, both done on enable: the OpenXR `HandTracking` + `HandInteractionProfile`
@@ -242,4 +413,29 @@ Save Scene                     → ok
 - Controller auto-hide (when a controller IS enabled) is handled natively by
   XRI's `XRInputModalityManager` (the hand GameObjects are registered as its
   `leftHand` / `rightHand`). Disabling the hand block unwires those references.
+- **Migration note:** switching from PICO native hand prefabs to XR Hands visuals
+  is a scene-level contract change. PICO's adaptive hand model, `DefaultRay`, and
+  app code that reads `PXR_Hand`, its `RayPose`, or `PXR_HandPose` are not
+  provided by the XR Hands path. Existing consumers must migrate to
+  `XRHandTrackingEvents` / `XRHandSkeletonDriver` (or keep PICO-native visuals
+  outside this block). If the PICO-native project gate cannot be applied,
+  enable returns an error instead of silently mounting models that never track,
+  and never falls back to `PXR_Hand`. The replacement
+  is consent-gated: enable returns `skipped` with `data.legacyHandModels=true`
+  unless the developer confirms the Editor dialog or the caller passes
+  `migrate_legacy=true` after explicit approval.
 - Do NOT auto-install the PICO SDK — it is outside the scope of these MCP tools.
+
+## PICO hand mesh adapter — common failures
+
+| Failure                                                           | Required response                                                                                                                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Template copy conflict under `Assets/PICOXRHandsAdapter`          | Preserve the project-owned files; do not overwrite. Ask the developer to reconcile or remove the conflicting files, then retry. No files were written. |
+| `status=skipped`, `data.transition=hand:PicoHandAdapterTemplates` | Run ONE bounded settle loop on `pico_xr_status`, then retry the same `model_source=pico_mesh` call. A repeat means no progress; stop.                  |
+| Generation failure (`stage=Generation`, `status=Failed`)          | Read `failureStage` and `failureMessage`; fix the source condition. Never force output or copy generated assets manually.                              |
+| `validate_mesh` reports errors                                    | Do not report the adaptation as complete. Read the errors, re-run enable to regenerate, then validate again.                                           |
+| `configure_weights` returns `status=skipped`                      | Developer confirmation is missing. Show the weight warning and wait; do not retry with `confirm_global_skin_weights=true` on your own.                 |
+| `configure_weights` reports a failure                             | The tool restores the previous `ProjectSettings/QualitySettings.asset`; relay the error and stop.                                                      |
+| `model_source=pico_mesh` without the unified PICO SDK             | The tool returns `error` and does not install the SDK. Ask the developer to install/update `com.bytedance.pico.xr`, then retry.                        |
+| `handModel=mixed`                                                 | The two hands come from different sources. Re-run enable with the intended `model_source`.                                                             |
+| No device evidence                                                | Report static validation only; hand tracking and visual quality remain unverified on both runtimes.                                                    |

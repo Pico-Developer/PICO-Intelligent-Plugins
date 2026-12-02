@@ -5,7 +5,8 @@ estimate.
 
 ## Choose the generation
 
-Use exactly one supported generation name:
+Use exactly one generation supported by the selected catalog region. CN/ROW support all three
+rows below.
 
 | Intended task                   | Generation       |
 | ------------------------------- | ---------------- |
@@ -22,12 +23,12 @@ authoritative.
 Start with:
 
 ```bash
-pico-sgs-cli-cn estimate_credits '<text_to_3d|image_to_3d|image_generate>' --json
+<sgs-command> estimate_credits '<text_to_3d|image_to_3d|image_generate>' --json
 ```
 
 Add only model and billing-related options explicitly supplied or requested by the user.
 
-For `text_to_3d` and `image_to_3d`, supported estimation options are:
+For CN/ROW `text_to_3d` and `image_to_3d`, supported estimation options are:
 
 | Option                       | Accepted values                                                                                                           |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -36,6 +37,10 @@ For `text_to_3d` and `image_to_3d`, supported estimation options are:
 | `--texture` / `--no-texture` | Mutually exclusive explicit texture choice                                                                                |
 | `--texture-quality`          | `standard` or `high`                                                                                                      |
 | `--target-polycount`         | Positive decimal int32 from `1` through `2147483647`                                                                      |
+
+ROW additionally accepts `--model meshy-6`; omitted 3D model means `tripo-v3.1`. CN uses
+its command/quality defaults from [3d-generation.md](3d-generation.md). Estimate with the same
+region, model and billing options planned for generation; do not compare mismatched defaults.
 
 For `image_generate`, supported estimation options are:
 
@@ -55,7 +60,7 @@ For `image_generate`, reference count selects text-to-image or image-to-image pr
 non-sensitive placeholder per intended image instead of real paths, URLs, or URIs:
 
 ```bash
-pico-sgs-cli-cn estimate_credits image_generate \
+<sgs-command> estimate_credits image_generate \
   --image '<reference-placeholder>' --image '<reference-placeholder>' --json
 ```
 

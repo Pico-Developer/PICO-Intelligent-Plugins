@@ -1,0 +1,60 @@
+<!-- @dsCard group="Actions" height=220 subtitle="SDK-aligned" -->
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>ToggleIconButton · Design reference</title><link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css"><script src="../../runtime/components.js" defer></script><meta charset="utf-8"><script type="application/json" id="preview-resources">{"icons": {"ic_bell": "../../assets/icons/svg/messages/ic_bell.svg", "ic_heart": "../../assets/icons/svg/interaction/ic_heart.svg", "ic_heart_fill": "../../assets/icons/svg/interaction/ic_heart_fill.svg"}}</script>
+<style>
+  .samples { display:flex; flex-wrap:wrap; align-items:flex-end; gap:24px; }
+  .sample { display:grid; justify-items:center; gap:8px; }
+  .sample span { font-size:14px; }
+  .queue { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px; background:#382C3B; border-radius:12px; }
+</style>
+</head><body><nav class="preview-nav"><a href="../../index.html">All components</a><span>ToggleIconButton</span><a href="README.md">Guidelines</a></nav><header class="preview-intro"><h1>ToggleIconButton</h1><p>Favorite and notification controls retain their checked state.</p></header><main class="sui-stage" style="max-width:680px;margin-inline:16px">
+    <h2>Basic usage</h2>
+    <h3>Sizes</h3>
+    <div class="samples">
+      <div class="sample">
+        <sui-toggle-icon-button id="bell-min" semantic-label="Notifications"><sui-icon name="ic_bell" size="16"></sui-icon></sui-toggle-icon-button>
+        <span>Default · 38×32</span>
+      </div>
+      <div class="sample">
+        <sui-toggle-icon-button id="bell-small" size="small" semantic-label="Notifications"><sui-icon name="ic_bell" size="18"></sui-icon></sui-toggle-icon-button>
+        <span>Small · 46×40</span>
+      </div>
+      <div class="sample">
+        <sui-toggle-icon-button id="bell-regular" size="regular" semantic-label="Notifications"><sui-icon name="ic_bell" size="20"></sui-icon></sui-toggle-icon-button>
+        <span>Regular · 56×48</span>
+      </div>
+      <div class="sample">
+        <sui-toggle-icon-button id="bell-max" size="max" semantic-label="Notifications"><sui-icon name="ic_bell" size="24"></sui-icon></sui-toggle-icon-button>
+        <span>Max · 66×56</span>
+      </div>
+    </div>
+    <h3>Initial states</h3>
+    <div class="samples">
+      <div class="sample">
+        <sui-toggle-icon-button id="bell-off" semantic-label="Notifications"><sui-icon name="ic_bell" size="16"></sui-icon></sui-toggle-icon-button>
+        <span>Off</span>
+      </div>
+      <div class="sample">
+        <sui-toggle-icon-button id="bell-on" checked semantic-label="Notifications"><sui-icon name="ic_bell" size="16"></sui-icon></sui-toggle-icon-button>
+        <span>On</span>
+      </div>
+      <div class="sample">
+        <sui-toggle-icon-button id="disabled-bell" disabled semantic-label="Notifications"><sui-icon name="ic_bell" size="16"></sui-icon></sui-toggle-icon-button>
+        <span>Disabled</span>
+      </div>
+    </div>
+    <h2>Style adaptation · Listening queue</h2>
+    <div class="queue">
+      <sui-text text="Midnight session" text-style="titleSmall" color="#FFF1EB"></sui-text>
+      <sui-toggle-icon-button id="favorite-track" semantic-label="Favorite track" action="setFavorite"
+        unchecked-container-color="transparent" unchecked-content-color="#FFFFFF" checked-container-color="transparent" checked-content-color="#FFD3DB">
+        <sui-icon name="ic_heart" size="16"></sui-icon>
+      </sui-toggle-icon-button>
+    </div>
+  </main>
+  <script>
+    function setFavorite(checked) {
+      document.querySelector('#favorite-track sui-icon').setAttribute('name', checked ? 'ic_heart_fill' : 'ic_heart');
+    }
+    document.getElementById('favorite-track').addEventListener('checked-change', event => setFavorite(event.detail.checked));
+  </script>
+</body></html>

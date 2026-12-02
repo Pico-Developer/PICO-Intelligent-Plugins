@@ -41,7 +41,7 @@ The topic meta JSON is used to structurally record "what the issue is, where the
     {
       "id": "e1",
       "type": "perfetto_trace",
-      "location": "trace-perf.perfetto-trace",
+      "location": "spatial-perf-trace.json -> channels.perfetto.tracePath",
       "one_line_finding": "Continuous Late Frames appear within the issue window, and the APP Produce stage exceeds the budget."
     }
   ],
@@ -203,7 +203,7 @@ Within 1–2 seconds after dragging the model (continuous gesture operation), th
 
 ### ② Existing Evidence
 
-- Perfetto trace shows continuous Late Frames in `trace-perf.perfetto-trace` within the issue window.
+- Perfetto trace shows continuous Late Frames in the path recorded by `spatial-perf-trace.json -> channels.perfetto.tracePath` within the issue window.
 - Perfetto SQL queries show the APP Produce stage exceeds the budget and the Eng-Render runnable starvation window overlaps with the Late Frame peak (see `references/sql-query/sql-report-queries.md#spatial`).
 - A user-provided SpatialFrames screenshot concentrates Late Frames inside the 1–2s window after the drag starts.
 

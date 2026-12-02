@@ -90,7 +90,7 @@ Use these when the task is about the currently connected emulator/device rather 
 - `pico-cli device list`
 - `pico-cli device connect <address>`
 - `pico-cli device disconnect <host:port>`
-- `pico-cli device disconnect --all`
+- `pico-cli device disconnect --all --yes`
   - These forms are mutually exclusive. Never omit both selectors or combine them.
   - `--all` disconnects every TCP/IP ADB device; use it only when broad disconnection is explicitly intended.
 - `pico-cli device info`
@@ -100,6 +100,10 @@ Use these when the task is about the currently connected emulator/device rather 
   - If no device is online, run `pico-cli emulator start` explicitly, wait for it to become ready, then retry the shell command
   - Do not imply that `pico-cli shell` bootstraps a managed AVD implicitly
   - Do not use `pico-cli shell input tap x y` for volumetric windows or spatial containers; it only injects 2D screen coordinates and is not a reliable path to enter gameplay or other spatial states
+  - The guest shell accepts separate arguments or a quoted command string. In wrappers, prefer separate arguments after `--` so quoting at another shell layer does not pass literal quotes to the guest. For an app with a documented debug receiver, use `pico-cli shell --device "$DEVICE_ID" -- am broadcast -a <action> --es cmd <value>`. Check for `Broadcast completed`, then verify the app's acknowledgement or state change.
+  - Treat `Broadcast completed` as the delivery evidence, not the command exit status. Separate arguments and a single quoted guest command both delivered on 6.2.1; always confirm the app's resulting state as well.
+  - For a pico-cli numeric option that accepts a negative value, use the equals form (for example, `--horizontal=-30` on a camera command). Keep guest option syntax intact after `--`.
+  - On the 6.2.1 user build, only `debug.*` properties are writable. On other production Android images, use the app's supported controls; property write access depends on the image's policy, and a `debug.*` prefix alone does not grant access.
 
 Examples:
 
@@ -120,7 +124,7 @@ Use these after the target emulator/device is online:
 - `pico-cli app info <package>`
 - `pico-cli app launch <package> [--activity <activity>]`
 - `pico-cli app stop <package>`
-- `pico-cli app uninstall <package>`
+- `pico-cli app uninstall <package> --yes`
 - `pico-cli app logcat`
 - `pico-cli app watch-crash <package>`
 
@@ -155,6 +159,8 @@ Use these for moving assets, inspecting runtime files, and collecting visual evi
 - `pico-cli capture screenshot`
 - `pico-cli capture record`
 
+For `files push` of a regular file, use `--no-overwrite` to require a new destination. On operations that expose `--timeout`, the budget covers the whole operation. For binary verification use `files cat <remote> --format json`: decode `data.content` from base64 and compare `data.sha256` with the input or pulled file. The digest describes the bytes received.
+
 Capture guidance:
 
 - hand every screenshot request to `pico-cli-screenshot`, which owns target classification, screenshot
@@ -181,7 +187,6 @@ Use these when the user needs low-level diagnostics:
 
 - `pico-cli log`
 - `pico-cli shell`
-- `pico-cli log`
 - `pico-cli app logcat`
 - `pico-cli device props`
 

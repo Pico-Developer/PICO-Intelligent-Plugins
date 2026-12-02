@@ -5,14 +5,12 @@ description: >-
   passthrough/VST, controllers, locomotion, spatial mesh, plane detection, hand
   tracking/XR Hands, and grab/drag. Handle tool pre-checks, dependencies, reload
   waits, enable/disable/configure/status, and scene saving.
-  In a Unity PICO project confirmed as mode=picospatial, default to Play-to-PICO
-  when the user wants to run, preview, or inspect the app on a PICO physical device or in PICO Emulator, even
-  without naming Play-to-PICO or this skill. Trigger for PICO physical-device or emulator run/preview or
-  result inspection when that intent is established by the request/context.
-  Use the build workflow only for an explicit application packaging or APK
-  request. Select an existing online ADB device, prepare SpatialAdapterServer,
-  then enter Play Mode through pico_xr_play_to_pico. Do not apply XR
-  loader/Origin prerequisites to SpatialAdapter preview.
+  Own Play-to-PICO run/preview, start/stop/status, wired/wireless transport,
+  and target-device selection in a Unity PICO project confirmed as mode=picospatial.
+  PICO physical-device or PICO Emulator run/preview and result inspection default
+  to Play-to-PICO even without naming it; only explicit application packaging or
+  APK requests use pico-unity-build. NOT for general Spatial setup or Spatial
+  Adapter API implementation — use pico-unity-spatial or the matching topic skill.
 license: 'Apache-2.0'
 ---
 
@@ -23,20 +21,28 @@ license: 'Apache-2.0'
 - Adding PICO XR building blocks (XR Origin, passthrough, hand tracking, controllers) to a Unity project
 - Configuring or troubleshooting building block components via MCP tools
 - Orchestrating building block setup through `pico_xr_*` MCP tools
+- Run or preview a confirmed Unity PICO Spatial project through Play-to-PICO.
+- Start, stop, or query Play-to-PICO; choose its wired/wireless transport or target device.
 
 ## When NOT to Use
 
 - Unity project initialization — use `pico-unity-init`
-- Unity Package Manager operations — use `pico-unity-package-manager`
-- Spatial Adapter API questions — use the relevant `spatialadapter-*` skill
+- General PICO Spatial setup or feature selection — use `pico-unity-spatial`.
+- Concrete Spatial Adapter API or scene work — use the matching `spatialadapter-*` topic skill.
+- Unity Package Manager operations — use `pico-unity-package-manager`.
 
 ## SpatialAdapter preview routing
 
+In Spatial mode, this skill owns only Play-to-PICO execution and session controls.
+General Spatial setup and concrete API work remain with their respective skills.
+Use this branch directly for start/stop/status, wired/wireless transport, and
+target-device selection; do not load the general Spatial setup skill first.
+
 For confirmed `mode=picospatial`, an intent to run the current Unity app on a
-PICO physical device or in an Emulator, or inspect its effect selects Play-to-PICO by default. The request or
+PICO physical device or in an Emulator, or inspect its effect selects
+Play-to-PICO by default. The request or
 existing context can establish that intent; the user does not need to say
-Play-to-PICO, play-2-pico, or a skill/tool name. Only an explicit application
-packaging or APK request selects the build workflow. Negated requests such as
+Play-to-PICO, play-2-pico, or a skill/tool name. Only an explicit application packaging or APK request selects the build workflow. The owning skill is `pico-unity-build`. Negated requests such as
 "Do not build an APK; preview it in the emulator" keep the preview default.
 
 Read [Play-to-PICO](references/blocks/play-to-pico.md) before execution. Do not
@@ -54,16 +60,17 @@ a PICO/OpenXR loader, disable cameras, or switch modes for this branch. The XR
 provider requirements below apply only to the XR building blocks.
 
 - Unity Editor running with PICO MCP Extensions installed.
-- The complete 10-tool `pico_xr_*` registry consists of `pico_xr_vst`,
-  `pico_xr_controller`, `pico_xr_locomotion`, `pico_xr_spatial_mesh`,
-  `pico_xr_plane`, `pico_xr_hand`, `pico_xr_grab`, `pico_xr_package`,
-  `pico_xr_status`, and `pico_xr_play_to_pico`. This inventory is not an
-  all-tools readiness gate: an ordinary operation does not require all 10
-  tools. Step 0 computes the exact
-  direct and transitive subset for the requested call chain; every member of
-  that subset must be enabled in `Edit > Project Settings > AI > Unity MCP`.
-  Validate the complete registry only for an explicit whole-extension
-  diagnostic. An unrelated missing tool must not block a narrower operation.
+- The complete 12-tool `pico_xr_*` registry consists of `pico_xr_vst`,
+  `pico_xr_controller`, `pico_xr_haptics`, `pico_xr_locomotion`,
+  `pico_xr_spatial_mesh`, `pico_xr_plane`, `pico_xr_hand`, `pico_xr_grab`,
+  `pico_xr_package`, `pico_xr_status`, `pico_xr_origin`, and `pico_xr_play_to_pico`. This inventory
+  is not an all-tools readiness gate: an ordinary operation does not require all
+  12 tools. Step 0 computes the exact direct and transitive subset for the
+  requested call chain;
+  every member of that subset must be enabled in
+  `Edit > Project Settings > AI > Unity MCP`. Validate the complete registry
+  only for an explicit whole-extension diagnostic. An unrelated missing tool
+  must not block a narrower operation.
 - The AI client is connected to the Unity MCP bridge.
 - **An XR runtime provider is enabled in `Project Settings > XR Plug-in
 Management` (Android tab).** These blocks run on EITHER PICO runtime —
@@ -81,16 +88,21 @@ Management` (Android tab).** These blocks run on EITHER PICO runtime —
 
 Eight PICO XR feature blocks exposed as MCP tools:
 
-| Block        | Tool                   | Actions                                            |
-| ------------ | ---------------------- | -------------------------------------------------- |
-| VST          | `pico_xr_vst`          | `enable` / `disable` / `status`                    |
-| Controller   | `pico_xr_controller`   | `enable` / `disable` / `status`                    |
-| Locomotion   | `pico_xr_locomotion`   | `enable` / `disable` / `configure` / `status`      |
-| Spatial Mesh | `pico_xr_spatial_mesh` | `enable` / `disable` / `status`                    |
-| Plane        | `pico_xr_plane`        | `enable` / `disable` / `status`                    |
-| Hand         | `pico_xr_hand`         | `enable` / `disable` / `status`                    |
-| Grab         | `pico_xr_grab`         | `enable` / `disable` / `status` / `make_grabbable` |
-| Aggregate    | `pico_xr_status`       | (no params) snapshot of all seven blocks           |
+| Block        | Tool                   | Actions                                                                 |
+| ------------ | ---------------------- | ----------------------------------------------------------------------- |
+| VST          | `pico_xr_vst`          | `enable` / `disable` / `status`                                         |
+| Controller   | `pico_xr_controller`   | `enable` / `disable` / `status`                                         |
+| Locomotion   | `pico_xr_locomotion`   | `enable` / `disable` / `configure` / `status`                           |
+| Spatial Mesh | `pico_xr_spatial_mesh` | `enable` / `disable` / `status`                                         |
+| Plane        | `pico_xr_plane`        | `enable` / `disable` / `status`                                         |
+| Hand         | `pico_xr_hand`         | `enable` / `disable` / `status` / `validate_mesh` / `configure_weights` |
+| Grab         | `pico_xr_grab`         | `enable` / `disable` / `status` / `make_grabbable`                      |
+| Aggregate    | `pico_xr_status`       | (no params) snapshot of all seven blocks                                |
+
+For a standalone XR Origin request, read [XR Origin](references/blocks/xr-origin.md)
+and use `pico_xr_origin(action=ensure)`. Prepare only its XRI package/sample
+dependencies, verify `data.xr_origin.installed` and the camera invariant, and save
+the scene. The ensure result does not trigger a domain reload.
 
 All blocks share the same XR Origin in the scene. For `enable` / `configure`
 only, this skill ensures the **XR Origin and its required package/sample
@@ -98,6 +110,11 @@ dependencies are in place** before running the block action. `status` / `disable
 skip dependency resolution: they never install packages, import samples, or
 create an XR Origin or other scene objects; they perform only the requested
 query or disable action.
+
+Hand tracking has two explicit developer recommendations after the baseline
+enable: PICO hand mesh drive and the PICO-recommended global skin-weight
+configuration. Read [Hand](references/blocks/hand.md) before offering them; do
+not run either adaptation without an explicit choice.
 
 > **Single-active-camera invariant.** The agent XR Origin ships its own Main
 > Camera. To avoid a multi-camera render conflict (which notably breaks VST
@@ -117,6 +134,11 @@ Compute `missing_tools` before the first mutation and stop on every missing
 tool. Use `pico_xr_play_to_pico(action=status)` as the initial read-only gate;
 do not call the XR aggregate status or resolve XR dependencies for this branch.
 Follow [Play-to-PICO](references/blocks/play-to-pico.md) for pending operations.
+
+For standalone XR Origin creation, `required_tools = {pico_xr_origin, pico_xr_status}`.
+Run the read-only snapshot first, add `pico_xr_package` if the missing Origin needs
+package/sample dependency work, and recompute missing tools before mutation.
+An existing Origin can be ensured without requiring the package tool.
 
 The following pre-check applies to XR block requests.
 
@@ -175,16 +197,16 @@ delegates dependency work.
 
 The blocks have these prerequisites. Resolve from the **outside in**:
 
-| Block            | Requires                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **XR Origin**    | Package `com.unity.xr.interaction.toolkit` + Sample `Starter Assets`                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **VST**          | XR Origin present + a PICO runtime enabled (§3.1). On the OpenXR path the C# layer auto-enables the `PassthroughFeature` OpenXR feature.                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **Controller**   | XR Origin present + PICO controller-model prefabs in PICO SDK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **Locomotion**   | XR Origin present (Locomotion node is a child of XR Origin)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| **Spatial Mesh** | XR Origin present + **VST enabled** (passthrough required by PICO) + a PICO runtime enabled (§3.1). On the OpenXR path the C# layer auto-enables the `PICOSpatialMesh` OpenXR feature and reads the mesh from the OpenXR subsystem.                                                                                                                                                                                                                                                                                                          |
-| **Plane**        | XR Origin present + **VST enabled** (passthrough required by PICO) + the **PICO-native** runtime enabled (§3.1). **PICO-native ONLY** — there is no plane-detection OpenXR feature, so on the PICO OpenXR runtime `pico_xr_plane(action=enable)` returns `error`; STOP and guide the user to the PICO-native loader.                                                                                                                                                                                                                         |
-| **Hand**         | XR Origin present + runtime-specific models: **PICO-native** uses PICO SDK `HandLeft` / `HandRight`; **OpenXR** requires package `com.unity.xr.hands` + sample `HandVisualizer`. Both paths also require the XRI `Hands Interaction Demo` sample for the hand-interactor rig. Resolve these dependencies before `enable`; every new package/sample import has its own settle boundary. The C# layer flips OpenXR HandTracking + HandInteractionProfile (pinch→select) when OpenXR is active. Hand-only enable does NOT surface a controller. |
-| **Grab**         | XR Origin present + XRI package + `Starter Assets` sample (interaction broker + interactable). Decoupled from hand/controller — needs an enabled input block (`pico_xr_controller` / `pico_xr_hand`) to supply the interactor. `make_grabbable` needs XRI only.                                                                                                                                                                                                                                                                              |
+| Block            | Requires                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **XR Origin**    | Package `com.unity.xr.interaction.toolkit` + Sample `Starter Assets`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **VST**          | XR Origin present + a PICO runtime enabled (§3.1). On the OpenXR path the C# layer auto-enables the `PassthroughFeature` OpenXR feature.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Controller**   | XR Origin present + PICO controller-model prefabs in PICO SDK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **Locomotion**   | XR Origin present (Locomotion node is a child of XR Origin)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Spatial Mesh** | XR Origin present + **VST enabled** (passthrough required by PICO) + a PICO runtime enabled (§3.1). On the OpenXR path the C# layer auto-enables the `PICOSpatialMesh` OpenXR feature and reads the mesh from the OpenXR subsystem.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Plane**        | XR Origin present + **VST enabled** (passthrough required by PICO) + the **PICO-native** runtime enabled (§3.1). **PICO-native ONLY** — there is no plane-detection OpenXR feature, so on the PICO OpenXR runtime `pico_xr_plane(action=enable)` returns `error`; STOP and guide the user to the PICO-native loader.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Hand**         | XR Origin present + package `com.unity.xr.hands` + sample `HandVisualizer` on **both** runtimes, plus the XRI `Hands Interaction Demo` sample for the hand-interactor rig. PICO-native consumes the PICO SDK's "PICO Hands" `XRHandSubsystem` provider and the `handTracking` project setting; OpenXR uses the OpenXR Hand Tracking subsystem/features. The hand models are always the XR Hands prefabs; PICO `HandLeft`/`HandRight` prefabs are not mounted. Resolve these dependencies before `enable`; every new package/sample import has its own settle boundary. XR Hands supplies tracking/visuals only — the XRI `Select` source stays runtime-specific (PicoHandInteraction / OpenXR HandInteraction). Hand-only enable does NOT surface a controller. Legacy PICO hand markers are migrated only after explicit confirmation; `migrate_legacy=true` requires developer approval. |
+| **Grab**         | XR Origin present + XRI package + `Starter Assets` sample (interaction broker + interactable). Decoupled from hand/controller — needs an enabled input block (`pico_xr_controller` / `pico_xr_hand`) to supply the interactor. `make_grabbable` needs XRI only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 Implementation note: the `pico_xr_*` MCP tools themselves contain an
 `EnsureXROrigin` call internally, so they will not crash if XR Origin is
@@ -261,20 +283,22 @@ performing any block action or when a domain reload occurs.
 Choose whether to settle from the MCP result, not merely from whether the
 requested action mutates state:
 
-| Result                                                                                                                                          | Settle before the next MCP call?                    |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Package `add` / `update` / `import_sample` succeeds                                                                                             | **Yes**                                             |
-| Package `remove` succeeds with `data.changed=true`                                                                                              | **Yes**                                             |
-| Package `remove` succeeds with `data.changed=false`                                                                                             | **No** — it was not installed; no change was made   |
-| Spatial Mesh / Plane / Hand `enable` returns `status=skipped`, `data.recompiling=true`, and names one of the four documented import transitions | **Yes**, once per distinct transition               |
-| The same first-enable transition repeats after its one settle/retry                                                                             | **No** — stop and report no progress                |
-| VST / Controller / Locomotion / Grab `enable` / `configure` / `disable`                                                                         | **No**                                              |
-| Any feature mutation returns a normal `status=ok` without a recompile transition                                                                | **No** — continue directly to internal verification |
-| `status`, package `list` / `info` / `list_samples`, or `status=already_present`                                                                 | **No**                                              |
+| Result                                                                                                                                                          | Settle before the next MCP call?                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Package `add` / `update` / `import_sample` succeeds                                                                                                             | **Yes**                                             |
+| Package `remove` succeeds with `data.changed=true`                                                                                                              | **Yes**                                             |
+| Package `remove` succeeds with `data.changed=false`                                                                                                             | **No** — it was not installed; no change was made   |
+| Spatial Mesh / Plane / Hand `enable` returns `status=skipped`, `data.recompiling=true`, and names one of the six documented package/import/template transitions | **Yes**, once per distinct transition               |
+| The same first-enable transition repeats after its one settle/retry                                                                                             | **No** — stop and report no progress                |
+| VST / Controller / Locomotion / Grab `enable` / `configure` / `disable`                                                                                         | **No**                                              |
+| Any feature mutation returns a normal `status=ok` without a recompile transition                                                                                | **No** — continue directly to internal verification |
+| `status`, package `list` / `info` / `list_samples`, or `status=already_present`                                                                                 | **No**                                              |
 
-The four allowed first-enable transitions are
+The six allowed first-enable transitions are
 `spatial_mesh:SpatialMeshManager`, `plane:PlaneDetectionManager`,
-`hand:HandVisualizer`, and `hand:Hands Interaction Demo`. Do not insert a
+`hand:com.unity.xr.hands`, `hand:HandVisualizer`,
+`hand:Hands Interaction Demo`, and `hand:PicoHandAdapterTemplates`.
+Do not insert a
 settle delay after every feature mutation: scene edits can be verified
 immediately unless the result explicitly reports one of these reloads.
 For package removal, `data.changed` is the mutation signal carried through the
@@ -323,6 +347,12 @@ if an authorized scene edit actually occurred.
 - If an action returns `error`, STOP, relay the error, suggest the obvious next
   step, and wait. Do NOT retry blindly.
 - If an action returns `skipped`, classify it by action, runtime, and workflow context:
+  - **Legacy hand migration consent** — `pico_xr_hand(action=enable)` returning
+    `data.legacyHandModels=true` (or a warning about legacy PICO hand models) is
+    NOT a transitional recompile stage and is NOT auto-recoverable. STOP, relay
+    the warning, and ask the developer whether to migrate. Only after explicit
+    approval may you retry with
+    `pico_xr_hand(action=enable, migrate_legacy=true)`.
   - **Transitional first-enable recompile** — only
     `pico_xr_spatial_mesh(action=enable)`, `pico_xr_plane(action=enable)`, or
     `pico_xr_hand(action=enable)`, when `data.recompiling == true` and
@@ -330,12 +360,16 @@ if an authorized scene edit actually occurred.
     transition by block plus imported driver/sample and run ONE bounded
     post-write settle loop before retrying the SAME action. Each distinct
     transition may advance once; the same transition repeating means no progress
-    and must stop. OpenXR Hand may expose two distinct stages (`HandVisualizer`,
-    then `Hands Interaction Demo`) when dependencies were not pre-resolved. The
+    and must stop. Hand enable may expose up to three distinct dependency stages
+    on either runtime (`com.unity.xr.hands`, then `HandVisualizer`, then
+    `Hands Interaction Demo`) plus the `hand:PicoHandAdapterTemplates` stage when
+    `model_source=pico_mesh` copies the adapter templates. The
     only valid transition keys are `spatial_mesh:SpatialMeshManager`,
-    `plane:PlaneDetectionManager`, `hand:HandVisualizer`, and
-    `hand:Hands Interaction Demo`; derive the key from the called tool plus the
-    exact imported asset/sample named in `detail`/`warning`, not from `summary`.
+    `plane:PlaneDetectionManager`, `hand:com.unity.xr.hands`,
+    `hand:HandVisualizer`, `hand:Hands Interaction Demo`, and
+    `hand:PicoHandAdapterTemplates`; derive the key from the called
+    tool plus the exact imported package/sample/template named in `detail`/`warning`, not
+    from `summary`.
   - **Transitional dependency resolution** — only a package/sample dependency
     step within the current, already-authorized `enable` / `configure` flow.
     Follow the pico-unity-package-manager §4.1-§4.3 fallback, including its
@@ -357,7 +391,17 @@ if an authorized scene edit actually occurred.
   read-only or destructive and should not auto-install packages.
 - DO NOT auto-install the PICO SDK. If a Controller prefab is missing,
   ask the user — installing the PICO SDK is outside the scope of these
-  MCP tools.
+  MCP tools. The same applies to `model_source=pico_mesh`: if the unified
+  PICO SDK or its hand source prefabs are missing, relay the error and ask.
+- DO NOT mount the raw PICO `HandLeft` / `HandRight` or `PXR_Hand` prefabs.
+  Only the explicit `model_source=pico_mesh` path may mount project-owned
+  adapted copies under `Assets/PICOXRHandsAdapter`.
+- DO NOT pass `confirm_global_skin_weights=true` without a second explicit
+  developer confirmation after showing the weight warning. That action only
+  changes the project-wide Quality > Skin Weights setting; it never changes
+  model import settings.
+- DO NOT claim PICO hand mesh tracking or visual quality without physical-device
+  evidence. Static validation and `validate_mesh` are not device evidence.
 - DO NOT install or toggle an XR Plug-in Management **loader/provider**
   (PICO or OpenXR) or its provider package. The active runtime is a user
   project-setup prerequisite (§3.1). If no PICO runtime is enabled, STOP and

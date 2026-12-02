@@ -4,6 +4,9 @@ Use the tool-selection rules in [SKILL.md](../SKILL.md). For image-only requests
 requested image and use [execution-and-results.md](execution-and-results.md) for CLI
 queries/downloads. The 3D-reference rules below apply only when an image will be used for 3D.
 
+Image generation is supported in CN and ROW. Use the catalog-selected `<sgs-command>`.
+Apply the 3D-reference sections only in CN/ROW after the parent Skill checks regional capability.
+
 ## Prepare a 3D reference
 
 1. Identify the intended subject. Check completeness, main structure, background interference,
@@ -83,8 +86,14 @@ The current `seedream-5-pro` model accepts at most 10 reference images. Preset s
 1:16 through 16:1. After trimming surrounding whitespace, the prompt must contain 1 to 2000
 characters.
 
-Output defaults are `jpeg` and `opaque`. The watermark default is enabled. Transparent output
-requires exactly one reference image and PNG; when the format is omitted, the service selects PNG.
+Output defaults are `jpeg` and `opaque`. In ROW, SGS controls the watermark
+default when both flags are omitted; the CLI does not set a default boolean. Use `--watermark`
+or `--no-watermark` for an explicit choice. In CN, the watermark default remains enabled.
+Transparent output preserves existing transparency; it does not remove an opaque background.
+It requires exactly one reference image containing a valid PNG with at least one transparent pixel
+and PNG output; when the format is omitted, the service selects PNG. The CLI inspects local files
+before upload; the service validates URL and ImageX URI inputs. More than 10 references are
+rejected before authentication or upload.
 
 Never pass these recognized compatibility options; the CLI rejects them before authentication or
 task creation:
@@ -96,20 +105,20 @@ task creation:
 Start with:
 
 ```bash
-pico-sgs-cli-cn image_generate --prompt '<text>' --json
+<sgs-command> image_generate --prompt '<text>' --json
 ```
 
 For ordered references:
 
 ```bash
-pico-sgs-cli-cn image_generate --prompt '<text>' \
+<sgs-command> image_generate --prompt '<text>' \
   --image '<first-path|url|uri>' --image '<second-path|url|uri>' --json
 ```
 
 Add `--wait` only when the user asks to wait for terminal status:
 
 ```bash
-pico-sgs-cli-cn image_generate --prompt '<text>' \
+<sgs-command> image_generate --prompt '<text>' \
   --wait --timeout '<positive-duration>' --json
 ```
 

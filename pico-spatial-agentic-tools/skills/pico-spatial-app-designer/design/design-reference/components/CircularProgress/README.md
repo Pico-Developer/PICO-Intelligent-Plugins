@@ -1,23 +1,16 @@
 # CircularProgress
 
-A ring for progress or waiting. Sizes: Max 40, Regular 30, Small 20 (default). Stroke is 10% of the size, at least 2.
+[Open the preview](preview.html). Basic usage compares Small, Regular and Max at 60%, then shows arc ends, a waiting ring and a centered symbol. The offline map adapts the two ring colors to a dark surface. Aurora receiver sets a mint waiting arc, Regular diameter (30dp) and its default 3dp stroke against a blue-to-violet panel. The SDK supplies the fading tail and rotation. Audio export uses a plum track, pink progress arc and an explicitly gold waveform. Set `tint` on the child icon to override the inherited indicator color.
 
-## Details
-- Determinate: track `fillTertiary`, indicator `interaction`, starting at 12 o'clock, round caps (the sweep is shortened by half a stroke).
-- Indeterminate: a 345-degree arc that fades in from its tail, color `labelPrimaryLight`, one turn per second, updated at 30fps.
-- `SymbolicCircularProgressIndicator` puts a symbol in the center in the indicator color.
+| Web | SDK | Behavior |
+| --- | --- | --- |
+| `progress` | `progress = { value }` | 0–1. An ordinary ring without this attribute spins. Explicit zero shows the empty track. |
+| `progress-size` | `progressSize` | Small (default), Regular and Max are 20, 30 and 40dp. A positive number maps to `circleProgressSize(n.dp)`. |
+| `stroke-width` | `strokeWidth` | Defaults to 10% of diameter with a 2dp minimum. |
+| `edge-style` | `edgeStyle` | RoundCorner (default) or Flat controls both ends of the determinate arc. A waiting ring has round ends. |
+| `background-color` | `colors.backgroundColor` | Full circular track under the determinate arc, visible in the unfinished portion. Default fillTertiary. The parent owns the card background. |
+| `indicator-color` | `colors.indicatorColor` | Completed portion of the ring. The symbol inherits this foreground. Default interaction. |
+| `color` | waiting overload’s `color` | Spinning arc, default labelPrimaryLight. The example uses a darker arc on a light page. |
+| `slot="progress-symbol"` | `progressSymbol` | Centered content on sui-symbolic-circular-progress. Supply progress and put the icon name and size on the child. |
 
-## When to use
-- **Use for:** loading with unknown duration, or compact progress inside a button or row.
-- **Don't use for:** a long download (use `LinearProgress` with a label), a value the wearer sets (use `Slider`).
-- **Alternatives:** `LinearProgress`.
-- **Do:** use Max for a blocking wait, Small inline; keep the indeterminate ring white on dark or colored backdrops, or override the color.
-- **Don't:** show it for waits under a few hundred milliseconds.
-
-## Web API
-- `<sui-circular-progress>` (also `<sui-symbolic-circular-progress>`) attributes: `value`, `indeterminate`, `size` (`max`, `regular`, `small`, or px), `stroke-width`, `edge-style`, `track-color`, `progress-color`, `color`, `symbol`.
-- Determinate mode uses `progress-color` for the indicator and `track-color` for the track. Indeterminate mode uses `color` for the spinning arc; `progress-color` does not affect this mode. The preview explicitly sets `color="var(--label-darkest-alpha)"` for contrast on its light background. If omitted, the indeterminate color remains the default white (`labelPrimaryLight`), suited to a dark backdrop.
-
-## Preview and shared rules
-
-[Open this family’s preview](preview.html). The first section preserves the reference examples. Any added section is labelled as a Plan recommendation and sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+The app owns visibility and current progress. At 100% the full ring stays visible while composed. See the [native example](../../../../../spatial-design-to-app/app-reference/components/CircularProgress/Examples.kt).

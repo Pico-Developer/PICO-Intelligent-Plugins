@@ -8,97 +8,90 @@
   <link rel="stylesheet" href="../../runtime/tokens.css">
   <link rel="stylesheet" href="../../runtime/preview.css">
   <script src="../../runtime/components.js" defer></script>
-</head>
-<body>
-  <nav class="preview-nav">
-    <a href="../../index.html">All components</a>
-    <span>Option</span>
-    <a href="README.md">Guidelines</a>
-  </nav>
-  <header class="preview-intro">
-    <h1>Option</h1>
-    <p>Option supports selection and deselection. The page owns single- or multiple-choice rules, and the three groups below keep independent state.</p>
-  </header>
+<script type="application/json" id="preview-resources">{"icons":{"ic_sun":"../../assets/icons/svg/objects/ic_sun.svg"}}</script>
+</head><body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Option</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>Option</h1></header>
+<section class="example">
+  <h2>Basic usage</h2>
+  <div role="group" aria-label="Option states" id="states" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px">
+      <sui-option id="standard" selected="false">
+        <sui-text text="Standard"></sui-text>
+      </sui-option>
+      <sui-option id="daylight" selected="true">
+        <sui-icon slot="icon" name="ic_sun" size="20"></sui-icon><sui-text text="Daylight"></sui-text>
+      </sui-option>
+      <sui-option id="unavailable" selected="false" disabled>
+        <sui-text text="Unavailable"></sui-text>
+      </sui-option>
+  </div>
 
-  <section class="sui-stage" data-option-group="multiple" role="group" aria-labelledby="multiple-title">
-    <h2 id="multiple-title">Multiple choice</h2>
-    <p>Select any number of options. Selecting an active option again clears it, including the last selection. The component keeps its default styling.</p>
-    <div class="sui-row">
-      <sui-option data-value="a" label="Option A" checked></sui-option>
-      <sui-option data-value="b" label="Option B"></sui-option>
-      <sui-option data-value="icon" label="With icon" icon="home"></sui-option>
-      <sui-option data-value="disabled" label="Disabled" disabled></sui-option>
+  <div style="display:flex; flex-wrap:wrap; gap:32px">
+    <div><h3>Playback output · choose one</h3>
+  <div role="group" aria-label="Playback output" id="output" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px">
+      <sui-option id="headphones" selected="true" action="chooseOutput">
+        <sui-text text="Headphones"></sui-text>
+      </sui-option>
+      <sui-option id="speakers" selected="false" action="chooseOutput">
+        <sui-text text="Speakers"></sui-text>
+      </sui-option>
+  </div>
     </div>
-    <p class="status" role="status"></p>
-  </section>
-
-  <section class="example" data-option-group="single-optional" role="group" aria-labelledby="optional-title">
-    <h2 id="optional-title">Single choice, optional</h2>
-    <p class="example-note">Plan recommendation · Page composition example using the component's default styling.</p>
-    <p>Select at most one option. Selecting another clears the previous option, and selecting the active option again clears the group. The initial state is empty.</p>
-    <div class="sui-row">
-      <sui-option data-value="a" label="Option A"></sui-option>
-      <sui-option data-value="b" label="Option B"></sui-option>
-      <sui-option data-value="icon" label="With icon" icon="home"></sui-option>
-      <sui-option data-value="disabled" label="Disabled" disabled></sui-option>
+    <div><h3>Export contents · choose any</h3>
+  <div role="group" aria-label="Export contents" id="export" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px">
+      <sui-option id="captions" selected="true" action="setExportPart">
+        <sui-text text="Captions"></sui-text>
+      </sui-option>
+      <sui-option id="chapters" selected="false" action="setExportPart">
+        <sui-text text="Chapters"></sui-text>
+      </sui-option>
+  </div>
     </div>
-    <p class="status" role="status"></p>
-  </section>
-
-  <section class="example" data-option-group="single-required" role="group" aria-labelledby="required-title">
-    <h2 id="required-title">Single choice, required</h2>
-    <p class="example-note">Plan recommendation · Page composition example using the component's default styling.</p>
-    <p>Keep exactly one option selected. Selecting another clears the previous option, while selecting the active option keeps it selected. Option A is selected by default.</p>
-    <div class="sui-row">
-      <sui-option data-value="a" label="Option A" checked></sui-option>
-      <sui-option data-value="b" label="Option B"></sui-option>
-      <sui-option data-value="icon" label="With icon" icon="home"></sui-option>
-      <sui-option data-value="disabled" label="Disabled" disabled></sui-option>
+  </div>
+</section>
+<section class="example">
+  <h2>Style adaptation</h2>
+  <div style="display:flex; flex-wrap:wrap; gap:24px">
+    <div><h3>Print studio · ink finish</h3>
+  <div role="group" aria-label="Ink finish" id="print" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:18px; border-radius:12px; background:#FCF6EB">
+      <sui-option id="matte" selected="true" action="chooseFinish" container-color="#F3E6CB" content-color="#523E2B" checked-container-color="#823D2B" checked-content-color="#FFF7E5" corner-radius="8">
+        <sui-text text="Matte"></sui-text>
+      </sui-option>
+      <sui-option id="gloss" selected="false" action="chooseFinish" container-color="#F3E6CB" content-color="#523E2B" checked-container-color="#823D2B" checked-content-color="#FFF7E5" corner-radius="8">
+        <sui-text text="Gloss"></sui-text>
+      </sui-option>
+  </div>
     </div>
-    <p class="status" role="status"></p>
-  </section>
-
-  <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('[data-option-group]').forEach(group => {
-        const options = Array.from(group.querySelectorAll('sui-option'));
-        const mode = group.dataset.optionGroup;
-        const selectedValues = new Set(
-          options.filter(option => option.hasAttribute('checked')).map(option => option.dataset.value)
-        );
-        let selectedValue = options.find(option => option.hasAttribute('checked'))?.dataset.value ?? null;
-
-        function render() {
-          options.forEach(option => {
-            const selected = mode === 'multiple'
-              ? selectedValues.has(option.dataset.value)
-              : option.dataset.value === selectedValue;
-            option.toggleAttribute('checked', selected);
-          });
-          const labels = options.filter(option => option.hasAttribute('checked'))
-            .map(option => option.getAttribute('label'));
-          group.querySelector('.status').textContent = 'Current selection: ' + (labels.join(', ') || 'None');
-        }
-
-        group.addEventListener('checked-change', event => {
-          const option = event.target;
-          if (!options.includes(option) || option.hasAttribute('disabled')) return;
-          const value = option.dataset.value;
-          if (mode === 'multiple') {
-            if (event.detail.checked) selectedValues.add(value);
-            else selectedValues.delete(value);
-          } else if (event.detail.checked) {
-            selectedValue = value;
-          } else if (mode === 'single-optional') {
-            selectedValue = null;
-          }
-          // SuiOption toggles itself before emitting. Reapply the caller-owned
-          // group state, including restoring the required selection on cancel.
-          render();
-        });
-        render();
-      });
-    });
-  </script>
-</body>
-</html>
+    <div><h3>Velodrome poster · race format</h3>
+  <div role="group" aria-label="Race format" id="poster" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:18px; border-radius:12px; background:#EFEBDD">
+      <sui-option id="sprint" selected="true" action="chooseRace" surface-image="banked-track.svg" surface-image-fit="cover" surface-image-opacity="0.85" shape-polygon="8% 0%, 100% 0%, 92% 100%, 0% 100%" content-padding="16" container-color="#D4D5CB" content-color="#282B2B" checked-container-color="#253638" checked-content-color="#FFF5CA">
+        <sui-text text="Sprint"></sui-text>
+      </sui-option>
+      <sui-option id="pursuit" selected="false" action="chooseRace" surface-image="banked-track.svg" surface-image-fit="cover" surface-image-opacity="0.85" shape-polygon="8% 0%, 100% 0%, 92% 100%, 0% 100%" content-padding="16" container-color="#D4D5CB" content-color="#282B2B" checked-container-color="#253638" checked-content-color="#FFF5CA">
+        <sui-text text="Pursuit"></sui-text>
+      </sui-option>
+  </div>
+    </div>
+  </div>
+</section>
+<script>
+  function selectOne(option, proposed) {
+    if (proposed) {
+      for (const sibling of option.parentElement.querySelectorAll('sui-option')) {
+        sibling.setAttribute('selected', String(sibling === option));
+      }
+    } else {
+      option.setAttribute('selected', 'true');
+    }
+  }
+  const exportParts = new Set(['captions']);
+  function setExportPart(option, proposed) {
+    if (proposed) exportParts.add(option.id);
+    else exportParts.delete(option.id);
+  }
+  const actions = { chooseOutput: selectOne, chooseFinish: selectOne, chooseRace: selectOne, setExportPart };
+  for (const option of document.querySelectorAll('sui-option[action]')) {
+    option.addEventListener('checked-change', event => actions[option.getAttribute('action')](option, event.detail.checked));
+  }
+</script>
+</body></html>

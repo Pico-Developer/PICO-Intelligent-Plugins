@@ -1,7 +1,7 @@
 {
   "name": "pico-spatial-agentic-tools",
   "description": "Project Skills for PICO Spatial SDK development. Shared MCP services and Hooks are provided by the user-level general plugin. Helps AI agents assist with Spatial ECS, scene/anchor workflows, device debugging, performance/profiler analysis, emulator and project setup, SDK migration compatibility checks, and PICO CLI device workflows.",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "author": {
     "name": "PICO Immersive Pte. Ltd."
   },
@@ -23,25 +23,15 @@
   "displayName": "PICO Spatial Agentic Tools",
   "license": "Apache-2.0",
   "category": "developer-tools",
-  "tags": [
-    "pico",
-    "spatial-sdk",
-    "agentic",
-    "xr"
-  ],
+  "tags": ["pico", "spatial-sdk", "agentic", "xr"],
   "interface": {
     "displayName": "PICO Spatial Agentic Tools",
     "shortDescription": "Agentic tools for PICO Spatial SDK development.",
     "longDescription": "Project Skills for PICO Spatial SDK development. Shared MCP services and Hooks are provided by the user-level general plugin. Helps AI agents assist with Spatial ECS, scene/anchor workflows, device debugging, performance/profiler analysis, emulator and project setup, SDK migration compatibility checks, and PICO CLI device workflows.",
     "developerName": "PICO Immersive Pte. Ltd.",
     "category": "Developer Tools",
-    "capabilities": [
-      "Read",
-      "Write"
-    ],
+    "capabilities": ["Read", "Write"],
     "websiteURL": "https://developer.picoxr.com/",
-    "defaultPrompt": [
-      "Use PICO Spatial Agentic Tools to help with PICO Spatial SDK development."
-    ]
+    "defaultPrompt": ["Use PICO Spatial Agentic Tools to help with PICO Spatial SDK development."]
   }
 }

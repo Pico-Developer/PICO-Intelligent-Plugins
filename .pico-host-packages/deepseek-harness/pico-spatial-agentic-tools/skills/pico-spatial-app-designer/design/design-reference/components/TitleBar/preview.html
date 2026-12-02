@@ -1,0 +1,127 @@
+<!-- @dsCard group="Navigation" height=560 subtitle="TitleBar variants" -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TitleBar · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .titlebar-gallery{width:920px;max-width:calc(100% - 56px);min-height:0;margin:0 28px;padding:16px;display:grid;gap:16px}
+    .titlebar-gallery>section{min-width:0}
+    .variant-label{margin:0 0 4px;color:var(--label-semidark-alpha);font-size:12px;line-height:16px;font-weight:500}
+    .title-group{min-width:0}
+    .title-search-layout{display:flex;align-items:center;gap:16px;width:100%;min-width:0}
+    .title-search-layout .title-group{flex:1;min-width:0}
+    .title-search-layout sui-search-field{flex:none}
+    .titlebar-viewport{overflow-x:auto;background:#192E33;border-radius:16px}
+    #titlebar-search{min-width:720px}
+    @media(max-width:600px){.titlebar-gallery{max-width:calc(100% - 32px);margin:0 16px}}
+    .style-gallery{margin-top:32px}
+    .bar-scroll{overflow-x:auto}
+    .basic-bar sui-title-bar{min-width:760px}
+    .destinations{display:flex;align-items:center;gap:4px}
+    .destinations button{background:transparent;border:0;padding:8px 10px;color:var(--label-semidark-alpha);font:inherit;font-weight:600}
+    .destinations button[aria-pressed=true]{color:var(--label-darkest-alpha)}
+  </style>
+<script type="application/json" id="preview-resources">{"icons": {"ic_cross": "../../assets/icons/svg/editing/ic_cross.svg", "ic_plus": "../../assets/icons/svg/editing/ic_plus.svg", "ic_arrow_left": "../../assets/icons/svg/arrows/ic_arrow_left.svg", "ic_arrow_right": "../../assets/icons/svg/arrows/ic_arrow_right.svg", "ic_star": "../../assets/icons/svg/interaction/ic_star.svg", "ic_share": "../../assets/icons/svg/arrows/ic_share.svg", "ic_info_circle": "../../assets/icons/svg/text/ic_info_circle.svg", "ic_search_minus": "../../assets/icons/svg/editing/ic_search_minus.svg", "ic_search_plus": "../../assets/icons/svg/editing/ic_search_plus.svg", "ic_edit": "../../assets/icons/svg/editing/ic_edit.svg", "ic_microphone": "../../assets/icons/svg/media/ic_microphone.svg"}}</script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>TitleBar</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>TitleBar</h1><p>Title, alignment and action-slot examples</p></header>
+  <div class="sui-stage titlebar-gallery">
+    <h2>Basic usage</h2>
+    <section aria-labelledby="default-label">
+      <h2 id="default-label" class="variant-label">Title only · CenterInBar</h2>
+      <sui-title-bar id="titlebar-default" title-alignment="CenterInBar">
+        <sui-text slot="title" class="title-copy" font-weight="700" text="Settings"></sui-text>
+      </sui-title-bar>
+    </section>
+
+    <section class="basic-bar"><h2 class="variant-label">Title and actions · CenterInBar</h2>
+      <div class="bar-scroll"><sui-title-bar id="center-title" title-alignment="CenterInBar">
+        <sui-icon-button slot="leading-actions" action="arrow_left" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Back"><sui-icon name="ic_arrow_left" size="18"></sui-icon></sui-icon-button>
+        <sui-text slot="title" font-weight="700" text="Gallery"></sui-text>
+        <sui-icon-button slot="trailing-actions" action="star" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Favorite"><sui-icon name="ic_star" size="18"></sui-icon></sui-icon-button>
+        <sui-icon-button slot="trailing-actions" action="share" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Share"><sui-icon name="ic_share" size="18"></sui-icon></sui-icon-button>
+      </sui-title-bar></div>
+    </section>
+    <section class="basic-bar"><h2 class="variant-label">Navigation · CenterInBar</h2>
+      <div class="bar-scroll"><sui-title-bar id="center-nav" title-alignment="CenterInBar">
+        <sui-icon-button slot="leading-actions" action="arrow_left" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Back"><sui-icon name="ic_arrow_left" size="18"></sui-icon></sui-icon-button>
+        <div slot="title" class="destinations" role="group" aria-label="Destinations">
+          <button type="button" aria-pressed="true">All</button>
+          <button type="button" aria-pressed="false">Photos</button>
+          <button type="button" aria-pressed="false">Albums</button>
+          <button type="button" aria-pressed="false">People</button>
+          <button type="button" aria-pressed="false">Places</button>
+          <button type="button" aria-pressed="false">Saved</button>
+        </div>
+        <sui-icon-button slot="trailing-actions" action="plus" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Add"><sui-icon name="ic_plus" size="18"></sui-icon></sui-icon-button>
+      </sui-title-bar></div>
+    </section>
+    <section class="basic-bar"><h2 class="variant-label">Title and tools · Center</h2>
+      <div class="bar-scroll"><sui-title-bar id="group-actions" title-alignment="Center">
+        <sui-icon-button slot="leading-actions" action="arrow_left" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Back"><sui-icon name="ic_arrow_left" size="18"></sui-icon></sui-icon-button>
+        <sui-text slot="title" font-weight="700" text="Document"></sui-text>
+        <sui-icon-button slot="trailing-actions" action="search_minus" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Zoom out"><sui-icon name="ic_search_minus" size="18"></sui-icon></sui-icon-button>
+        <sui-icon-button slot="trailing-actions" action="search_plus" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Zoom in"><sui-icon name="ic_search_plus" size="18"></sui-icon></sui-icon-button>
+        <sui-divider slot="trailing-actions" orientation="vertical" style="height:20px"></sui-divider>
+        <sui-icon-button slot="trailing-actions" action="share" size="small" container-color="transparent" content-color="var(--label-darkest-alpha)" semantic-label="Share"><sui-icon name="ic_share" size="18"></sui-icon></sui-icon-button>
+      </sui-title-bar></div>
+    </section>
+    <section class="basic-bar"><h2 class="variant-label">Navigation and search · Center</h2>
+      <div class="bar-scroll"><sui-title-bar id="browse-search" title-alignment="Center">
+        <div slot="title" class="destinations" role="group" aria-label="Destinations">
+          <button type="button" aria-pressed="false">Recommended</button>
+          <button type="button" aria-pressed="true">Games</button>
+          <button type="button" aria-pressed="false">Free</button>
+          <button type="button" aria-pressed="false">Apps</button>
+        </div>
+        <sui-search-field slot="trailing-actions" width="240" semantic-label="Search store">
+          <sui-icon slot="leading-content" name="ic_microphone" size="18"></sui-icon>
+          <sui-text slot="placeholder" text="Search"></sui-text>
+        </sui-search-field>
+      </sui-title-bar></div>
+    </section>
+    <p id="basic-action" role="status" hidden></p>
+  </div>
+  <div class="sui-stage titlebar-gallery style-gallery">
+    <h2>Style adaptation</h2>
+    <section aria-labelledby="search-label">
+      <h2 id="search-label" class="variant-label">Library search</h2>
+      <div class="titlebar-viewport">
+        <sui-title-bar id="titlebar-search" title-alignment="Center" title-color="#FFFFFF" trailing-gap="12">
+          <div slot="title" class="title-search-layout" style="display:flex;align-items:center;width:100%;gap:16px">
+            <div class="title-group" style="display:flex;flex-direction:column">
+              <sui-text font-weight="700" text="Library"></sui-text>
+              <sui-text text="Personal collection" text-style="bodyMedium" color="#BDCFD0"></sui-text>
+            </div>
+            <sui-search-field id="title-search" action="searchLibrary" width="280" background-color="#DEE9E8" focused-color="#FFFFFF" text-color="#192E33" placeholder-color="#485F63" semantic-label="Search library"><sui-text slot="placeholder" text="Search library"></sui-text></sui-search-field>
+          </div>
+          <sui-button id="title-create" action="createLibraryItem" slot="trailing-actions" size="regular" container-color="transparent" content-color="#FFFFFF"><sui-icon slot="leading-icon" name="ic_plus" size="16"></sui-icon><sui-text text="Create"></sui-text></sui-button>
+        </sui-title-bar>
+      </div>
+      <p id="titlebar-example-status" class="variant-label" role="status"></p>
+    </section>
+  </div>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const feedback = document.getElementById('basic-action');
+      function announce(text) { feedback.hidden = false; feedback.textContent = text; }
+      document.querySelectorAll('.basic-bar').forEach(section => {
+        section.addEventListener('click-action', event => announce(event.target.getAttribute('semantic-label')));
+        section.addEventListener('search', event => announce('Search: ' + event.detail.value));
+        section.querySelectorAll('.destinations button').forEach(button => button.addEventListener('click', () => {
+          for (const other of button.parentElement.children) other.setAttribute('aria-pressed', String(other === button));
+        }));
+      });
+      const status = document.getElementById('titlebar-example-status');
+      document.getElementById('title-search').addEventListener('search', function searchLibrary(event) { status.textContent = 'Search submitted: ' + event.detail.value; });
+      document.getElementById('title-create').addEventListener('click-action', function createLibraryItem() { status.textContent = 'Create activated'; });
+    });
+  </script>
+</body>
+</html>

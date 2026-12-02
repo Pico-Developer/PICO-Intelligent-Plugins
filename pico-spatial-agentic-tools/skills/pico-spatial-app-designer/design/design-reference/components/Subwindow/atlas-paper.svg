@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420">
+  <defs><pattern id="fibres" width="19" height="17" patternUnits="userSpaceOnUse"><path d="m2 3 3-.4m7 9 2 .5" stroke="#B5A77C" stroke-opacity=".22" stroke-width=".7"/></pattern></defs>
+  <path fill="#F4F0DB" d="M0 0h360v420H0z"/><path fill="url(#fibres)" d="M0 0h360v420H0z"/>
+  <g fill="none" stroke="#9DAE8C" stroke-width="1.2">
+    <path transform="translate(0 0)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(9 -7)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(18 -14)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(27 -21)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(36 -28)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(45 -35)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(54 -42)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(63 -49)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(72 -56)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+    <path transform="translate(81 -63)" d="M190-10c0 37 41 24 54 50s-3 43 19 62 55 9 70 34 26 23 55 20"/>
+  </g>
+</svg>

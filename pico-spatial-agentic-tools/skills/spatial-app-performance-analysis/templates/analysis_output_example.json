@@ -46,7 +46,7 @@
           "Reduce rendering work on the drag path",
           "Spread resource rebuilding across multiple frames"
         ],
-        "limitations_and_next_validation": "GPU counters are missing, so concurrent GPU saturation cannot be fully excluded. Capture GPU counters or same-window simpleperf data next."
+        "limitations_and_next_validation": "GPU counters are missing, so concurrent GPU saturation cannot be fully excluded. Capture GPU counters or another native Spatial Trace next."
       }
     }
   ]

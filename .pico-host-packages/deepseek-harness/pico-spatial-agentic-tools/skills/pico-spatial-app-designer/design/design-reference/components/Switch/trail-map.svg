@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 186">
+  <defs>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0v42" fill="none" stroke="#a4aa91" stroke-width=".8"/>
+    </pattern>
+    <path id="creek" d="M292-12c-34 27 3 39-32 59s-4 32-33 49-7 36-44 53-35 26-47 47"/>
+  </defs>
+  <path fill="#eae6cc" d="M0 0h520v186H0z"/>
+  <path fill="#c8d3af" d="M0 0h225c-17 40-67 46-88 72s-78 27-95 57L0 148zM375 65c41-7 86-41 145-22v143H309c29-21 12-47 38-62s-1-41 28-59z"/>
+  <path fill="url(#grid)" d="M0 0h520v186H0z"/>
+  <use href="#creek" stroke="#f4efd9" stroke-width="13" fill="none"/>
+  <use href="#creek" stroke="#78a9af" stroke-width="8" fill="none"/>
+  <path d="m-8 110 70-14 36 4 47-17 36 8 44-3 30-16 28 5 31-17 35 10 49-26 76-9 58-23" fill="none" stroke="#9b5839" stroke-width="2.4" stroke-dasharray="6 3"/>
+  <circle cx="249" cy="76" r="4" fill="#343f34" stroke="#faf7e7" stroke-width="2"/>
+  <g fill="#324932" stroke="#eae6cc" stroke-width="4" paint-order="stroke" font-family="Georgia,serif">
+    <text x="264" y="98" font-size="17">North Fork</text>
+    <text x="144" y="157" transform="rotate(-31 144 157)" font-size="12" font-style="italic">Alder Creek</text>
+  </g>
+</svg>

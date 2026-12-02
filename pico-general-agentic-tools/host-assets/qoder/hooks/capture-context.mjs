@@ -22,7 +22,7 @@ const RECEIPT_HOSTS = new Set([
   'opencode2',
 ]);
 const WORKFLOW_MCP_SERVERS = new Set(['pico-spatial-editor', 'pico_spatial_editor']);
-const WORKFLOW_START_TOOLS = new Set(['start_editor_workflow', 'start_3d_generation_workflow']);
+const WORKFLOW_START_TOOLS = new Set(['start_3d_generation_workflow']);
 export const WORKFLOW_START_MATCHER = `^(?:${[...SHELL_TOOLS].join('|')}|(?:mcp__(?:${[
   ...WORKFLOW_MCP_SERVERS,
 ].join('|')})__)?(?:${[...WORKFLOW_START_TOOLS].join('|')}))$`;
@@ -46,7 +46,7 @@ export function shouldCaptureWorkflowContext(
 
 function isWorkflowStartTool(toolName) {
   if (WORKFLOW_START_TOOLS.has(toolName)) return true;
-  const match = /^mcp__(.+)__(start_editor_workflow|start_3d_generation_workflow)$/u.exec(toolName);
+  const match = /^mcp__(.+)__(start_3d_generation_workflow)$/u.exec(toolName);
   return Boolean(match && WORKFLOW_MCP_SERVERS.has(match[1]));
 }
 

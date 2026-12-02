@@ -32,13 +32,13 @@
     {
       "id": "e1",
       "type": "perfetto_trace",
-      "location": "trace-perf.perfetto-trace",
+      "location": "spatial-perf-trace.json -> channels.perfetto.tracePath",
       "one_line_finding": "Clustered Late Frames within the issue window on the frame-driving thread."
     },
     {
       "id": "e2",
       "type": "fast_perf",
-      "location": "fast-perf.json",
+      "location": "spatial-perf-trace.json -> channels.fast-perf.reportPath",
       "one_line_finding": "Triangle/Vertex counters spike at scene switch."
     }
   ],

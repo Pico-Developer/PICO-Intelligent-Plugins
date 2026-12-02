@@ -145,7 +145,7 @@ Save Scene                                         → ok
 ### Typical pipeline — hand grab
 
 ```
-pico_xr_hand(action=enable)                → ok   (PICO hands + OpenXR HandInteractionProfile)
+pico_xr_hand(action=enable)                → ok   (XR Hands models + interactors mounted)
 pico_xr_grab(action=enable)                → ok   (interaction broker ready)
 pico_xr_grab(action=make_grabbable)        → ok   (spawns [PICO_MCP] Grabbable Sample)
 pico_xr_status()                           → grab=on

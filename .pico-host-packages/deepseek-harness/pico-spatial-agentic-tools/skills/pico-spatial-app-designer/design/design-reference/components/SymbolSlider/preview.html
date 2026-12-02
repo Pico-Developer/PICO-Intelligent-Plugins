@@ -1,0 +1,78 @@
+<!-- @dsCard group="Selection" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SymbolSlider · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .volume-examples{display:flex;align-items:flex-start;flex-wrap:wrap;gap:24px}
+    .volume-examples article{min-width:0;max-width:100%;display:grid;gap:12px}
+    .volume-examples h3,.exposure-heading{margin:0}
+    .darkroom{width:360px;max-width:100%;overflow:hidden;border-radius:16px;background:#24211F;color:#FFF5E9}
+    .darkroom img{display:block;width:100%;height:156px;object-fit:cover}
+    .darkroom-controls{display:grid;gap:12px;padding:20px}
+    .exposure-heading{display:flex;justify-content:space-between;align-items:center}
+    .exposure-heading output{font-variant-numeric:tabular-nums}
+  </style>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_sun":"../../assets/icons/svg/objects/ic_sun.svg","ic_volume_mute":"../../assets/icons/svg/media/ic_volume_mute.svg","ic_volume_loud":"../../assets/icons/svg/media/ic_volume_loud.svg"}}</script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>SymbolSlider</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>SymbolSlider</h1></header>
+  <section class="example">
+    <h2>Basic usage · Volume</h2>
+    <div class="volume-examples">
+      <article><h3>Regular</h3>
+        <sui-symbol-slider id="volume-regular" value="0" action="setVolume" semantic-label="Volume">
+          <sui-icon slot="icon" name="ic_volume_mute" size="24"></sui-icon>
+        </sui-symbol-slider>
+      </article>
+      <article><h3>Max</h3>
+        <sui-symbol-slider id="volume-max" slider-spec="Max" value="0.5" action="setVolume" semantic-label="Volume">
+          <sui-icon slot="icon" name="ic_volume_loud" size="24"></sui-icon>
+        </sui-symbol-slider>
+      </article>
+      <article><h3>Disabled</h3>
+        <sui-symbol-slider id="volume-disabled" value="0.5" disabled semantic-label="Volume">
+          <sui-icon slot="icon" name="ic_volume_loud" size="24"></sui-icon>
+        </sui-symbol-slider>
+      </article>
+    </div>
+  </section>
+  <section class="example">
+    <h2>Style adaptation · Photo darkroom</h2>
+    <div class="darkroom">
+      <img id="print" src="../Menu/print-silver.webp" alt="Silver print of a boardwalk">
+      <div class="darkroom-controls">
+        <div class="exposure-heading"><span>Exposure</span><output id="exposure-value" for="exposure">0.0 EV</output></div>
+        <sui-symbol-slider id="exposure" action="setExposure" value="0" min="-2" max="2"
+          style="width:100%" track-color="#63584C" progress-color="#E0A867" progress-high-color="#F1BD80"
+          thumb-color="#FFF3DC" thumb-high-color="#FFFFFF" symbol-color="#362719" semantic-label="Exposure in EV">
+          <sui-icon slot="icon" name="ic_sun" size="24"></sui-icon>
+        </sui-symbol-slider>
+      </div>
+    </div>
+  </section>
+  <script>
+    function setVolume(event) {
+      const icon = event.currentTarget.querySelector('[slot="icon"]');
+      const name = event.detail.value > 0 ? 'ic_volume_loud' : 'ic_volume_mute';
+      if (icon.getAttribute('name') !== name) icon.setAttribute('name', name);
+    }
+    function setExposure(event) {
+      const ev = event.detail.value;
+      const rounded = Math.round(ev * 10) / 10;
+      document.querySelector('#exposure-value').textContent = (rounded > 0 ? '+' : '') + rounded.toFixed(1) + ' EV';
+      document.querySelector('#print').style.filter = 'brightness(' + 2 ** ev + ')';
+    }
+    for (const slider of document.querySelectorAll('[action="setVolume"]')) {
+      slider.addEventListener('value-change', setVolume);
+    }
+    document.querySelector('#exposure').addEventListener('value-change', setExposure);
+  </script>
+</body>
+</html>

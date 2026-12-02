@@ -100,5 +100,4 @@ def Xform "Root"
    verification or restart Editor merely to force a reread. Prefer
    `se.scene.reload(...)` with `discard_unsaved=False` and an available verified
    `expected_disk_digest`; require `status: "ok"` and recheck bindings and the image.
-   Follow the owning workflow's bounded reopen policy; see
-   [material-production.md](material-production.md) for the save/reload procedure.
+   Follow the owning workflow's bounded reopen policy for this save/reload procedure.

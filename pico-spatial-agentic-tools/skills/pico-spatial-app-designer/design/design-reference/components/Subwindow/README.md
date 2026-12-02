@@ -1,17 +1,23 @@
 # Subwindow
 
+| SDK parameter | Type | Default | Purpose and Web source |
+| --- | --- | --- | --- |
+| `rotation3D` | Rotation3D? | null | Carry the angle, axis and optional normalized pivot in `rotation-3d` for native restoration. The SDK uses the pivot’s x/y coordinates. |
+| `followViewpoints` | Set<ViewPoint> | ViewPoint.All | Use `follow-viewpoints="all"` or a comma-separated set of Front, Right, Back and Left. The native window applies it. |
+| `placement` | SubwindowPlacement | Default | `Default`, `Left`, `Right`. Default attaches at the physical right in LTR and left in RTL. |
+| `offset` | DpOffset3D | (±24, 0, 0)dp | `offset="x y z"` replaces the signed default. The browser positions x/y; restore all three components. |
+| `focusable` | Boolean | true | With `focusable="false"` the companion content is inert. |
+| `content` | @Composable BoxScope.() → Unit | Required | `slot="content"`. The SDK sets width 360dp, owner height, Regular material and 32dp corners. The caller supplies the layout. Prefer TitleBar for a standard header; a custom title region also fits in content. |
+
 A persistent companion attached to the left or right of its owning main window. The Web default follows the current SDK: fixed width 360, the owner's full height, gap 24, corner radius 32, Regular material, and no menu-style surface padding. Web px represent dp in this preview; width is not a percentage of the main window.
 
-## Web API
+## Owner and visibility
 
-- `<sui-subwindow for="main-window-id">`: `for` is required and identifies the owning window, not the opening button. Place the companion beside its owner in a shared positioned parent, outside the owner's clipped content.
-- `placement`: `default`, `left`, `right`, `start`, or `end`. Default is right in LTR and left in RTL, following the current SDK implementation. `start`/`end` are logical Web aliases. Above/below are not Subwindow placements; use SpatialPopup for that relationship.
-- `hidden`: caller-owned open/closed state. Show by removing `hidden`; close by setting it. Repeating an open action should keep it open.
-- `focusable`: Web approximation controlling the surface's tab index; it does not reproduce native input/focus semantics.
-- `depth`: legacy Web-only visual Y offset, default 0; not actual 3D depth or a native Subwindow parameter.
-- `dismiss-on-click-outside` / `dismiss-on-escape`: default false. Explicit `"true"` opts into Web-only dismissal. Selecting content does not close a Subwindow.
-- Default slot: caller-owned TitleBar and body. Content scrolls inside the matched-height surface instead of making the window taller.
-- `dismiss-request`: cancelable event for optional implicit dismissal. The normal close button can directly set `hidden`.
+Set `for` to the owning window’s ID and put both elements in the same positioned parent. The caller opens and closes the companion through `hidden`. Clicking outside it or pressing Escape keeps it open.
+
+Use `Default`, `Left` or `Right` for placement. For a standard side-by-side layout, omit `offset` to keep the 24dp gap and align the tops of both windows. Keep Z at 0 when adjusting horizontal or vertical placement. A signed `offset="32 8 0"` places a right-hand companion 32dp away and 8dp lower. The third number is the native Z offset. For native rotation, `rotation-3d` carries a JSON object such as `{"degree":15,"axis":[0,1,0]}`, with an optional normalized `pivot` triple. The flat preview applies X and Y only.
+
+Place a full-size layout in `slot="content"` for padding, tint, borders or artwork. The SDK supplies the shell geometry and material.
 
 The companion follows owner movement and resizing. Hiding or removing the owner closes the companion; showing the owner again does not reopen it automatically. Missing owners do not produce inline fallback cards. Companions retain their attachment geometry rather than clamping over the owner at viewport edges. Reserve room for the pair in a scrollable preview stage on narrow screens.
 
@@ -21,7 +27,7 @@ A Subwindow can accompany a **Volumetric WindowContainer**, not only a flat Plan
 
 Use AttachmentPanel instead when the accepted design explicitly puts the UI in the `SpatialView` scene and binds it to a scene group, object or part. “Beside a 3D model” alone is not such a requirement. For controls placed directly in Stage, use a scene attachment; a separate WindowContainer hosted within Stage may still have its own Subwindow.
 
-Subwindow already provides its Regular glass surface. Do not add another panel-wide material/background to its content. AttachmentPanel supplies no automatic glass, so a backed scene panel needs that explicit choice. See [AttachmentPanel's comparison and examples](../AttachmentPanel/README.md).
+Subwindow already provides its Regular glass surface. Do not duplicate its glass material. A declared content-root tint, border or image is supported; see the photo proof example. AttachmentPanel supplies no automatic glass, so a backed scene panel needs that explicit choice. See [AttachmentPanel's comparison and examples](../AttachmentPanel/README.md).
 
 The Volume example below uses a transparent, explicitly sized DOM region to represent the owning volume's front projection. It has no Planar glass shell. The outlined bounds and simplified rotating object are presentation aids, not App UI or a real 3D renderer. The Subwindow keeps the current width, owner-height, gap and material defaults.
 
@@ -29,20 +35,26 @@ Native basis: the local SDK's `spatialui/design/src/main/kotlin/com/pico/spatial
 
 ## Plan rules: a complete companion surface
 
-Use a Subwindow for continuing supplementary content belonging to a main window: an inspector, playback queue or details used while the primary task continues. Use Sheet for an interrupting short task, Menu for a command list, and AlertDialog for a decision.
+Use a Subwindow when content stays alongside its owning window. A model and a presentation card can have equal visual prominence. An inspector, queue or detail view can also accompany the primary task. Use Sheet for an interrupting short task, Menu for a command list, and AlertDialog for a decision.
 
-Record the owning window, which action opens it, whether it persists across page changes, and what closes it. Keep outside-click and Escape dismissal disabled for a persistent companion. An opening button opens; the companion's own close button exits. The owner lifecycle is also an exit condition.
+Record the owning window, which action opens it, whether it persists across page changes, and what closes it. For a dismissible panel, identify its close action and how to reopen it. A persistent presentation card can share the owner’s lifetime.
 
-Compose one TitleBar, a body and an optional bottom operation region. Put close/back in the leading position; familiar auxiliary IconButtons can go trailing. Put a substantial text action at bottom-right, or full-width within a narrow region. Use recommended primary title weight 700 explicitly. Body normally has start/end/bottom 32 and top 0 below TitleBar. Let long content scroll inside the available height.
+Prefer TitleBar when the header uses standard title and navigation positions. Build a custom title region inside content when artwork, type or a map scale needs a different layout. Match the companion to its owning scene through surface colors, typography or shared artwork.
+
+For a standard inspector, compose a TitleBar, body and optional footer. In that header, put close/back in the leading position; familiar auxiliary IconButtons can go trailing. Put a substantial text action at bottom-right, or full-width within a narrow region. Use recommended primary title weight 700 explicitly. Body normally has start/end/bottom 32 and top 0 below TitleBar. Let long content scroll inside the available height.
 
 For a long title, the body can hold the complete text while the title bar retains a concise title or just necessary controls. Do not repeat the identical full title twice or delete the only close/back region. No global modal scrim is added to a persistent companion.
 
 ## Preview and shared rules
 
-[Open the preview](preview.html). All three examples initially show the owner and its companion. The details example demonstrates height following; the photo inspector changes the displayed image and resets brightness. The Volume example rotates a simplified subject independently and updates its inspection status from the side panel. All examples use the component defaults for geometry and material. The previous ownerless placement example and content-sized inspector have been replaced because they did not represent Subwindow behavior.
+[Open the preview](preview.html). All four examples initially show the owner and its companion. The details example demonstrates height following; the photo inspector changes the displayed image and resets brightness. The Volume example rotates a simplified subject independently and updates its inspection status from the side panel. All examples use the component defaults for geometry and material. The previous ownerless placement example and content-sized inspector have been replaced because they did not represent Subwindow behavior.
 
 See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences). Spatial focus, rotation, viewpoint following and actual system attachment still require native validation.
 
 ## Validation
 
 Maintainer runtime regression checks live in the repository test suite. Browser review and native validation remain separate.
+
+## Examples
+
+Trip notes demonstrates owner resizing and reopening. The equipment panel stays beside the Volume while its model rotates. The wetland photo proof uses matching sage surfaces, ink-green controls and standard headers. The ridge atlas uses a layered terrain model and a paper map key with a custom heading. Selecting Waterways highlights the river system on the model.

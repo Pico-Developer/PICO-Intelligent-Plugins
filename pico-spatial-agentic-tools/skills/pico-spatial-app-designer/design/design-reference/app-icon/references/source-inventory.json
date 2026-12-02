@@ -1,0 +1,1205 @@
+{
+  "scope": "33 full-resolution icon references in one lossless Display P3 RGBA board, 57 color layer images in 26 groups, and 1 recommended palette image; logical collection labels identify source provenance, not separate galleries.",
+  "merged_count": 33,
+  "layer_group_count": 26,
+  "layer_image_count": 57,
+  "palette_image_count": 1,
+  "records": [
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/APS.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [32, 128, 1056, 1152],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "93ada89c6c6b119ef733ec299970b0a09395bcd1224426620940e4b6b09e2e30"
+    },
+    {
+      "size": [1025, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/PICO TV.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [1120, 128, 2145, 1152],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "99bfe0fe6677a7bd8657aa4c42312ec83d59c7c238d932d6ac04528c4892b7cd"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/SGS.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [2208, 128, 3232, 1152],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "19a8326c6f6d0a3dcbc968ae6a88e3b9c8cd87de95a1755fe6721918e26372a7"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/Vibelab.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [3296, 128, 4320, 1152],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "fb6dde297f57b84d17a99fd574f153642e6ba36fc487f5b06b09034f1c7d6e35"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/connect.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [4384, 128, 5408, 1152],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "196fda2d966324d5bdd55f968a34abc290d19a2e604c2d5d9771f8adee3ad0d4"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/motion-tracker.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [5472, 128, 6496, 1152],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "cca0690a3d5935c85dcd286b832daf14ba427168c0b050622480d049b5bb0b3b"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/getting-started.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [32, 1280, 1056, 2304],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "3e4767d64ec17f23c863eae96479b4e796be10680fb945e05c79a34859044615"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/composite.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [1120, 1280, 2144, 2304],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "65e720169bf5be1909ea456cb10b31ff9029df404377c2f917f1c989e0346e4e"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/external-devices.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [2208, 1280, 3232, 2304],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "840301367b32b037f2aa99ad4761b2024baade5ab22c381d81ed2fbb8da6eafc"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/installer-dock-only.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [3296, 1280, 4320, 2304],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "e428098d71f2699802ad7183f87888fe12e211b2d540c43576a0e7f67e9c6a48"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/app-store.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [4384, 1280, 5408, 2304],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "b2c5ae85549ec31a8a373dd3447a92fea79ea37c71fc0ca8bea44ad040abb880"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/my-phone.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [5472, 1280, 6496, 2304],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "2baabdcb1f4c4b38c5aace42b3cd149c21e86c00ba6e6b307c741e785f134633"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/recommendations.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [32, 2432, 1056, 3456],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "241c5018a5217a26573b6db6435df21dc0340af68e449654c288658bcd3ad68e"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/media-player.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [1120, 2432, 2144, 3456],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "7c3965799aadbf23992d17c858c5b1edd6f918e2b9ebb108706ce8e9887e5457"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/file-manager.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [2208, 2432, 3232, 3456],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "8d8b1253399a77e204e8ca279d3fb7e46ec9cf869e79994596c17132d6f17c94"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/viewer.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [3296, 2432, 4320, 3456],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "1c1121d405b1aeb9fcd5a70d0ddbf1b22dbb6418a4cba2912c9b0619b7cb2be7"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/browser.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [4384, 2432, 5408, 3456],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "d311129e03c31803fe03642c12e84314bb523b5e9252e080bce4c67c7d2fd5d1"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/environment.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [5472, 2432, 6496, 3456],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "2886b854cb6948b157216a8735dfe594cb304daf074e7d02ab5a26598dd28820"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/gallery.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [32, 3584, 1056, 4608],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "496eb8b9c14148790b1867096d385816bdee36b726478dc94f88d262edee13f5"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/camera.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [1120, 3584, 2144, 4608],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "b3fab1ba49bfb6ff0f51e593b677036ed77f047ad1be716d601cd960da78abf2"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/settings.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [2208, 3584, 3232, 4608],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "a1d3b49834af5b29b724e2fbf8a2411c0c49ac9ee610022adc052786345b34aa"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/doubao-composite-2d.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [3296, 3584, 4320, 4608],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "5c99871d3d78dc0db2eb2f930539ec0f406632bfbd740d76dedb61a1e1beb223"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/library-dock-only.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [4384, 3584, 5408, 4608],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "65e7d51ecf0866ff317d22fae6ce08b1e87f0268d3cb83c2f71625c69c08dc83"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Merged/fitness-center.png",
+      "bundled_path": "style-board.png",
+      "crop_rect": [5472, 3584, 6496, 4608],
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "source_sha256": "af5c71c4e1d9d14633cdf9833ae7633e5f895b1a39676d64650dab54a1cf825f"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/ai-assistant-hover/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/ai-assistant-hover/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/ai-assistant-hover/layer/3.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/PICO TV/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/PICO TV/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/PICO_TV/layer/1.png"
+    },
+    {
+      "size": [1025, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/PICO_TV/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/Vibe Lab/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/Vibe Lab/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/connect/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/connect/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/motion-tracker/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/motion-tracker/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/getting-started/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/getting-started/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/app-store/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/app-store/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/recommendations/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/recommendations/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/media-player/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/media-player/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/file-manager/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/file-manager/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/file-manager/layer/3.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": true,
+      "reference_id": "Layers/legacy/Vibe Lablegacy/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": true,
+      "reference_id": "Layers/legacy/Vibe Lablegacy/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": true,
+      "reference_id": "Layers/legacy/Vibelablegacy/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": true,
+      "reference_id": "Layers/legacy/Vibelablegacy/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": true,
+      "reference_id": "Layers/legacy/Vibelablegacy/layer/3.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": true,
+      "reference_id": "Layers/legacy/dream-spacelegacy/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": true,
+      "reference_id": "Layers/legacy/dream-spacelegacy/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/viewer/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/viewer/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/browser/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/browser/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/browser/layer/3.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/international-voice-assistant/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/international-voice-assistant/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/environment/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/environment/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/user-guide/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/user-guide/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/gallery/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/gallery/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/camera/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/camera/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/settings/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/settings/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/doubao/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/doubao/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/doubao-color/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/doubao-color/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/fitness-center/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/fitness-center/layer/2.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/fitness-center/layer/3.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/dream-space/layer/1.png"
+    },
+    {
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "explicitly_old": false,
+      "reference_id": "Layers/dream-space/layer/2.png"
+    },
+    {
+      "reference_id": "Additional/weather.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [32, 4736, 1056, 5760],
+      "source_sha256": "fcd053794e03a7f0269f5446519ddf58a4a383938ea45e447125bc0862c7a20b"
+    },
+    {
+      "reference_id": "Additional/voice-recorder.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [1120, 4736, 2144, 5760],
+      "source_sha256": "d6b6f15416cc11d948801c14b533ba59b85511172b8d543043b9b8d2c7f1ec19"
+    },
+    {
+      "reference_id": "Additional/mobile-app-store.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [2208, 4736, 3232, 5760],
+      "source_sha256": "5b12288ddf99c7d2b00b8d88f4eab2e5d26a48a7214f0eaf71d4e78c077e9aca"
+    },
+    {
+      "reference_id": "Additional/calendar.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [3296, 4736, 4320, 5760],
+      "source_sha256": "075491568a2a3d6f1332838f7a01d7f7c040e4c5be07870c45eb0996eb9da1fc"
+    },
+    {
+      "reference_id": "Additional/color-meter.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [4384, 4736, 5408, 5760],
+      "source_sha256": "41173aa067764e4fe67eb715f7414764a65cc70ea6afce01f9df2025a4643bd0"
+    },
+    {
+      "reference_id": "Additional/spatial-notes.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [5472, 4736, 6496, 5760],
+      "source_sha256": "87998cdedc547009956d8ac0a7cfad972d7156703dd17b481f6e242526503f65"
+    },
+    {
+      "reference_id": "Additional/calculator.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [32, 5888, 1056, 6912],
+      "source_sha256": "308de340b42bf8e21d332bf31d5cf6184754490fdabe1c0d460bb11fcb9b3744"
+    },
+    {
+      "reference_id": "Additional/contacts.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [1120, 5888, 2144, 6912],
+      "source_sha256": "8966fc3b9cc1e73ab3ea2319c667deab17b217bf14af0acef2121bfb369eb1e0"
+    },
+    {
+      "reference_id": "Additional/mail.png",
+      "bundled_path": "style-board.png",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "merged_icon_reference",
+      "explicitly_old": false,
+      "crop_rect": [2208, 5888, 3232, 6912],
+      "source_sha256": "303462d5d1134b5b2aae294f37f8af16579f883fcedf5277ae69dfbfc9fb7016"
+    },
+    {
+      "reference_id": "Palette/color-reference.png",
+      "bundled_path": "color-reference.png",
+      "size": [6266, 1626],
+      "mode": "RGBA",
+      "profile": "Display P3",
+      "role": "recommended_palette",
+      "explicitly_old": false,
+      "sha256": "32865f2c7e4aa3c372b41f204e736de4a9c5ff0d09a857917e27e152a847ba9c"
+    }
+  ],
+  "boards": {
+    "style-board.png": [
+      {
+        "id": "R01",
+        "source": "Merged/APS.png",
+        "cell": [0, 0],
+        "crop_rect": [32, 128, 1056, 1152]
+      },
+      {
+        "id": "R02",
+        "source": "Merged/PICO TV.png",
+        "cell": [0, 1],
+        "crop_rect": [1120, 128, 2145, 1152]
+      },
+      {
+        "id": "R03",
+        "source": "Merged/SGS.png",
+        "cell": [0, 2],
+        "crop_rect": [2208, 128, 3232, 1152]
+      },
+      {
+        "id": "R04",
+        "source": "Merged/Vibelab.png",
+        "cell": [0, 3],
+        "crop_rect": [3296, 128, 4320, 1152]
+      },
+      {
+        "id": "R05",
+        "source": "Merged/connect.png",
+        "cell": [0, 4],
+        "crop_rect": [4384, 128, 5408, 1152]
+      },
+      {
+        "id": "R06",
+        "source": "Merged/motion-tracker.png",
+        "cell": [0, 5],
+        "crop_rect": [5472, 128, 6496, 1152]
+      },
+      {
+        "id": "R07",
+        "source": "Merged/getting-started.png",
+        "cell": [1, 0],
+        "crop_rect": [32, 1280, 1056, 2304]
+      },
+      {
+        "id": "R08",
+        "source": "Merged/composite.png",
+        "cell": [1, 1],
+        "crop_rect": [1120, 1280, 2144, 2304]
+      },
+      {
+        "id": "R09",
+        "source": "Merged/external-devices.png",
+        "cell": [1, 2],
+        "crop_rect": [2208, 1280, 3232, 2304]
+      },
+      {
+        "id": "R10",
+        "source": "Merged/installer-dock-only.png",
+        "cell": [1, 3],
+        "crop_rect": [3296, 1280, 4320, 2304]
+      },
+      {
+        "id": "R11",
+        "source": "Merged/app-store.png",
+        "cell": [1, 4],
+        "crop_rect": [4384, 1280, 5408, 2304]
+      },
+      {
+        "id": "R12",
+        "source": "Merged/my-phone.png",
+        "cell": [1, 5],
+        "crop_rect": [5472, 1280, 6496, 2304]
+      },
+      {
+        "id": "R13",
+        "source": "Merged/recommendations.png",
+        "cell": [2, 0],
+        "crop_rect": [32, 2432, 1056, 3456]
+      },
+      {
+        "id": "R14",
+        "source": "Merged/media-player.png",
+        "cell": [2, 1],
+        "crop_rect": [1120, 2432, 2144, 3456]
+      },
+      {
+        "id": "R15",
+        "source": "Merged/file-manager.png",
+        "cell": [2, 2],
+        "crop_rect": [2208, 2432, 3232, 3456]
+      },
+      {
+        "id": "R16",
+        "source": "Merged/viewer.png",
+        "cell": [2, 3],
+        "crop_rect": [3296, 2432, 4320, 3456]
+      },
+      {
+        "id": "R17",
+        "source": "Merged/browser.png",
+        "cell": [2, 4],
+        "crop_rect": [4384, 2432, 5408, 3456]
+      },
+      {
+        "id": "R18",
+        "source": "Merged/environment.png",
+        "cell": [2, 5],
+        "crop_rect": [5472, 2432, 6496, 3456]
+      },
+      {
+        "id": "R19",
+        "source": "Merged/gallery.png",
+        "cell": [3, 0],
+        "crop_rect": [32, 3584, 1056, 4608]
+      },
+      {
+        "id": "R20",
+        "source": "Merged/camera.png",
+        "cell": [3, 1],
+        "crop_rect": [1120, 3584, 2144, 4608]
+      },
+      {
+        "id": "R21",
+        "source": "Merged/settings.png",
+        "cell": [3, 2],
+        "crop_rect": [2208, 3584, 3232, 4608]
+      },
+      {
+        "id": "R22",
+        "source": "Merged/doubao-composite-2d.png",
+        "cell": [3, 3],
+        "crop_rect": [3296, 3584, 4320, 4608]
+      },
+      {
+        "id": "R23",
+        "source": "Merged/library-dock-only.png",
+        "cell": [3, 4],
+        "crop_rect": [4384, 3584, 5408, 4608]
+      },
+      {
+        "id": "R24",
+        "source": "Merged/fitness-center.png",
+        "cell": [3, 5],
+        "crop_rect": [5472, 3584, 6496, 4608]
+      },
+      {
+        "id": "R25",
+        "source": "Additional/weather.png",
+        "cell": [4, 0],
+        "crop_rect": [32, 4736, 1056, 5760]
+      },
+      {
+        "id": "R26",
+        "source": "Additional/voice-recorder.png",
+        "cell": [4, 1],
+        "crop_rect": [1120, 4736, 2144, 5760]
+      },
+      {
+        "id": "R27",
+        "source": "Additional/mobile-app-store.png",
+        "cell": [4, 2],
+        "crop_rect": [2208, 4736, 3232, 5760]
+      },
+      {
+        "id": "R28",
+        "source": "Additional/calendar.png",
+        "cell": [4, 3],
+        "crop_rect": [3296, 4736, 4320, 5760]
+      },
+      {
+        "id": "R29",
+        "source": "Additional/color-meter.png",
+        "cell": [4, 4],
+        "crop_rect": [4384, 4736, 5408, 5760]
+      },
+      {
+        "id": "R30",
+        "source": "Additional/spatial-notes.png",
+        "cell": [4, 5],
+        "crop_rect": [5472, 4736, 6496, 5760]
+      },
+      {
+        "id": "R31",
+        "source": "Additional/calculator.png",
+        "cell": [5, 0],
+        "crop_rect": [32, 5888, 1056, 6912]
+      },
+      {
+        "id": "R32",
+        "source": "Additional/contacts.png",
+        "cell": [5, 1],
+        "crop_rect": [1120, 5888, 2144, 6912]
+      },
+      {
+        "id": "R33",
+        "source": "Additional/mail.png",
+        "cell": [5, 2],
+        "crop_rect": [2208, 5888, 3232, 6912]
+      }
+    ],
+    "layers-board.jpg": [
+      {
+        "id": "L01",
+        "sources": [
+          "Layers/ai-assistant-hover/layer/3.png",
+          "Layers/ai-assistant-hover/layer/2.png",
+          "Layers/ai-assistant-hover/layer/1.png"
+        ],
+        "cell": [0, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L02",
+        "sources": ["Layers/PICO TV/layer/2.png", "Layers/PICO TV/layer/1.png"],
+        "cell": [0, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L03",
+        "sources": ["Layers/PICO_TV/layer/2.png", "Layers/PICO_TV/layer/1.png"],
+        "cell": [1, 0],
+        "composite_available": false
+      },
+      {
+        "id": "L04",
+        "sources": ["Layers/Vibe Lab/layer/2.png", "Layers/Vibe Lab/layer/1.png"],
+        "cell": [1, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L05",
+        "sources": ["Layers/connect/layer/2.png", "Layers/connect/layer/1.png"],
+        "cell": [2, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L06",
+        "sources": ["Layers/motion-tracker/layer/2.png", "Layers/motion-tracker/layer/1.png"],
+        "cell": [2, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L07",
+        "sources": ["Layers/getting-started/layer/2.png", "Layers/getting-started/layer/1.png"],
+        "cell": [3, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L08",
+        "sources": ["Layers/app-store/layer/2.png", "Layers/app-store/layer/1.png"],
+        "cell": [3, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L09",
+        "sources": ["Layers/recommendations/layer/2.png", "Layers/recommendations/layer/1.png"],
+        "cell": [4, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L10",
+        "sources": ["Layers/media-player/layer/2.png", "Layers/media-player/layer/1.png"],
+        "cell": [4, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L11",
+        "sources": [
+          "Layers/file-manager/layer/3.png",
+          "Layers/file-manager/layer/2.png",
+          "Layers/file-manager/layer/1.png"
+        ],
+        "cell": [5, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L12",
+        "sources": [
+          "Layers/legacy/Vibe Lablegacy/layer/2.png",
+          "Layers/legacy/Vibe Lablegacy/layer/1.png"
+        ],
+        "cell": [5, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L13",
+        "sources": [
+          "Layers/legacy/Vibelablegacy/layer/3.png",
+          "Layers/legacy/Vibelablegacy/layer/2.png",
+          "Layers/legacy/Vibelablegacy/layer/1.png"
+        ],
+        "cell": [6, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L14",
+        "sources": [
+          "Layers/legacy/dream-spacelegacy/layer/2.png",
+          "Layers/legacy/dream-spacelegacy/layer/1.png"
+        ],
+        "cell": [6, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L15",
+        "sources": ["Layers/viewer/layer/2.png", "Layers/viewer/layer/1.png"],
+        "cell": [7, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L16",
+        "sources": [
+          "Layers/browser/layer/3.png",
+          "Layers/browser/layer/2.png",
+          "Layers/browser/layer/1.png"
+        ],
+        "cell": [7, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L17",
+        "sources": [
+          "Layers/international-voice-assistant/layer/2.png",
+          "Layers/international-voice-assistant/layer/1.png"
+        ],
+        "cell": [8, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L18",
+        "sources": ["Layers/environment/layer/2.png", "Layers/environment/layer/1.png"],
+        "cell": [8, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L19",
+        "sources": ["Layers/user-guide/layer/2.png", "Layers/user-guide/layer/1.png"],
+        "cell": [9, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L20",
+        "sources": ["Layers/gallery/layer/2.png", "Layers/gallery/layer/1.png"],
+        "cell": [9, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L21",
+        "sources": ["Layers/camera/layer/2.png", "Layers/camera/layer/1.png"],
+        "cell": [10, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L22",
+        "sources": ["Layers/settings/layer/2.png", "Layers/settings/layer/1.png"],
+        "cell": [10, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L23",
+        "sources": ["Layers/doubao/layer/2.png", "Layers/doubao/layer/1.png"],
+        "cell": [11, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L24",
+        "sources": ["Layers/doubao-color/layer/2.png", "Layers/doubao-color/layer/1.png"],
+        "cell": [11, 1],
+        "composite_available": true
+      },
+      {
+        "id": "L25",
+        "sources": [
+          "Layers/fitness-center/layer/3.png",
+          "Layers/fitness-center/layer/2.png",
+          "Layers/fitness-center/layer/1.png"
+        ],
+        "cell": [12, 0],
+        "composite_available": true
+      },
+      {
+        "id": "L26",
+        "sources": ["Layers/dream-space/layer/2.png", "Layers/dream-space/layer/1.png"],
+        "cell": [12, 1],
+        "composite_available": true
+      }
+    ],
+    "materials-board.jpg": [
+      {
+        "id": "C1",
+        "source": "Merged/getting-started.png",
+        "crop": [250, 160, 780, 700],
+        "cell": [0, 0]
+      },
+      {
+        "id": "C2",
+        "source": "Merged/media-player.png",
+        "crop": [280, 210, 770, 840],
+        "cell": [0, 1]
+      },
+      {
+        "id": "C3",
+        "source": "Merged/gallery.png",
+        "crop": [165, 160, 860, 860],
+        "cell": [0, 2]
+      },
+      {
+        "id": "F1",
+        "source": "Merged/viewer.png",
+        "crop": [230, 210, 825, 845],
+        "cell": [1, 0]
+      },
+      {
+        "id": "F2",
+        "source": "Merged/environment.png",
+        "crop": [140, 260, 880, 750],
+        "cell": [1, 1]
+      },
+      {
+        "id": "F3",
+        "source": "Merged/external-devices.png",
+        "crop": [200, 570, 820, 865],
+        "cell": [1, 2]
+      },
+      {
+        "id": "P1",
+        "source": "Additional/mail.png",
+        "crop": [190, 260, 840, 760],
+        "cell": [2, 0]
+      },
+      {
+        "id": "P2",
+        "source": "Merged/file-manager.png",
+        "crop": [250, 240, 800, 640],
+        "cell": [2, 1]
+      },
+      {
+        "id": "A1",
+        "source": "Merged/browser.png",
+        "crop": [180, 180, 845, 845],
+        "cell": [3, 0]
+      },
+      {
+        "id": "A2",
+        "source": "Merged/fitness-center.png",
+        "crop": [170, 250, 855, 780],
+        "cell": [3, 1]
+      },
+      {
+        "id": "A3",
+        "source": "Additional/contacts.png",
+        "crop": [225, 170, 815, 855],
+        "cell": [3, 2]
+      },
+      {
+        "id": "M1",
+        "source": "Merged/settings.png",
+        "crop": [145, 145, 880, 880],
+        "cell": [4, 0]
+      },
+      {
+        "id": "M2",
+        "source": "Merged/getting-started.png",
+        "crop": [350, 640, 680, 875],
+        "cell": [4, 1]
+      }
+    ],
+    "grid-board.jpg": {
+      "sections": ["region_roles", "shape_proportions"]
+    }
+  },
+  "style_board": {
+    "bundled_path": "style-board.png",
+    "size": [6592, 7072],
+    "profile": "Display P3",
+    "mode": "RGBA",
+    "crop_rect_convention": "[left, top, right, bottom], right and bottom exclusive; excludes labels",
+    "artwork_sampling": "Original resolution and exact RGBA pixels; transparency preserved",
+    "sha256": "e4af51ccc8cea18f5bccd4ed62019766c9037ba666c04afbe0e1d3f6c9ad5afc"
+  }
+}

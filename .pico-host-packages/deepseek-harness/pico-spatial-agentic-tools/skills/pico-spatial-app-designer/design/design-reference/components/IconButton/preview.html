@@ -1,0 +1,63 @@
+<!-- @dsCard group="Actions" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IconButton · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_plus":"../../assets/icons/svg/editing/ic_plus.svg","ic_player_next":"../../assets/icons/svg/media/ic_player_next.svg","ic_target":"../../assets/icons/svg/objects/ic_target.svg"}}</script>
+  <style>
+    .tiers,.cases{display:flex;gap:20px;flex-wrap:wrap}.tier{display:grid;grid-template-rows:56px auto;place-items:center;gap:8px}
+    .case{width:min(100%,260px)}.command{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:12px}
+  </style>
+</head><body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>IconButton</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>IconButton</h1></header>
+  <main class="sui-stage">
+    <h2>Basic usage</h2>
+    <div class="tiers">
+        <div class="tier"><sui-icon-button size="Min" semantic-label="Add"><sui-icon name="ic_plus"></sui-icon></sui-icon-button><span>Min</span></div>
+        <div class="tier"><sui-icon-button size="Small" semantic-label="Add"><sui-icon name="ic_plus"></sui-icon></sui-icon-button><span>Small</span></div>
+        <div class="tier"><sui-icon-button semantic-label="Add"><sui-icon name="ic_plus"></sui-icon></sui-icon-button><span>Regular</span></div>
+        <div class="tier"><sui-icon-button size="Max" semantic-label="Add"><sui-icon name="ic_plus"></sui-icon></sui-icon-button><span>Max</span></div>
+        <div class="tier"><sui-icon-button disabled semantic-label="Add"><sui-icon name="ic_plus"></sui-icon></sui-icon-button><span>Disabled</span></div>
+    </div>
+    <h2>Style adaptation</h2>
+    <div class="cases">
+      <section class="case"><h3>Audio mixer</h3>
+        <div class="command" style="background:#EFE9FF">
+          <sui-text id="track-count" text="1 track" color="#49356F"></sui-text>
+          <sui-icon-button id="mixer-add" size="Small" action="addTrack" semantic-label="Add track" container-color="#6543BA" content-color="#FFFFFF">
+            <sui-icon name="ic_plus"></sui-icon>
+          </sui-icon-button>
+        </div>
+      </section>
+      <section class="case"><h3>Frame editor</h3>
+        <div class="command" style="background:#FFECD0">
+          <sui-text id="frame-number" text="Frame 01" color="#714318"></sui-text>
+          <sui-icon-button id="next-frame" size="Small" action="nextFrame" semantic-label="Next frame" shape-polygon="15% 0%, 100% 0%, 85% 100%, 0% 100%" container-color="#A74010" content-color="#FFF3D5">
+            <sui-icon name="ic_player_next"></sui-icon>
+          </sui-icon-button>
+        </div>
+      </section>
+      <section class="case"><h3>Trail map</h3>
+        <div class="command" style="background:#C5DEDA">
+          <sui-text id="map-position" text="Trailhead" color="#24554F"></sui-text>
+          <sui-icon-button id="map-locate" size="Small" action="locate" semantic-label="Show current location" surface-image="contours.svg" container-color="transparent" content-color="#105C48">
+            <sui-icon name="ic_target"></sui-icon>
+          </sui-icon-button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    let tracks = 1, frame = 1;
+    function addTrack() { document.querySelector('#track-count').setAttribute('text', ++tracks + ' tracks'); }
+    function nextFrame() { document.querySelector('#frame-number').setAttribute('text', 'Frame ' + String(++frame).padStart(2, '0')); }
+    function locate() { document.querySelector('#map-position').setAttribute('text', 'Current location'); }
+    const actions = { addTrack, nextFrame, locate };
+    for (const button of document.querySelectorAll('sui-icon-button[action]')) {
+      button.addEventListener('click-action', actions[button.getAttribute('action')]);
+    }
+  </script>
+</body></html>

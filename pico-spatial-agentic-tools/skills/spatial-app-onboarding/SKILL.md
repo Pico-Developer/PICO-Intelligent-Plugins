@@ -56,7 +56,6 @@ Rules:
 - **Wrap the root with `PicoTheme`.** The entry `Activity`/root Composable (and each `WindowContainer`/`Stage` tree) must be wrapped in `PicoTheme { ... }` so `colorScheme`, `typography`, `LocalIndication`, and audio/haptic behavior are in place.
 - **Route colors and typography through theme roles.** Use `PicoTheme.colorScheme.<role>` and `PicoTheme.typography.<role>`. Do not hardcode `Color(0x...)` or `TextStyle(fontSize = ...)`.
 - **Material/Material3 is forbidden.** Do not import or keep `androidx.compose.material`, `androidx.compose.material3`, `MaterialTheme`, `Scaffold`, or any Material component/theme. If the generated template or a dependency pulls Material in, remove it (see the self-check below).
-- **Defer SpatialUI design decisions to the design-style skill.** When non-trivial UI work is needed, consult the `spatial-ui-design-style` skill for token roles, component choice, and native-feeling hover/haptics/audio; consult `spatial-ui-ability` for specific spatial-capability snippets.
 
 Generated-project SpatialUI self-check (run before declaring onboarding done):
 
@@ -74,7 +73,7 @@ A model starter demo can establish this first runnable baseline by selecting a s
 
 A full product request belongs to `spatial-app-dev-workflow`. It may call onboarding with the resolved project constraints; existing UI/design materials do not prevent that scaffold subtask. Do not implement the full product or replace its design during onboarding. Direct scaffold-only requests are also supported.
 
-When called by another skill or workflow, return to the actual caller with project facts, paths, configuration, build/runtime evidence and unresolved blockers. Do not select a different owner based on whether later work is UI or behavior. When called by an existing `spatial-design-to-app` flow, keep its specific scaffold receipt contract; it does not apply to all callers. For a standalone task followed by app development, read `spatial-app-dev-workflow` and reuse the created project. Design and scaffolding order depends on the available prerequisites.
+When called by another skill or workflow, return to the actual caller with project facts, paths, configuration, build/runtime evidence and unresolved blockers. Do not select a different owner based on whether later work is UI or behavior. For a standalone task followed by app development, read `spatial-app-dev-workflow` and reuse the created project. Design and scaffolding order depends on the available prerequisites.
 
 At the start of each run:
 
@@ -108,7 +107,7 @@ Current explicit entry points:
 
 - Read `references/template-playbook.md` when API usage or implementation direction is unclear
 - Read `references/template-playbook.md` again when a later turn requires migration or another branch decision
-- Read `../spatial-design-to-app/references/scaffold-handoff.md` when this skill is invoked by `spatial-design-to-app` for a product-specific new project scaffold.
+- For product-specific scaffold requirements, consult `../spatial-design-to-app/app-reference/operations/scaffold.md` and preserve the resolved project identity and container.
 
 Tooling rule for onboarding:
 
@@ -151,9 +150,9 @@ For an editor-authored requirement, skip the editor step only when:
 If Spatial Editor can satisfy part of the requirement, use it for that part.
 Follow [3D execution choice](../spatial-editor/references/3d-execution.md) for the
 Editor-owned work. For direct execution, use the documented Editor tools and
-return verified content. For managed execution, call `start_editor_workflow`;
-the public Workflow Service owns the Run lifecycle and Editor Domain Drivers
-own installation, startup, readiness and recovery. For that path, do not call a
+return verified content. For managed execution, activate `spatial-editor` and
+verify `spatial-editor-workflow` availability through `pico-cli workflow describe`.
+The v8 package owns installation, startup, readiness and recovery. For that path, do not call a
 dynamic backend readiness tool as a preflight. An initial lifecycle status is
 not failure evidence.
 
@@ -205,7 +204,7 @@ Execution order:
 4. Modify only what the MVP needs: package name, entry logic, handoff integration, required config, and required tests
 5. Place user assets where the generated project and docs expect them
 6. Remove sample code or assets that distract from the first MVP
-7. When invoked as a `spatial-design-to-app` scaffold substep, write `<target>/.scratch/onboarding_handoff.json` before returning, record the final package and its `package_source`, and set `product_ui_implemented=false`. For that caller, product UI implementation resumes in `spatial-design-to-app`; other callers receive their own requested handoff, not a fabricated design-to-app receipt.
+7. Return actual project paths, the final package and its source, configuration, observed build/launch results and unresolved blockers. Keep scaffold work separate from the requested product implementation; no caller-specific receipt is required by the implementation knowledge base.
 
 Package-name rules:
 

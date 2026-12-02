@@ -16,9 +16,14 @@ license: 'Apache-2.0'
 
 - A project already contains co-located `<name>.bundle` and `<name>.scenes.json`, and the question
   asks which scenes are packed, which scene is the entry, or whether an entity exists.
-- Inspecting names, parent scopes, transforms, or bounded subtrees in an existing manifest.
+- Inspecting names, parent scopes, transforms, bounded subtrees, or exported material types and
+  loading keys in an existing manifest.
 - Mapping manifest addresses to runtime traversal as a subordinate inspection step in
   `spatial-app-dev-workflow`.
+- Pair with a sibling `.handoff.md` (v2.0) when present: `.handoff.md` carries the compact
+  high-frequency delivery contract (delivery status, verified `runtimeSceneKey`, ShaderGraph
+  runtime `inputs[]`, key interactive geometry/pivots and lighting inventory), while this
+  reader queries the full `.scenes.json` entity tree on demand via bounded `jq` queries.
 
 ### Runtime scene identity
 
@@ -41,17 +46,42 @@ or repackage it; do not strip/add `Scenes/` or choose an ambiguous suffix match.
 
 ## Manifest Facts
 
-Verified against a managed Workflow pack (`detail: "full"`, 1 scene, 2135 entities, 4.1 MB):
+The legacy managed Workflow sample had `detail: "full"`, 1 scene, 2135 entities and 4.1 MB.
+Both legacy and newer exports use `schemaVersion: "0.1"`; detect field presence and content,
+not the schema version or installed Editor version, when reading an existing handoff.
 
 | Level  | Fields                                                                                                                                                  |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Top    | `schemaVersion` (`"0.1"`), `scope` (`bundle_scenes`), `activeScenePath`, `detail`, `sourceTool`, `source`, `scenes[]`, `warnings[]`                     |
 | Scene  | `id`, `name`, `guid`, `sourcePath`, `bundlePath`, `runtimeSceneKey`, `container`, `entityCount`, `rootCount`, `hierarchy[]`, `entities[]`, `warnings[]` |
-| Entity | `path`, `parentPath`, `name`, `entityId`, `protocolEntityId`, `type`, `transform`, `components[]`, `resources`, `bounds`, `active`                      |
+| Entity | `path`, `parentPath`, `name`, legacy optional `entityId` / `protocolEntityId`, `type`, `transform`, `components[]`, `resources`, `bounds`, `active`     |
 
 `sourcePath` is the scene source (for example `Sources/Scenes/Room.usda`). `activeScenePath` is
-the entry scene. `hierarchy` is a nested tree; `entities` is the same set flattened, so either can
-answer structural questions.
+the entry scene. `hierarchy` is a nested tree; `entities` is the same set flattened.
+Hierarchy nodes do not include `parentPath`, components or resources. Join their `path` to exactly
+one flat entity in the selected scene to read those fields.
+
+Scene `id` is opaque. Accept legacy `scene:<name>` and newer `scene:<name>:<path-hash>` values;
+the newer hash is the first 16 hexadecimal SHA-256 characters of the normalized source path.
+Do not validate IDs against the legacy shape or use them to derive runtime loading keys.
+Entities are associated by **containing scene (`sourcePath`) + Entity `path`**, independently of
+the two legacy IDs, which newer exports omit.
+
+Newer full exports populate `entities[].components` with visible `{type}` entries, excluding
+`TransformComponent`; component properties are not exported and the whitelist is not exhaustive
+(`ModelComponent` can supply materials without appearing in the component list).
+`resources.materials` contains `{type, path}` entries verified against the selected bundle index.
+Read these exact material loading keys from that same bundle; never derive them from Entity names.
+The exported `type` identifies the expected SDK material class. Before SDK use, read
+[Material loading and type mapping](../spatial-sdk-guideline/reference/resources-loading.md#load-materials-from-a-bundle);
+verify the loaded object's actual type and report `CLOTH` or unknown types as unmapped.
+They do not include Shader Graph nodes, parameters, textures or material slot mappings.
+
+The Editor process switch `SCENE_MANIFEST_COMPONENT_SUMMARY=0/off/false` restores
+`components: []` and `resources: {}` without restoring IDs. Legacy exports also have placeholders.
+Missing ownership, pruned resources or unavailable bundle indexes can omit material entries;
+read top-level and selected-scene warnings, including their entity/component details.
+An empty array alone never establishes that the entity has no runtime materials.
 
 ## Hard Rules
 
@@ -59,13 +89,14 @@ answer structural questions.
    `.bundle` binary, and never unpack it to look for entities.
 2. **Never read the manifest whole.** A 2135-entity scene is ~4 MB (roughly one million tokens).
    Always run a bounded `jq` query and cap the output.
-3. **Absent fields are unknown, not empty.** The current export reports `[]` for `components` and
-   `null` for `bounds`, but the schema is additive. Check presence and content with a bounded query
-   before concluding a field is unavailable. An absent or empty manifest component list does not
+3. **Absent fields are unknown, not empty.** Legacy exports and disabled summaries have component
+   placeholders; newer exports can contain actual types and materials. Check presence and content
+   with a bounded query before concluding a field is unavailable. An absent or empty manifest
+   component list does not
    prove that the loaded entity lacks components. Inspect runtime state before adding or replacing
    components, and use SDK references to interpret any exported component data.
-4. **`entityId` and `protocolEntityId` are manifest-scoped, not runtime identities.** They change
-   between runs. Never carry them into application code.
+4. **`entityId` and `protocolEntityId` are legacy optional metadata, not runtime identities.**
+   Their absence is normal. Never require them for reading or carry them into application code.
 5. **`path` is manifest notation, not a runtime lookup key.** The SDK exposes no path-based
    lookup; resolving a path means walking one level at a time.
 6. **Editor enforces unique sibling Entity names for its exported assets; global names are not
@@ -77,6 +108,8 @@ answer structural questions.
    after the bundle, not as a bare `provenance.json` — compare its `bundle.digest.value` /
    `bundle.scenesDigest.value` (sha256) against the files. A sibling `checksums.json` carries the
    same values.
+   These hashes verify file contents, not scene snapshot correspondence: export can save/load
+   scenes and apply post-pack auto-fit, changing transforms/container settings after packing.
 8. **Validate the schema before structural queries.** Require `schemaVersion == "0.1"`,
    `scope == "bundle_scenes"`, and a non-empty `scenes` array. Stop on missing or incompatible
    metadata. Report unavailable entity or hierarchy data instead of treating it as an empty scene.
@@ -101,131 +134,16 @@ Consequences:
 
 ## On-Demand Queries
 
-Set the file once. Run these examples in the same Bash session. The wrapper limits each successful
-output to 16,000 bytes; if exceeded, narrow the query or paginate before retrying. It reports the
-limit instead of printing a truncated JSON document.
+Read [Bounded Manifest Queries](references/manifest-queries.md) before querying a sidecar.
+It supplies one flow for legacy and newer manifests: validate metadata, page the scene inventory,
+select exactly one `sourcePath`, then locate entities by `path` within that scene.
+Structural inspection works without `runtimeSceneKey`; require a verified key only for loading.
 
-```bash
-M=/path/to/app/src/main/assets/Room.scenes.json
-
-jq -e '.schemaVersion == "0.1" and .scope == "bundle_scenes"
-  and (.scenes | type == "array" and length > 0)' "$M" >/dev/null || {
-  printf '%s\n' 'Missing or incompatible scene manifest metadata.' >&2
-  exit 1
-}
-
-manifest_query() {
-  local filter="$1"
-  shift
-  local LC_ALL=C
-  local output
-  output="$(jq -c --arg scene "${SCENE:-}" "$@" '
-    def selectedScene:
-      [.scenes[] | select(.sourcePath == $scene)]
-      | if length == 1 then .[0] else error("Scene selection must match exactly once") end;
-    def sceneEntities:
-      selectedScene.entities
-      | if type == "array" then . else error("Entity data unavailable") end;
-    '"$filter" "$M")" || return 1
-  if [ "${#output}" -gt 16000 ]; then
-    printf '%s\n' 'Query output exceeds 16000 bytes; narrow or paginate it.' >&2
-    return 1
-  fi
-  printf '%s\n' "$output"
-}
-```
-
-Scene inventory and entry scene, with bounded pages and warnings:
-
-```bash
-manifest_query '{schemaVersion, scope, detail, activeScenePath,
-  sceneCount: (.scenes|length),
-  warningCount: ((.warnings // [])|length), warnings: (.warnings // [])[0:5]}' || exit 1
-manifest_query '{sceneCount: (.scenes|length), offset: $offset,
-  scenes: [.scenes[$offset:($offset + 10)][] |
-    {name, sourcePath, runtimeSceneKey, entityCount, rootCount}]}' --argjson offset 0 || exit 1
-```
-
-Increase `offset` to read later pages. Select the user-specified scene by setting `SCENE` to its
-inventory `sourcePath`. Otherwise use `activeScenePath` when present, then the first scene only
-when the entry field is absent. An invalid entry path is a failure; do not silently fall back.
-
-```bash
-SCENE="$(jq -er '.activeScenePath // .scenes[0].sourcePath' "$M")" || exit 1
-manifest_query 'selectedScene | {name, sourcePath, runtimeSceneKey, entityCount, rootCount}' || exit 1
-SCENE_KEY="$(jq -er --arg scene "$SCENE" '
-  [.scenes[] | select(.sourcePath == $scene)] |
-  if length != 1 then error("Scene selection must match exactly once")
-  else .[0].runtimeSceneKey |
-    if type == "string" and length > 0 then . else error("Verified runtimeSceneKey required") end
-  end' "$M")" || exit 1
-```
-
-Locate a direct child inside one parent scope. Exact `parentPath` matching prevents a nested
-descendant with the same name from being mistaken for a sibling:
-
-```bash
-manifest_query '[sceneEntities[] | select(.name == $name and .parentPath == $parent)
-  | {name, path, parentPath, transform}]
-  | {scene: $scene, count: length, matches: .[0:10]}' \
-  --arg name "Door" --arg parent "Root/BuildingA" || exit 1
-```
-
-Check a name across the selected scene to report candidates:
-
-```bash
-manifest_query '[sceneEntities[] | select(.name == $name) | {path, parentPath}]
-  | {scene: $scene, count: length, sample: .[0:5]}' --arg name "Lamp" || exit 1
-```
-
-Extract a subtree, including the root, with depth measured relative to that root. Require the root
-to exist exactly once before returning the bounded result:
-
-```bash
-manifest_query 'sceneEntities as $entities
-  | [$entities[] | select(.path == $root)] as $roots
-  | if ($roots|length) != 1 then error("Subtree root must match exactly once")
-    else [$entities[] | select(.path == $root or (.path|startswith($root + "/")))
-      | select(((.path|split("/")|length) - ($root|split("/")|length)) <= $maxDepth)
-      | {path, name, type, transform}]
-      | {scene: $scene, count: length, items: .[0:40]}
-    end' --arg root "Root/Vegetation" --argjson maxDepth 3 || exit 1
-```
-
-Read the selected scene's top-level names, with bounded pages. These are children of the manifest
-scope; its parent need not have its own entity or hierarchy record. First obtain the shared
-`parentPath` from all top-level entries and verify their paths and count:
-
-```bash
-manifest_query 'selectedScene as $scene
-  | $scene.hierarchy
-  | if type != "array" or length == 0 then error("Top-level hierarchy unavailable") else . end
-  | . as $roots | [.[].parentPath] | unique
-  | if length != 1 then error("Top-level parent scopes must agree") else .[0] end
-  | . as $scope
-  | if type != "string" or length == 0 then error("Manifest scope unavailable")
-    elif ($roots|length) != $scene.rootCount then error("Top-level count mismatch")
-    elif any($roots[]; .path != ($scope + "/" + .name)) then error("Top-level path mismatch")
-    else {scene: $scene.sourcePath, manifestScopePath: $scope, rootCount: $scene.rootCount}
-    end' || exit 1
-```
-
-```bash
-manifest_query 'selectedScene.hierarchy
-  | if type != "array" then error("Hierarchy data unavailable") else . end
-  | {scene: $scene, count: length, offset: $offset,
-    roots: [.[$offset:($offset + 20)][] | {name, path, parentPath}]}' \
-  --argjson offset 0 || exit 1
-```
-
-Collect all bounded pages before comparing the root names and `rootCount`; a partial page cannot
-verify the complete root set. Use the verified shared `parentPath` as `selectedManifestScopePath`;
-never substitute a fixed `Root` string or the runtime node's current name.
-Report unavailable or inconsistent top-level data.
-
-If `jq` is unavailable, use a `node -e` reader that prints only the selected fields. Do not fall
-back to opening the file with a general file reader. Apply the same schema checks, unique scene
-selection, result limits, and byte budget.
+The reference also supplies the top-level hierarchy-to-flat-entity join for parent scopes,
+bounded subtree and name-candidate paging, component/material queries and both warning levels.
+Keep every successful response within 16,000 bytes, follow each paged query's
+`hasMore`/`nextOffset` until `hasMore` is `false` before claiming completeness, and stop on
+ambiguous joins.
 
 ## Mapping a Manifest Path to the Runtime
 
@@ -390,24 +308,25 @@ manifest uses paths. Verify the child accessor against the project's SDK version
 
 ## Pairing Manifest Facts with the SDK
 
-The manifest describes **structure only**. Use this table to connect each fact to the SDK surface
-that consumes it, then read the owning reference rather than re-deriving the API here.
+The manifest describes structure and, when available, component/material summaries. Use this table
+to connect each fact to the SDK surface that consumes it, then read the owning reference rather
+than re-deriving the API here.
 
-| Manifest fact                             | Runtime counterpart                                                                                                              | Read more                                         |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `<name>.bundle`                           | `AssetBundle.load("asset://.../<name>.bundle")`; hold it and close it explicitly                                                 | `spatial-sdk-guideline` › resources-loading       |
-| `scenes[].runtimeSceneKey`                | Exact `bundle.loadModel(...)` / `loadModelSuspend(...)` argument; preserve case and all path segments                            | `spatial-sdk-guideline` › resources-loading       |
-| `scenes[].sourcePath`                     | Authoring file identity; never derive the runtime key from this path or the scene display name                                   | this skill                                        |
-| `activeScenePath`                         | Which scene to load first; otherwise use `scenes[0]`                                                                             | this skill                                        |
-| `container` (`Stage` / `WindowContainer`) | Container choice and `spaceRequirement`; `Stage` is Full Space only                                                              | `spatial-sdk-guideline` › containers              |
-| `rootCount`                               | Top-level count under the verified manifest scope Entity; not the outer return's child count                                     | this skill                                        |
-| `path`                                    | Level-by-level `getChildren()` matched on `name`; never a runtime lookup key                                                     | this skill                                        |
-| `name`                                    | `Entity.getName()`; Editor enforces unique sibling names; verify one direct-child match per level                                | `spatial-sdk-guideline` › ecs-and-entities        |
-| `transform`                               | Local `TransformComponent` on that entity; parent-relative, rotation as a quaternion                                             | `spatial-sdk-guideline` › ecs-and-entities        |
-| `active`                                  | Runtime enabled/visibility state for that entity                                                                                 | `spatial-sdk-guideline` › ecs-and-entities        |
-| `components`                              | Absent or empty means runtime state is unknown; inspect it first, preserve existing components, and add only what the task needs | `spatial-sdk-guideline` › interaction-hit-testing |
-| `resources`                               | When absent or empty, load materials and assets through the bundle; when present, resolve the listed assets first                | `spatial-sdk-guideline` › resources-loading       |
-| `entityCount`                             | Manifest entry count; compare only with an explicit material/wrapper counting scope                                              | this skill                                        |
+| Manifest fact                             | Runtime counterpart                                                                                               | Read more                                         |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `<name>.bundle`                           | `AssetBundle.load("asset://.../<name>.bundle")`; hold it and close it explicitly                                  | `spatial-sdk-guideline` › resources-loading       |
+| `scenes[].runtimeSceneKey`                | Exact `bundle.loadModel(...)` / `loadModelSuspend(...)` argument; preserve case and all path segments             | `spatial-sdk-guideline` › resources-loading       |
+| `scenes[].sourcePath`                     | Authoring file identity; never derive the runtime key from this path or the scene display name                    | this skill                                        |
+| `activeScenePath`                         | Which scene to load first; otherwise use `scenes[0]`                                                              | this skill                                        |
+| `container` (`Stage` / `WindowContainer`) | Container choice and `spaceRequirement`; `Stage` is Full Space only                                               | `spatial-sdk-guideline` › containers              |
+| `rootCount`                               | Top-level count under the verified manifest scope Entity; not the outer return's child count                      | this skill                                        |
+| `path`                                    | Level-by-level `getChildren()` matched on `name`; never a runtime lookup key                                      | this skill                                        |
+| `name`                                    | `Entity.getName()`; Editor enforces unique sibling names; verify one direct-child match per level                 | `spatial-sdk-guideline` › ecs-and-entities        |
+| `transform`                               | Local `TransformComponent` on that entity; parent-relative, rotation as a quaternion                              | `spatial-sdk-guideline` › ecs-and-entities        |
+| `active`                                  | Runtime enabled/visibility state for that entity                                                                  | `spatial-sdk-guideline` › ecs-and-entities        |
+| `components`                              | Exported visible types are hints; inspect runtime properties before mutations; empty does not prove absence       | `spatial-sdk-guideline` › interaction-hit-testing |
+| `resources.materials[].path` / `type`     | Load the exact key from the paired bundle and verify the expected SDK class; no material slot mapping is exported | `spatial-sdk-guideline` › resources-loading       |
+| `entityCount`                             | Manifest entry count; compare only with an explicit material/wrapper counting scope                               | this skill                                        |
 
 Typical sequence:
 
@@ -425,12 +344,12 @@ ECS inspection or editor-side authoring — never invent the field.
 
 ## What the Current Export Cannot Answer
 
-These limits belong to the current schema, not to the manifest format. Re-check field presence
-before treating a row as unavailable; a later export may add it.
+These limits concern fields not exported by the producer. Re-check field presence and warnings;
+do not equate schemaVersion `"0.1"` with legacy placeholders.
 
 | Question                                | When the field is absent                     |
 | --------------------------------------- | -------------------------------------------- |
-| Which components an entity has          | Editor live query, or runtime ECS inspection |
+| Complete component list and properties  | Editor live query, or runtime ECS inspection |
 | Physics / collision / interaction setup | Editor live query, or runtime ECS inspection |
 | Material and Shader Graph parameters    | Editor live query, or runtime material APIs  |
 | Mesh and texture resources              | Resolve via asset loading at runtime         |
@@ -455,6 +374,7 @@ Before reporting a resolved entity, confirm all of the following:
    Treat zero or many matches, outside-scope paths and unknown layouts as failures.
 5. Missing or empty exported component data is reported as unknown runtime state. Attribute any
    available data to its actual source and verify runtime components before proposing mutations.
+   Read global and selected-scene material warnings; an omitted entry is not proof of no material.
 6. Count comparisons explicitly include or exclude materials and wrappers; neither `rootCount`
    versus outer child count nor `entityCount` versus runtime total is an equality requirement.
 

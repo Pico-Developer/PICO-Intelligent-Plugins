@@ -1,0 +1,145 @@
+<!-- @dsCard group="Navigation" height=560 subtitle="Top-level destinations" -->
+<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>TabBar · Design reference</title><link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css"><script src="../../runtime/components.js" defer></script><meta charset="utf-8">
+<style>
+/* Reserve the collapsed 64px bar plus its 24px gap; expansion keeps the top fixed. */
+.tabbar-attachment{position:relative;isolation:isolate;width:720px;max-width:100%;padding-top:88px}
+.tabbar-attachment>sui-tab-bar{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1}
+.tabbar-attachment>.example-window{width:100%}
+.destinations{padding:20px;max-width:680px}
+.destination{padding:22px 28px;border-radius:20px;background:#E5E9EF;color:#26394A}
+.destination h3{margin:0 0 6px}.destination p{margin:0}
+#music-tabs sui-tab-bar-item{min-width:84px}
+#habitat-filter{display:block;width:100%}
+.field-page{padding-top:32px}
+.specimens{list-style:none;margin:8px 0 0;padding:0}
+.specimens li{padding:6px 0;display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid #BEC6CA}
+.specimens li[hidden]{display:none}
+.specimens small{color:#485760}
+#gallery-tabs sui-tab-bar-item::part(root){color:#21483C}
+#gallery-tabs sui-tab-bar-item[selected]::part(root){background:#21483C;color:#F6F3E6}
+.gallery-tab{display:inline-flex;gap:8px;align-items:center}
+.gallery-page{background:#21483C;color:#F6F3E6;padding:20px;border-radius:16px}
+.gallery-page figure{margin:0}
+.gallery-page figcaption,.catalog-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+.gallery-page figcaption{margin-top:12px}
+.gallery-page h3{margin:0;font:500 26px/1.2 Georgia,serif}
+.gallery-page small{color:#C4D3C9}
+.gallery-print{display:block;width:100%;height:200px;object-fit:cover}
+.catalog-body{margin:18px 0 0}
+.catalog-body div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #617B6D}
+.catalog-body dd{margin:0;text-align:right}
+</style><script type="application/json" id="preview-resources">{"icons":{"ic_picture":"../../assets/icons/svg/media/ic_picture.svg","ic_document":"../../assets/icons/svg/forms/ic_document.svg","ic_search":"../../assets/icons/svg/interaction/ic_search.svg","ic_book":"../../assets/icons/svg/objects/ic_book.svg"}}</script>
+</head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>TabBar</span><a href="README.md">Guidelines</a></nav>
+<header class="preview-intro"><h1>TabBar</h1></header>
+<main class="sui-stage">
+<section class="destinations"><h2>Basic usage · Text destinations</h2>
+<div class="tabbar-attachment">
+  <sui-tab-bar id="text-tabs" for="text-window">
+    <sui-tab-bar-item selected value="discover" action="showDiscover">
+      <sui-text slot="main-content" text="Discover"></sui-text>
+    </sui-tab-bar-item>
+    <sui-tab-bar-item value="library" action="showLibrary">
+      <sui-text slot="main-content" text="Library"></sui-text>
+    </sui-tab-bar-item>
+  </sui-tab-bar>
+  <div id="text-window" class="destination">
+    <section data-page="discover"><h3>Discover</h3><p>New releases this week</p></section>
+    <section data-page="library" hidden><h3>Library</h3><p>Your saved albums</p></section>
+  </div>
+</div></section>
+<section class="destinations"><h2>Basic usage · Icons and labels</h2>
+<p>Hover for a second to reveal the destination names.</p>
+<div class="tabbar-attachment">
+  <sui-tab-bar id="music-tabs" for="music-window">
+    <sui-tab-bar-item selected value="discover" action="showDiscover" semantic-label="Discover">
+      <sui-icon slot="main-content" name="ic_search" size="24"></sui-icon>
+      <sui-text slot="support-content" text="Discover"></sui-text>
+    </sui-tab-bar-item>
+    <sui-tab-bar-item value="library" action="showLibrary" semantic-label="Library">
+      <sui-icon slot="main-content" name="ic_book" size="24"></sui-icon>
+      <sui-text slot="support-content" text="Library"></sui-text>
+      <sui-number-badge slot="badge" number="3"></sui-number-badge>
+    </sui-tab-bar-item>
+  </sui-tab-bar>
+  <div id="music-window" class="destination">
+    <section data-page="discover"><h3>Discover</h3><p>New releases this week</p></section>
+    <section data-page="library" hidden><h3>Library</h3><p>3 saved albums</p></section>
+  </div>
+</div></section>
+<section class="destinations"><h2>Basic usage · Selected tab filter</h2>
+<p>Select Specimens and hover over the bar to filter by habitat.</p>
+<div class="tabbar-attachment">
+  <sui-tab-bar id="field-tabs" for="field-window" extra-content-height="40">
+    <sui-tab-bar-item selected value="journal" action="showJournal">
+      <sui-text slot="main-content" text="Journal"></sui-text>
+    </sui-tab-bar-item>
+    <sui-tab-bar-item value="specimens" action="showSpecimens">
+      <sui-text slot="main-content" text="Specimens"></sui-text>
+      <sui-segment-control id="habitat-filter" slot="extra-content" size="Small" action="filterHabitat"
+        aria-label="Specimen habitat" aria-controls="specimen-list">
+        <sui-segment-item selected><sui-text slot="title" text="All"></sui-text></sui-segment-item>
+        <sui-segment-item><sui-text slot="title" text="Riverbank"></sui-text></sui-segment-item>
+      </sui-segment-control>
+    </sui-tab-bar-item>
+  </sui-tab-bar>
+  <div id="field-window" class="destination field-page">
+    <section data-page="journal"><h3>Morning survey</h3><p>Willow bend · 08:40</p></section>
+    <section data-page="specimens" hidden>
+      <h3>Specimens</h3>
+      <ul id="specimen-list" class="specimens">
+        <li data-habitat="riverbank"><span>Water mint</span><small>Riverbank</small></li>
+        <li data-habitat="woodland"><span>Wood sorrel</span><small>Woodland</small></li>
+        <li data-habitat="riverbank"><span>Marsh marigold</span><small>Riverbank</small></li>
+      </ul>
+    </section>
+  </div>
+</div></section>
+<section class="destinations" id="warm-style"><h2>Style adaptation · Cyanotype exhibition</h2>
+<div class="tabbar-attachment">
+  <sui-tab-bar id="gallery-tabs" for="gallery-window">
+    <sui-tab-bar-item selected value="exhibition" action="showExhibition">
+      <span class="gallery-tab" slot="main-content"><sui-icon name="ic_picture" size="20"></sui-icon><sui-text text="Exhibition"></sui-text></span>
+    </sui-tab-bar-item>
+    <sui-tab-bar-item value="catalogue" action="showCatalogue">
+      <span class="gallery-tab" slot="main-content"><sui-icon name="ic_document" size="20"></sui-icon><sui-text text="Catalogue"></sui-text></span>
+    </sui-tab-bar-item>
+  </sui-tab-bar>
+  <div id="gallery-window" class="gallery-page">
+    <section data-page="exhibition">
+      <figure><img class="gallery-print" src="../Menu/print-cyan.webp" alt="A wooden boardwalk across the wetland">
+        <figcaption><h3>Boardwalk</h3><small>Cyanotype on paper</small></figcaption>
+      </figure>
+    </section>
+    <section data-page="catalogue" hidden>
+      <div class="catalog-heading"><h3>Boardwalk</h3><small>Catalogue record</small></div>
+      <dl class="catalog-body">
+        <div><dt>Process</dt><dd>Cyanotype</dd></div>
+        <div><dt>Paper</dt><dd>Cotton rag</dd></div>
+        <div><dt>Print size</dt><dd>24 × 30 cm</dd></div>
+      </dl>
+    </section>
+  </div>
+</div></section></main>
+<script>
+  document.getElementById('habitat-filter').addEventListener('select', function filterHabitat(event) {
+    const riverbankOnly = event.detail.index === 1;
+    for (const specimen of document.querySelectorAll('#specimen-list li')) {
+      specimen.hidden = riverbankOnly && specimen.dataset.habitat !== 'riverbank';
+    }
+  });
+  function showPage(owner, page) {
+    for (const section of owner.querySelectorAll('[data-page]')) section.hidden = section.dataset.page !== page;
+  }
+  for (const bar of document.querySelectorAll('sui-tab-bar')) {
+    const owner = document.getElementById(bar.getAttribute('for'));
+    const actions = {
+      showDiscover: () => showPage(owner, 'discover'), showLibrary: () => showPage(owner, 'library'),
+      showExhibition: () => showPage(owner, 'exhibition'), showCatalogue: () => showPage(owner, 'catalogue'),
+      showJournal: () => showPage(owner, 'journal'), showSpecimens: () => showPage(owner, 'specimens'),
+    };
+    bar.addEventListener('select', event => {
+      if (event.target.parentElement === bar) actions[event.detail.action]?.();
+    });
+  }
+</script></body></html>

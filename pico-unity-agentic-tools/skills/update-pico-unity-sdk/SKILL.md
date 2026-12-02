@@ -1,6 +1,6 @@
 ---
 name: update-pico-unity-sdk
-description: Migrates legacy PICO Unity SDKs to com.bytedance.pico.xr. Use when upgrading PICO Integration or PICO OpenXR SDKs, including Unity 6000+ MCP prerequisites.
+description: Migrates legacy PICO Unity packages to com.bytedance.pico.xr, including backend selection and Unity 6000+ MCP prerequisites. Use when com.unity.xr.picoxr or com.unity.xr.openxr.picoxr is detected or explicitly named for migration. NOT for generic PICO Unity SDK updates or unified-SDK repair; use pico-unity-package-manager.
 license: 'Apache-2.0'
 ---
 
@@ -8,13 +8,19 @@ license: 'Apache-2.0'
 
 The new **PICO XR SDK** (`com.bytedance.pico.xr`) merges the two previous PICO Unity packages into one. It ships **both** backends in a single package — the proprietary PXR loader path and the Unity OpenXR feature path — but renames every package, assembly, and root namespace. This skill drives the migration when a developer is on one of the legacy SDKs.
 
-## When to Invoke
+## When to Use
 
-Trigger this skill when the developer:
+- The developer explicitly requests migration from PICO Integration (`com.unity.xr.picoxr`) or PICO OpenXR (`com.unity.xr.openxr.picoxr`) to `com.bytedance.pico.xr`.
+- Read-only package inspection detects either legacy package and the SDK update request requires adopting `com.bytedance.pico.xr`.
+- Post-import namespace, assembly, native-library, or loader errors occur in a confirmed legacy-to-unified migration. Error text alone is not legacy-package evidence.
 
-- Asks to "update / upgrade / migrate" the PICO Unity SDK, or to consolidate the old Integration and OpenXR SDKs onto the new one.
-- Has a project that depends on `com.unity.xr.picoxr` or `com.unity.xr.openxr.picoxr` and is adopting `com.bytedance.pico.xr`.
-- Reports post-import errors: missing `Unity.XR.PXR` / `Unity.XR.OpenXR.Features.PICOSupport` namespaces, unresolved `Unity.XR.PICO` / `Unity.XR.OpenXRPICO` assembly references, duplicate assemblies/native libs, or XR loader fails to start.
+## When NOT to Use
+
+- Generic "update / upgrade the PICO Unity SDK" requests without legacy-package evidence, or ordinary unified-SDK package maintenance — use `pico-unity-package-manager` for read-only package status and the applicable update/repair procedure.
+- First-time project initialization without legacy packages — use `pico-unity-init`.
+- Building-block feature configuration without a legacy migration — use `pico-unity-buildingblocks`.
+
+An explicitly named legacy migration permits read-only intake, not mutation. Verify a legacy package in the validated project before migration-specific Editor/install-source intake or Phase B. If no legacy package is found, return the request and inspection evidence to `pico-unity-package-manager`; a developer confirming "this is a PICO project" does not satisfy the legacy gate.
 
 ## SDK Identity Map (verified from the packages in this workspace)
 
@@ -46,7 +52,7 @@ Rules:
 - Preserve an existing direct `com.unity.ai.assistant` version when it resolves for the target Editor.
 - When no direct Assistant dependency exists, resolve PICO MCP Extensions first, read the Assistant version Unity selected in `packages-lock.json`, then add that resolved version as a direct `manifest.json` dependency and resolve once more. This makes the Assistant installation explicit and reproducible.
 - After resolution, verify `packages-lock.json` contains both package identities. Verify the MCP Extensions package's `package.json` name is `com.bytedance.pico.mcp-extensions`.
-- Wait for the package-change domain reload before attempting to use any `pico_xr_*` MCP tool. Package resolution alone does not prove that the Unity MCP bridge has rediscovered the extension tools.
+- Package metadata readback follows the headless Phase B resolution step, not the initial manifest staging. Wait for the live Editor reload to settle and confirm tool rediscovery in Phase C before attempting any `pico_xr_*` MCP tool; a successful headless process is not a running MCP bridge.
 
 ### Platform / Framework namespace split (must-know)
 
@@ -71,9 +77,10 @@ Do not assume the session's current working directory is the Unity project root.
 3. Detect the legacy package — check **both** `$PROJECT_ROOT/Packages/manifest.json` **and** any embedded folder under `$PROJECT_ROOT/Packages/`. Legacy SDKs are very often shipped as a sibling folder (e.g. `Packages/PICO Unity Integration SDK-3.0.0-240902/`) whose `package.json` contains `"name": "com.unity.xr.picoxr"`. In that case `manifest.json` will _not_ list the package — Unity auto-resolves embedded packages by folder. Detection rule:
    - Look for `com.unity.xr.picoxr` / `com.unity.xr.openxr.picoxr` as a key in `manifest.json`, **and**
    - Glob `$PROJECT_ROOT/Packages/*/package.json` and read each `"name"` field.
-   - Match either `com.unity.xr.picoxr` → backend = **PXR**, or `com.unity.xr.openxr.picoxr` → backend = **OpenXR**.
-   - Both present → default to **PXR**, but tell the developer the OpenXR backend stays available behind `ENABLE_PICO_OPENXR_SDK`.
-   - Neither → ask the developer to confirm this is actually a PICO project before proceeding.
+   - Only `com.unity.xr.picoxr` present → candidate backend = **PXR**; only `com.unity.xr.openxr.picoxr` present → candidate backend = **OpenXR**. Validate the candidate against the project configuration below; conflicting evidence requires an explicit choice.
+   - Both present → backend = **unresolved**. Package presence does not choose the active backend. Inspect `$PROJECT_ROOT/.pico-cli/config.json` (`mode=picoxr` or `mode=openxr`), the Android XR Plug-in Management loader assets and their GUID-resolved references under `$PROJECT_ROOT/ProjectSettings/` and `$PROJECT_ROOT/Assets/`, and Android `scriptingDefineSymbols` in `$PROJECT_ROOT/ProjectSettings/ProjectSettings.asset`. Use configuration only when it identifies exactly one backend and does not conflict with other available configuration. `mode=picospatial`, both/no active loaders, both/no backend defines, unresolved GUIDs, or disagreeing signals leave the backend unresolved; namespaces and package order are not tie-breakers.
+   - If the backend remains unresolved, ask the developer to choose **PXR** or **OpenXR** before any mutation. Preserve a uniquely established current backend unless the developer explicitly requests a switch. Record the selected backend and its configuration evidence or explicit choice in the final approval; do not enable both defines to avoid making a choice.
+   - Neither present → STOP this migration without changing files and hand off to `pico-unity-package-manager` with the validated project root and package inspection evidence. Do not continue migration merely because the developer confirms this is a PICO project.
 4. Run `unity projects info` against the validated `$PROJECT_ROOT` to read the project's current Editor version (used to validate the Q1 answer below).
 5. When the chosen Editor is Unity `6000.0+`, inspect `$PROJECT_ROOT/Packages/manifest.json` and `$PROJECT_ROOT/Packages/packages-lock.json` for `com.bytedance.pico.mcp-extensions` and `com.unity.ai.assistant`. Record whether each is direct, transitive, missing, or version-locked.
 6. Grep `$PROJECT_ROOT/Assets/` for `using Unity.XR.PXR;` / `using Unity.XR.OpenXR.Features.PICOSupport;` / `using Pico.Platform` / `using Pico.Platform.Models` and the `PXR_*` / `PICO*ControllerProfile` types so the namespace replacements in Phase B are scoped correctly.
@@ -83,7 +90,11 @@ When `$PROJECT_ROOT` is uniquely resolved and validated, the AI does **not** ask
 
 ## Interactive Intake (the AI MUST ask these up-front)
 
-Only two questions need a developer answer. Ask both in a single batch when possible. Do not assume defaults; do not start Phase B until both are answered.
+Q1 and Q2 always need a developer answer. Ask both in a single batch when possible; include the conditional backend question below if detection left it unresolved. Do not assume defaults; do not start Phase B until Q1, Q2, and the backend are resolved.
+
+### Conditional backend choice
+
+If configuration cannot establish one current backend, ask "Which backend should the migrated project use: PXR or OpenXR?" Record the explicit answer before any mutation. If configuration establishes one backend, preserve it and show it in the approval summary; ask again only if the requested target conflicts with it.
 
 ### Q1. Unity Editor version
 
@@ -130,21 +141,30 @@ First run `unity editors --installed` to enumerate locally installed Editors, th
 > "Confirm the embedded folder path under `Packages/` (must match `package.json`'s `name`)."
 > Example: `Packages/com.bytedance.pico.xr/`
 
-After both answers are gathered, the AI summarizes the plan ("Will upgrade to Unity X, install new SDK via method Y from Z, replace namespaces, etc."). The summary must display the validated absolute `$PROJECT_ROOT`, every legacy package or shared-module directory planned for recursive deletion, and the `$PROJECT_ROOT/Assets/` files / `.asmdef` files in the batch-replacement scope. Ask for explicit confirmation that these operations should run against that exact project path. Do not touch files until the developer confirms; if later discovery expands the deletion or replacement scope, stop and obtain confirmation again.
+After Q1, Q2, and the backend are resolved, the AI summarizes the plan ("Will upgrade to Unity X, install new SDK via method Y from Z, preserve/use backend B, replace namespaces, etc."). The summary must display the validated absolute `$PROJECT_ROOT`, the selected backend and its configuration evidence or explicit developer choice, every legacy package or shared-module directory planned for recursive deletion, and the `$PROJECT_ROOT/Assets/` files / `.asmdef` files in the batch-replacement scope. Ask for explicit confirmation that these operations should run against that exact project path. Do not touch files until the developer confirms; if later discovery expands the deletion or replacement scope, stop and obtain confirmation again.
 
 ## Human vs AI Responsibilities (timeline)
 
 Migration is split across three phases. The AI must follow this order and **must not** jump ahead — XR Plug-in Management settings are configured **after** the code migration, not before.
 
+### Editor invocation boundary
+
+Phase B permits only headless package resolution and script compilation after the file-preparation gate below. Patching the project version or staging dependencies does not launch the Editor. Interactive Editor launch and XR settings belong to Phase C, after Phase B verification succeeds. This boundary applies to the prerequisite, migration and CLI-reference steps below; do not interpret "no GUI" as "no Editor process".
+
+The developer must save and close any Editor already using the project before Phase B writes. Verify the project is not in use before writing or launching headless Unity; if it is, stop and ask the developer to close it. Do not terminate the developer's Editor automatically, bypass its project lock, or start a second process against the same project.
+
 ### Phase A — Before migration (developer)
 
 1. (Recommended) **Back up the project** via Git commit or directory copy. The AI does not block on this, but should remind the developer once at the start.
-2. Answer **Q1** (Unity Editor version) and **Q2** (unified SDK install source) when the AI asks.
+2. Answer **Q1** (Unity Editor version), **Q2** (unified SDK install source), and the conditional backend question if configuration is unresolved.
 
 ### Phase B — During migration (AI-automated; developer just waits)
 
-After the path-and-scope confirmation above, the AI executes the following without further interaction unless the deletion or batch-replacement scope changes. See the "Reference: Phase B step details" section below for exact commands and `manifest.json` snippets.
+This is the explicitly approved Phase B manifest exception: direct dependency edits are limited to the confirmed legacy migration and its required SDK/MCP prerequisites. Every other post-init package change goes through `pico_xr_package`.
 
+After the path-and-scope confirmation above, the AI executes the following only with verified legacy-package evidence and a resolved, approved backend; otherwise stop before any mutation. Continue without further interaction unless the backend, deletion, or batch-replacement scope changes. See the "Reference: Phase B step details" section below for exact commands and `manifest.json` snippets.
+
+- Verify the recorded legacy-package evidence and selected backend still match the project before writing. If evidence disappears or backend configuration changes/conflicts, stop and return to detection/intake; do not carry out a stale plan.
 - If the chosen Editor version is not yet installed, run `unity install`.
 - **Switch the project's Editor version by patching `ProjectSettings/ProjectVersion.txt` directly**, do **not** run `unity projects upgrade`. The `upgrade` command launches the Editor immediately to perform the upgrade, but at this point the legacy SDK is still in place, the new SDK isn't installed, the scripting define isn't set, and namespaces aren't replaced — opening the Editor here triggers hundreds of compile errors, asset-import failures, and possibly destructive auto-fixes. Instead, write the file in place:
 
@@ -153,26 +173,20 @@ After the path-and-scope confirmation above, the AI executes the following witho
   m_EditorVersionWithRevision: <version> (<revision>)
   ```
 
-  Get `<revision>` from the **Revision** column of the `unity editors --installed` output or from another known-good `ProjectVersion.txt`. The Editor will not be invoked until Phase C, by which time the project is in a clean state.
+  Get `<revision>` from the **Revision** column of the `unity editors --installed` output or from another known-good `ProjectVersion.txt`. This file edit does not invoke the Editor; the first headless run waits for the file-preparation gate, and interactive launch waits for Phase C.
 
-- **For Unity `6000.0+` only, install the Unity MCP prerequisites before compiling:**
+- **Stage Unity `6000.0+` MCP dependencies without launching the Editor:** add or retain the direct `manifest.json` entry below and preserve any existing direct `com.unity.ai.assistant` version. If Assistant is not direct, defer its version selection to the headless resolution step after the SDK/define/code preparation; do not invoke the Editor to resolve packages here.
 
-  1. Add or retain the direct `manifest.json` entry:
-
-     ```json
-     "com.bytedance.pico.mcp-extensions": "https://github.com/Pico-Developer/Unity-MCP-Extensions.git#main"
-     ```
-
-  2. Ensure `com.unity.ai.assistant` is a direct Unity Registry dependency. Reuse its existing version if it resolves. Otherwise first resolve the MCP Extensions dependency, copy the Assistant version selected in `packages-lock.json` into `manifest.json`, then resolve again.
-  3. Read back `manifest.json` and `packages-lock.json`. Confirm both packages resolve, the MCP package is Git-sourced from the required URL, and its embedded `package.json` reports `com.bytedance.pico.mcp-extensions`.
-  4. Treat this as a package-change reload boundary. Wait for the Unity domain reload to settle before any MCP validation or `pico_xr_*` tool call.
+  ```json
+  "com.bytedance.pico.mcp-extensions": "https://github.com/Pico-Developer/Unity-MCP-Extensions.git#main"
+  ```
 
 - Remove the legacy SDK:
   - If listed in `manifest.json` → delete the dependency entry.
   - **If embedded as a folder under `Packages/` (the common Integration SDK 3.x layout), delete the confirmed folder recursively.** Resolve it to an absolute canonical path, verify it is inside `$PROJECT_ROOT/Packages/`, and match its `package.json` name to the detected legacy package before deletion. On Windows the folder name often contains spaces (`PICO Unity Integration SDK-3.0.0-240902`); use a PowerShell script file driven by `powershell -NoProfile -ExecutionPolicy Bypass -File <path>.ps1` calling `Remove-Item -LiteralPath '<full path>' -Recurse -Force`. Inline `powershell -Command "..."` invocations through this skill's `Bash` tool can silently echo without executing — always read back the directory after deletion to **verify it is gone**, and re-run the script-file approach if it is not.
   - Also delete only the confirmed leftover folders / shared modules under `$PROJECT_ROOT/Assets/` and `$PROJECT_ROOT/Packages/` (`Pico.Platform` / `PICO.Platform`, `Pico.Spatializer`, `PICOXR.TobSupport`, old Enterprise native libs). If an additional candidate is discovered after confirmation, stop and add its absolute path to a new confirmation instead of deleting it immediately.
-- Install the unified SDK using whichever of the four methods Q2 returned. Verify by reading back `manifest.json` and confirming the path/URL/name is correct.
-- **Add the backend scripting define to `ProjectSettings/ProjectSettings.asset`** under `scriptingDefineSymbols`. PXR backend → append `;ENABLE_PICO_XR_SDK` to both the `Android:` and `Standalone:` lines. OpenXR backend → append `;ENABLE_PICO_OPENXR_SDK`. Without this step the compile check below will fail with `CS0103` for every `PXR_*` type even though the SDK is installed.
+- Install the unified SDK using whichever of the four methods Q2 returned. Methods A–C: Verify by reading back `manifest.json` and confirming the SDK dependency matches the approved Git URL or local/tarball path; inspect the package name when its content is available. Method D: verify the approved embedded directory is inside `$PROJECT_ROOT/Packages/` and its own `package.json` reports `name=com.bytedance.pico.xr`; no SDK entry in the project manifest is required.
+- **Add only the approved backend scripting define to `ProjectSettings/ProjectSettings.asset`** under `scriptingDefineSymbols`. PXR backend → append `;ENABLE_PICO_XR_SDK` to both the `Android:` and `Standalone:` lines. OpenXR backend → append `;ENABLE_PICO_OPENXR_SDK`. If the opposite backend define is already present, include its removal in the approved scope rather than enabling both or silently changing the selection. Without this step the compile check below will fail with `CS0103` for every `PXR_*` type even though the SDK is installed.
 - Batch-replace namespaces in `Assets/`:
   - `using Unity.XR.PXR;` → `using ByteDance.PICO.XR;`
   - For OpenXR backend: `using Unity.XR.OpenXR.Features.PICOSupport;` → `using ByteDance.PICO.OpenXR;` (interaction types live under `ByteDance.PICO.OpenXR.Interactions`).
@@ -182,8 +196,14 @@ After the path-and-scope confirmation above, the AI executes the following witho
   - Use a PowerShell script file (Get-ChildItem + ReadAllText/WriteAllText with UTF-8 BOM preserving) to do the rewrite — multi-line PowerShell pipelines piped via `powershell -Command` lose `$` variables in some shell wrappers.
 - Repoint custom `.asmdef` references found in step 4 of auto-detection: `Unity.XR.PICO` → `ByteDance.PICO.XR`; `Unity.XR.OpenXRPICO` → `ByteDance.PICO.OpenXR`; `Pico.Platform` / `PICO.Platform` → `ByteDance.PICO.Platform`; `Pico.Spatializer` → `ByteDance.PICO.XR.Spatializer`; `PICOXR.TobSupport` → drop (folded into `ByteDance.PICO.Enterprise`).
 - Replace deprecated/renamed APIs per the official changelog.
-- Compile-check via `unity run . --editor-version <version> -- -batchmode -nographics -quit -logFile <path>`. The `-batchmode -nographics -quit` combo runs script compilation **without** opening the GUI Editor — this is the only Editor invocation allowed in Phase B; never use `unity open` or `unity projects upgrade` (both of which spawn the interactive Editor) until Phase C. `Grep` the log for `error CS|Aborting batchmode|compilation time` to confirm 0 errors **before** handing back. Iterate: each pass typically uncovers 1–2 missing sub-namespaces (Platform.Service, Platform.Framework, Platform.CLIB) and the define omission. Keep iterating until the log shows `compilation time: ...s` followed by no errors.
-- At the end, hand the project back and tell the developer to perform Phase C.
+- **File-preparation gate — before the first headless invocation:** read back the selected Editor version, approved SDK source, removal of every approved legacy package/folder, the selected backend define and all scoped namespace/assembly/API rewrites. For SDK-source evidence, Methods A–C use the approved SDK dependency in `manifest.json`; Method D uses the approved embedded directory and its own `package.json` with `name=com.bytedance.pico.xr` (no SDK entry in the project manifest is required). These are on-disk checks, not proof that packages resolve or scripts compile. If preparation is incomplete or the project is in use, stop without launching the Editor. Do not defer an unfinished SDK swap or code rewrite to the resolution pass.
+- **Resolve packages in headless Phase B:** use the `unity run` command below with the selected installed Editor and a fresh log only after the file-preparation gate passes. This run may resolve packages and compile scripts; it is not a package-only operation that bypasses compilation.
+  1. Capture the exit result and fresh log. Check for package-resolution/download/authentication failures and compiler errors before accepting resolved metadata; an old lockfile alone is not proof that this run succeeded.
+  2. For Unity `6000.0+`, read the resolved MCP Extensions `package.json` and verify its name is `com.bytedance.pico.mcp-extensions` and its source is the required Git URL. If Assistant was not direct, copy the Assistant version selected in `packages-lock.json` into `manifest.json`, then resolve again with a new log under the same headless boundary. Preserve an existing compatible direct Assistant version; if it cannot resolve, stop instead of silently replacing it.
+  3. Read back `manifest.json` and `packages-lock.json`. For Unity `6000.0+`, require both package identities and the direct Assistant entry to agree with resolved metadata; for other targets verify the approved SDK and its dependencies without adding Unity 6000 prerequisites. Never hand-edit `packages-lock.json` or accept stale metadata after a failed run.
+  4. A headless process exiting is not a live Editor domain reload or MCP readiness signal. Do not call `pico_xr_*` tools in this headless flow; live reload and tool rediscovery are verified after the developer opens the Editor in Phase C.
+- Compile-check via `unity run "$PROJECT_ROOT" --editor-version <version> --timeout <s> -- -batchmode -nographics -quit -logFile <path>`. Apply the Editor invocation boundary above to each resolution or verification run. The final verification must follow the last manifest/code edit and confirm 0 errors **before** handing back: require exit code 0, a fresh log with positive compilation-completion evidence (for example `compilation time: ...s`), no compile/package errors, and the resolved-metadata checks above. `Grep` the full log for `error CS|Aborting batchmode|compilation time` and inspect package failure diagnostics; absence of error matches alone is not success. On nonzero exit, timeout, missing log or missing completion evidence, STOP Phase B and do not hand off to Phase C. Diagnose package, compiler, license or project-lock failures and retain the log/result. Retry only after a diagnosed correction within the approved scope; an expanded rewrite/backend/deletion scope needs renewed approval. Never retry the same failed run unchanged, and never fall back to `unity open` or `unity projects upgrade` to get past a failure.
+- At the end, hand the project back and tell the developer to perform Phase C only after the final verification succeeds; otherwise report the remaining blocker and evidence.
 
 ### Phase C — After migration (developer; do these only after Phase B compiles clean)
 
@@ -198,7 +218,7 @@ After the path-and-scope confirmation above, the AI executes the following witho
 
 For Unity `6000.0+`, also confirm **Edit → Project Settings → AI → Unity MCP** is Running and exposes the PICO MCP Extensions tools after the domain reload. If the tools are absent, restart the AI client before attempting building-block automation.
 
-When the AI starts the skill, it should explicitly tell the developer: "Phase A — answer two questions; Phase B — I will handle automatically; Phase C — you will do XR settings, App ID, and device verification at the end." This prevents the developer from prematurely opening the XR Plug-in Management panel.
+When the AI starts the confirmed migration, it should explicitly tell the developer: "Phase A — answer the Editor/source questions and choose a backend if unresolved; Phase B — I will handle the approved migration automatically; Phase C — you will do XR settings, App ID, and device verification at the end." This prevents the developer from prematurely opening the XR Plug-in Management panel.
 
 ## Reference: Phase B step details
 
@@ -207,16 +227,16 @@ When the AI starts the skill, it should explicitly tell the developer: "Phase A 
 - `unity editors --installed` — list installed Editor versions with their Revision and Status (used in Q1).
 - `unity install <version> [-m <module>...] --accept-eula` — install a missing Editor + Android modules.
 - `unity projects info` — show the project's current Editor version (used in auto-detection).
-- **Do NOT use `unity projects upgrade` in Phase B.** That command immediately launches the interactive Editor against a still-broken project and produces noisy errors / dialogs / asset reimports. Patch `ProjectSettings/ProjectVersion.txt` directly (see Phase B) so the Editor is only opened later in Phase C, when the project is clean.
+- **Do NOT use `unity projects upgrade` in Phase B.** It launches the interactive Editor before preparation and verification are complete. Patch `ProjectSettings/ProjectVersion.txt` directly and follow the Editor invocation boundary above for headless resolution/compilation; interactive launch remains Phase C only.
 - `unity projects require` — assert the required version is installed (auto-installs if missing).
 - `unity build [project] --target Android --execute-method <Type>.<Method>` — full-build path; both `--target` and `--execute-method` are required, so prefer `unity run` for a pure compile check.
-- `unity run "$PROJECT_ROOT" --editor-version <version> --timeout <s> -- -batchmode -nographics -quit -logFile <path>` — recommended **compile-only verification** path. Spawns the Editor in headless batch mode, no GUI window. Always pass the validated absolute project root rather than `.` or another cwd-relative path. Anything after `--` is forwarded to the Editor.
+- `unity run "$PROJECT_ROOT" --editor-version <version> --timeout <s> -- -batchmode -nographics -quit -logFile <path>` — headless package-resolution and script-compilation path under the Editor invocation boundary and file-preparation gate above. It runs the Editor without a GUI; it is not a package-only bypass. Always pass the validated absolute project root and a fresh log path rather than `.` or another cwd-relative path. Anything after `--` is forwarded to the Editor; validate the exit, log and resolved metadata before handoff.
 - `unity open [project] --editor-version <version>` — launch the **interactive** Editor. **Phase C only.** Never call this from Phase B.
 - `unity request` — send commands to a running Editor instance (use only when a specific automation case calls for it; do not assume it can replace the GUI steps in Phase C).
 
 ### Installing `com.bytedance.pico.xr` — four supported methods
 
-After install, let Unity resolve dependencies (`com.unity.xr.management`, `com.unity.xr.interaction.toolkit`, `com.unity.xr.core-utils`, `com.unity.ugui`, `com.unity.textmeshpro`, plus `com.unity.xr.openxr` if the OpenXR backend is enabled). The AI should verify by reading back `manifest.json` and confirming the package resolves on next compile.
+After install, let Unity resolve dependencies (`com.unity.xr.management`, `com.unity.xr.interaction.toolkit`, `com.unity.xr.core-utils`, `com.unity.ugui`, `com.unity.textmeshpro`, plus `com.unity.xr.openxr` if the OpenXR backend is enabled). Use the Q2-specific source evidence from the file-preparation gate, then confirm resolution against fresh resolved metadata and the headless log. A missing project-manifest SDK entry is valid for Method D, not proof of a missing embedded package.
 
 #### Method A — Git URL
 
@@ -278,6 +298,25 @@ Copy the SDK folder into `Packages/` directly:
 - No `manifest.json` entry is required — Unity auto-detects embedded packages.
 - Typical when migrating from `Assets/` placement of the legacy SDK.
 
+Preparation example (Unity 2022.3): `$PROJECT_ROOT/Packages/manifest.json` has no SDK dependency:
+
+```json
+{
+  "dependencies": {}
+}
+```
+
+The approved `$PROJECT_ROOT/Packages/com.bytedance.pico.xr/package.json` identifies the package:
+
+```json
+{
+  "name": "com.bytedance.pico.xr",
+  "version": "0.13.1"
+}
+```
+
+With the remaining version, legacy-removal, define and code checks satisfied, this layout passes the file-preparation gate without adding a synthetic SDK manifest entry. This is source-preparation evidence only; package resolution and compilation still require the headless evidence above. For Unity 6000+, stage its MCP/Assistant prerequisites independently without converting the embedded SDK into a manifest dependency.
+
 ## Common Pitfalls
 
 - **Forgetting the scripting define.** This is the #1 source of confusion: SDK installed, namespaces renamed, but compile fails with `CS0103: 'PXR_MixedReality' / 'PXR_System' / 'PXR_Plugin' does not exist`. Cause: `ENABLE_PICO_XR_SDK` (or `ENABLE_PICO_OPENXR_SDK`) missing from `scriptingDefineSymbols` in `ProjectSettings.asset`. Adding it makes hundreds of errors disappear at once.
@@ -304,6 +343,15 @@ Many `PXR_Input`, `PXR_MotionTracking`, `PXR_System`, `PXR_Boundary`, `PXR_Fovea
 - `Action<int> SessionStateChanged` became `Action<XrSessionState> SessionStateChanged`.
 
 Cross-check against the official changelog (https://developer.picoxr.com/document/updates-unity/) for the exact starting and target versions before applying replacements.
+
+## Verification
+
+- Read back the Q2-specific source evidence (project manifest for Methods A–C; approved package directory and its own `package.json` for Method D) and fresh resolved package metadata to verify the selected SDK source and required package identities. Do not require a synthetic SDK manifest entry for an embedded package.
+- Confirm each approved legacy package or directory is gone and no deletion or replacement exceeded the confirmed scope.
+- Record the validated project root and actual manifest/embedded legacy package identities before mutation; without them, stop migration and hand off to `pico-unity-package-manager`.
+- Record one approved backend with configuration evidence or explicit choice. Dual packages never imply PXR; missing or conflicting configuration requires the conditional choice before writing.
+- Verify the chosen backend define is present and the opposite define is absent in each modified target; include any removal in approval. Verify package identities, namespace/assembly rewrites, Unity 6000 prerequisites when applicable, and the clean Phase B compile log before handoff.
+- Report Phase C device/runtime verification as pending until the developer supplies that evidence; static inspection and compilation do not establish runtime success.
 
 ## References
 

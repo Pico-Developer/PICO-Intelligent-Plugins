@@ -42,6 +42,9 @@ Use `pico-project-setup` only when the development task needs project/platform c
 
 `onboard` and `doctor` are read-only assessments for all three SDKs. `doctor` may run a host-tool
 capability check, but does not install the SDK or repair project files.
+Doctor reports device inference and OpenMR service health as `runtime.status: not-checked` and
+provides separate verification guidance. Confirm the selected emulator ROM/backend supports
+inference, or use a supported headset; project/host readiness alone does not prove runtime support.
 
 | SDK           | `setup` project behavior                                                                                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

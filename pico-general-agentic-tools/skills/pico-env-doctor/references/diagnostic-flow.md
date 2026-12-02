@@ -56,11 +56,16 @@ installs, the wrong build and can break the environment.
    In a strictly read-only context, obtain Host write authorization first or skip
    this refresh and report that the cached result may be stale. Treat the
    output as diagnosis and routing guidance, and only run an installing/applying
-   update command after the output or the user's request makes that action explicit:
+   update command after the user authorizes it:
    ```bash
    pico-cli update --check --format json    # non-installing; writes update cache
    pico-cli doctor --format json --project <path> --platform <spatial|unity>
    ```
+   When `data.updateAvailable` is true, show `data.currentVersion` → `data.latestVersion` and
+   the same-channel upgrade command. Include `data.releaseNotesUrl` when present. Older public
+   CLIs can use the [public CLI release notes](https://developer.picoxr.com/document/pico-cli/release-notes/).
+   If the user asks what changed, summarize entries between the installed and target versions.
+   If notes for the target are missing, report that gap. Internal builds need their own channel's notes.
    For a project task, point doctor at the actual target and assert its platform.
    For standalone tools or knowledge questions, omit `--project` and `--platform` unless the task
    explicitly targets a project. Doctor may still detect a project from the current directory;
@@ -172,7 +177,8 @@ shorten the Host list that doctor reports. Use the Host, platform, and project
 from doctor output rather than guessing them. Preserve any explicit `--workspace-root` on
 project diagnosis and configuration calls; the engineering and resource roots may differ. For non-interactive setup or
 configure execution, add `--yes` only after the authorization gate has been
-satisfied.
+satisfied. Non-interactive setup also requires a saved region or an explicit
+`--region` selected by the user.
 
 Follow the finding's `nextAction`: `project.general` requires the reported setup command;
 missing or drifted project resources/context may require project configure. Do not apply a
@@ -200,9 +206,12 @@ the broader setup path. Standalone repair needs no project configuration or plat
 selection. Use plugin update only for Hosts already recorded by setup or project configuration:
 
 ```bash
-# The Hosts reported by doctor plus the Hosts the user wants to add
-pico-cli setup --agent-tool <every Host to keep> --yes
+# First setup: ask the user to choose cn, row, or us.
+pico-cli setup --region <chosen-region> --agent-tool <every Host to keep> --yes
 ```
+
+When a region is already saved, omit `--region` to reuse it. Keep the Hosts
+reported by doctor plus any requested additions.
 
 Re-verify after setup. Run plugin update only for a remaining update finding with its scope
 reviewed: the command covers the user-level plugin and the configured project selected by its
@@ -242,33 +251,17 @@ Report pending Host authorization separately from missing/broken installation.
 
 #### Setup-phase dependencies
 
-`pico-cli setup` also provisions the dependencies spatial skills rely on. Each
-dependency finishes with one of three outcomes, and they are not equivalent:
+In the Setup JSON, read `data.dependencies.items` alongside `data.hosts`. Keep
+Hosts reported as configured even when the overall command fails. Use each
+dependency’s `status`, `ready`, and message to choose the next action:
 
-- **warning** — non-blocking. `setup` completes, but the warning marks a residual
-  condition `pico-cli setup` cannot fix on its own — a dependency it could not
-  install (missing Python toolchain, offline/unreachable registry) or a state it
-  could not record (host not trusting the project, a scope pointer it could not
-  write). Re-running `setup` does **not** clear it. The user or agent must fix that
-  root cause first (install the tool manually, restore connectivity, grant host
-  trust), then re-run `setup` **at most once** to confirm. The `uv`, Unity CLI, and
-  graphify dependencies surface install failures this way. Primer/PICO_HOME and
-  PICO development knowledge failures also become warnings after general is installed;
-  follow their `pico-cli doctor --fix` retry action after addressing the cause.
-  Verify the affected capability before using it; unrelated tasks may continue.
-- **skipped** — non-blocking. An optional dependency was not provisioned. Usually
-  no action is needed; install it only when a workflow actually requires it.
-- **error** — fails setup with `dependency_failure` after the independent phases
-  finish. In the current setup, Primer/PICO_HOME, Knowledge, Unity CLI, uv, and Graphify
-  preparation are warnings once the general plugin is installed; a dependency
-  error is reserved for failures that keep setup from completing, such as managed
-  CLI preparation. Read the reported dependency name; the warning
-  bullets above describe non-fatal outcomes and must not be called fatal.
-
-So read the setup log, find the specific dependency and its outcome, and fix that
-one root cause instead of re-running `setup` blindly. A single warning does not
-mean the whole environment is broken, and repeated `setup` runs will not resolve a
-condition that requires a manual fix.
+- **warning** — report the affected capability. For a managed CLI, identify the
+  command or PATH issue in the message. Follow the suggested repair and verify
+  readiness before using that capability. Unrelated work can continue.
+- **skipped** — check `blockedBy`. Knowledge can be waiting for PICO_HOME, and
+  Graphify for uv. Repair that prerequisite if the task needs the skipped tool.
+- **error** — inspect `data.dependencies.errors`, address the reported cause,
+  and follow the recovery action for that dependency.
 
 | Dependency                    | What it provides                                     | If it warns / fails                                                                                                                                                                                                                      |
 | ----------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -456,15 +449,18 @@ MCP-dependent step is blocked, and report the exact missing capability.
 When the server is missing or will not connect, match the symptom to the cause
 and apply the targeted fix instead of only re-running setup and hoping:
 
-| Root cause                                           | How to spot it                                    | Fix                                                                                                                                                                                                                                                                                     |
-| ---------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host has not loaded changed registration             | Required tools absent after setup/update          | Check approval and use supported discovery/reconnect for that MCP; reload the session only if the Host requires it.                                                                                                                                                                     |
-| `node`/`npx` not on `PATH`                           | `node --version` or `command -v npx` fails        | Install Node.js 20+ / fix `PATH`, then retry.                                                                                                                                                                                                                                           |
-| Launcher cannot fetch the package (offline/registry) | Standalone launch errors while downloading        | Fix network or registry reachability, or install `pico-cli` globally so the host uses the local binary instead of fetching.                                                                                                                                                             |
-| `pico-cli` too old; `knowledge:server` missing       | `pico-cli knowledge --help` lacks the subcommand  | Update `pico-cli` (Step 2), then retry.                                                                                                                                                                                                                                                 |
-| Knowledge-graph data not provisioned                 | Launch starts but errors on missing graph/data    | Follow the knowledge finding's owner-aware repair, using authorized `pico-cli doctor --fix` with the same project/workspace roots when supported. Preserve its platform/version; user-level setup does not repair an arbitrary project selection. Then verify the graph and Host tools. |
-| `.mcp.json` missing or lacks the server entry        | Inspect the general plugin's `.mcp.json`          | Restore general through authorized setup; use the Host's supported discovery/reconnect and verify tools.                                                                                                                                                                                |
-| Project selection skipped                            | `KNOWLEDGE_SELECTION_SKIPPED` in knowledge doctor | Repair using the same project/resource roots; use knowledge-query to activate the repaired workspace on the connected MCP.                                                                                                                                                              |
+| Root cause                                           | How to spot it                                                                              | Fix                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host has not loaded changed registration             | Required tools absent after setup/update                                                    | Check approval and use supported discovery/reconnect for that MCP; reload the session only if the Host requires it.                                                                                                                                                                     |
+| `node`/`npx` not on `PATH`                           | `node --version` or `command -v npx` fails                                                  | Install Node.js 20+ / fix `PATH`, then retry.                                                                                                                                                                                                                                           |
+| Launcher cannot fetch the package (offline/registry) | Standalone launch errors while downloading                                                  | Fix network or registry reachability, or install `pico-cli` globally so the host uses the local binary instead of fetching.                                                                                                                                                             |
+| `pico-cli` too old; `knowledge:server` missing       | `pico-cli knowledge --help` lacks the subcommand                                            | Update `pico-cli` (Step 2), then retry.                                                                                                                                                                                                                                                 |
+| Knowledge-graph data not provisioned                 | Launch starts but errors on missing graph/data                                              | Follow the knowledge finding's owner-aware repair, using authorized `pico-cli doctor --fix` with the same project/workspace roots when supported. Preserve its platform/version; user-level setup does not repair an arbitrary project selection. Then verify the graph and Host tools. |
+| Knowledge server connected but unavailable           | `KNOWLEDGE_MCP_UNAVAILABLE_CONNECTION`; only `[Unavailable] graph_stats` is advertised | The handshake succeeded but queries cannot work. Repair the reported dependency, then use the Host's reconnect action for `pico-dev-knowledge` and verify all three tools plus `graph_stats`.                                                                                           |
+| Knowledge server launch/handshake timeout            | `KNOWLEDGE_MCP_HANDSHAKE_TIMEOUT` with stage and budget details                            | Compare the probe launch path, cwd, `PICO_HOME`, and 60s `startup_timeout_sec` with the Host's actual configuration; fix the mismatched environment or dependency, then reconnect and re-run `pico-cli knowledge doctor --format json`.                                                 |
+| Knowledge server tools or graph-stats timeout        | `KNOWLEDGE_MCP_TOOLS_TIMEOUT` or `KNOWLEDGE_MCP_GRAPH_STATS_TIMEOUT`                       | Use the reported stage budget and elapsed time to decide whether the server protocol or graph loading is slow; do not relabel a graph-load timeout as a startup timeout.                                                                                                                 |
+| `.mcp.json` missing or lacks the server entry        | Inspect the general plugin's `.mcp.json`                                                    | Restore general through authorized setup; use the Host's supported discovery/reconnect and verify tools.                                                                                                                                                                                |
+| Project selection skipped                            | `KNOWLEDGE_SELECTION_SKIPPED` in knowledge doctor                                           | Repair using the same project/resource roots; use knowledge-query to activate the repaired workspace on the connected MCP.                                                                                                                                                              |
 
 Report which root cause applied; do not just say "restarted and hoped".
 

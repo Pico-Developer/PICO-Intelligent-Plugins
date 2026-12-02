@@ -1,0 +1,60 @@
+<!-- @dsCard group="Input" height=220 subtitle="SDK-aligned" -->
+<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>TextArea · Design reference</title><link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css"><script src="../../runtime/components.js" defer></script><meta charset="utf-8"><style>
+.examples{display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.examples section{width:min(100%,320px)}
+.examples sui-text-area,.journal sui-text-area{width:100%}
+.journal{display:grid;gap:12px;width:min(100%,360px);padding:20px;border-radius:12px;background:#344B38;color:#F1F4DC}
+</style></head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>TextArea</span><a href="README.md">Guidelines</a></nav>
+<header class="preview-intro"><h1>TextArea</h1></header>
+<main class="sui-stage">
+  <section><h2>Basic usage</h2>
+    <sui-text-area id="basic-note" semantic-label="Note">
+      <sui-text slot="placeholder" text="Write a note"></sui-text>
+    </sui-text-area>
+    <div class="examples">
+      <section><h3>Grow from 3 to 6 lines</h3>
+        <sui-text-area id="note-empty" min-lines="3" max-lines="6" semantic-label="Workshop notes">
+          <sui-text slot="placeholder" text="Add workshop notes"></sui-text>
+          <sui-text slot="supporting-text" text="Press Enter to add a line."></sui-text>
+        </sui-text-area>
+      </section>
+      <section><h3>Scroll after 6 lines</h3>
+        <sui-text-area id="note-scroll" min-lines="3" max-lines="6" show-scroll-indicator semantic-label="Workshop agenda"
+          value="Workshop agenda&#10;Review the prototype&#10;Collect feedback&#10;Sketch alternatives&#10;Compare proposals&#10;Choose a direction&#10;Build a prototype&#10;Try it with the team"></sui-text-area>
+      </section>
+      <section><h3>Required note</h3>
+        <sui-text-area id="required-note" action="validateNote" is-error aria-required="true" semantic-label="Handoff note">
+          <sui-text slot="placeholder" text="Write a handoff note"></sui-text>
+          <sui-text slot="supporting-text" text="A handoff note is required."></sui-text>
+        </sui-text-area>
+      </section>
+    </div>
+  </section>
+  <section><h2>Style adaptation · Field journal</h2>
+    <div class="journal">
+      <strong>Marsh survey · Observations</strong>
+      <sui-text-area id="journal-note" action="recordSighting" semantic-label="Wildlife observations"
+        min-lines="3" max-lines="6" background-color="#E5EDE2" focused-color="#D4E5D1"
+        text-color="#233C2C" placeholder-color="#46604F">
+        <sui-text slot="placeholder" text="Record a sighting"></sui-text>
+      </sui-text-area>
+    </div>
+  </section>
+</main>
+<script>
+  const required = document.querySelector('#required-note');
+  required.addEventListener('value-change', function validateNote(event) {
+    const value = event.detail.value;
+    required.setAttribute('value', value);
+    const missing = value.trim().length === 0;
+    required.toggleAttribute('is-error', missing);
+    required.querySelector('[slot="supporting-text"]').setAttribute('text',
+      missing ? 'A handoff note is required.' : 'Included in the handoff.');
+  });
+  const journal = document.querySelector('#journal-note');
+  journal.addEventListener('value-change', function recordSighting(event) {
+    journal.setAttribute('value', event.detail.value);
+  });
+</script>
+</body></html>

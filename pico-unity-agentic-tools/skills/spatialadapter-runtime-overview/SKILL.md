@@ -59,6 +59,8 @@ Platform names alone do not activate this skill. The request must ask for API di
 - [spatialadapter-spatial-camera-focus](../spatialadapter-spatial-camera-focus/SKILL.md): keep a moving target inside camera bounds.
 - [spatialadapter-runtime-core-api](../spatialadapter-runtime-core-api/SKILL.md): initialization, scene graph, resources, mesh sync, dynamic textures, manager state, DTOs.
 - [spatialadapter-camera-window-api](../spatialadapter-camera-window-api/SKILL.md): `SpatialCamera`, spatial window lifecycle, modes, dimensions, metadata.
+- [spatialadapter-ui](../spatialadapter-ui/SKILL.md): detect screen-space canvases in Unity Spatial scenes and ask before converting to World Space for SpatialAdapter compatibility.
+- [spatialadapter-lighting](../spatialadapter-lighting/SKILL.md): detect authored scene lights and ask once before enabling Unity dynamic lighting and setting spatial engine global IBL scale to 0.35.
 - [spatialadapter-input-api](../spatialadapter-input-api/SKILL.md): `SpatialInputSupport`, `SpatialInputDevice`, interaction state, touch mapping.
 - [spatialadapter-components-api](../spatialadapter-components-api/SKILL.md): native text, video, surface-texture video, hover, shadow, collision, canvas sorting.
 

@@ -1,28 +1,20 @@
 # Switch
 
-An immediate on/off control. Hit box 40x36 around a 32x20 pill track and a 16 thumb inset 2, so the thumb travels 12.
+| SDK parameter | Type | Default | Purpose and Web source |
+| --- | --- | --- | --- |
+| `checked` | Boolean | Required | `checked` sets the switch position. Omitting it previews off. |
+| `onCheckedChange` | ((Boolean) → Unit)? | Required, nullable | `action` names the handler for `checked-change.detail.checked`. The same handler receives both on and off. Use `readonly` for a null callback. |
+| `enabled` | Boolean | true | `disabled` dims the switch and suppresses input. A read-only enabled switch retains its normal colors. |
+| `modifier` | Modifier | Modifier | Layout of the 40×36dp hit area. |
+| `colors` | SwitchColors | SwitchDefaults.switchColors() | `checked-track-color` defaults to interaction, `unchecked-track-color` to fillTertiary. Both thumb colors default to labelPrimaryLight. |
+| `interactionSource` | MutableInteractionSource | Remembered instance | Native interaction observation. |
 
-## Details
-- Checked track `interaction` (blue); unchecked track `fillTertiary` with an inner shadow (`0x14000000`, blur 20) that fades out as it turns on. Thumb `labelPrimaryLight` in both states.
-- The thumb moves on spring `rapid` (damping 1, stiffness 850, about 390ms).
-- No pressed overlay: the `Switch` draws no indication. On device hover is the native effect.
-- Disabled: alpha 0.3.
+The track measures 32×20dp and the thumb is 16dp across. The preview updates `checked` before emitting `checked-change`. A named `action` identifies the callback; listen for the event and read the new Boolean from `event.detail.checked`. In Kotlin the caller stores that Boolean and supplies it to `checked` on the next composition.
 
-## When to use
-- **Use for:** a setting that takes effect the moment it flips: Wi-Fi, Do not disturb, Passthrough.
-- **Don't use for:** a choice that is confirmed later with a button (use `Checkbox`), picking one of several (use `Option` or `SegmentControl`), a state that is an action (use `ToggleButton`).
-- **Alternatives:** `Checkbox` for batch choices, `ToggleButton` or `ToggleIconButton` for toolbar toggles, `Option` for one-of-many.
-- **Do:** put it in the trailing slot of a `ListItem` with the setting name as the headline.
-- **Don't:** label it with the action ("Turn on Wi-Fi"); label the setting ("Wi-Fi") and let the switch show the state.
+## Examples
 
-## Web API
-- `<sui-switch>` attributes: `checked`, `disabled`, `checked-track-color`, `track-color`, `thumb-color`.
-- Events: `checked-change` (`detail.checked`).
+- **States** shows the initially off/on switches above the two disabled states. Restore each visible label and the standalone switch’s accessible name.
+- **Whole row** makes “Snap to grid” the single focusable switch. The row handles activation and passes its state to a read-only indicator. In Kotlin use `Modifier.toggleable(role = Role.Switch, …)` on the ListItem and `Switch(checked = snap, onCheckedChange = null)` inside it.
+- **Trail map** lets the switch alone control the contour overlay. Map `action="setContours"` to `onCheckedChange = { showContours = it }`. Restore the four `checked-/unchecked-track-color` and `checked-/unchecked-thumb-color` attributes with their matching named arguments in `SwitchDefaults.switchColors(...)`.
 
-## Preview and shared rules
-
-[Open this family’s preview](preview.html). The first section retains the four original on/off and disabled examples with text descriptions. The second composes a Bluetooth ListItem: a 24px `ic_bluetooth` leading icon, the setting name, and a Switch in the trailing slot, initially on. Click the Switch or activate it with Enter/Space to change its state immediately; there is no Save/Done step, separate status message or simulated device connection.
-
-The example uses explicit 16px ListItem insets and allows the row to shrink below its default 360px minimum on narrow screens. Switch dimensions and colors retain their defaults. The setting name is also supplied as the Switch's `semantic-label`.
-
-See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+[Preview the states](preview.html#switch-off) · [Whole row](preview.html#grid-setting) · [Trail map](preview.html#map-contours)

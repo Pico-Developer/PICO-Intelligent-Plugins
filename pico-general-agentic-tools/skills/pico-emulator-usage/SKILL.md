@@ -1,6 +1,6 @@
 ---
 name: pico-emulator-usage
-description: Operates PICO emulators and connected devices for Spatial, Unity, and standalone APK tasks. Use when starting or stopping an emulator, installing or launching APKs, diagnosing startup crashes or flash exits, transferring files, collecting logs, or cleaning up emulator resources. NOT for screenshots, camera movement or recording, environment diagnosis, or application feature development. Use pico-cli-screenshot for still capture.
+description: Operates PICO emulators and connected devices for lifecycle, APK, logs, files, VST backgrounds, graphics quality, and safe cleanup. Also owns slower emulator eye-hand or controller-ray coordinate input, but only when the application has no usable accessibility, Contract, or JEV operation. Use when starting or stopping an emulator, operating an APK, diagnosing startup crashes or flash exits, changing emulator-only state, or collecting device evidence. NOT for screenshots, camera movement or recording, environment diagnosis, semantic app actions, or application feature development.
 license: 'Apache-2.0'
 ---
 
@@ -9,6 +9,27 @@ license: 'Apache-2.0'
 Use this skill for operating the local **PICO emulator**, a connected **ADB
 device**, or the app/files/logging workflows around them through real
 `pico-cli` commands.
+
+## Emulator Capability Entries
+
+For an emulator-only capability, select the matching entry and load its
+reference before acting. Keep the commands, workflow, and verification details
+inside the reference.
+
+| Request                                                                                                             | Load                                                      |
+| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Query, switch, or reset the VST background                                                                          | [background-control.md](references/background-control.md) |
+| Query or switch low, medium, or high graphics quality                                                               | [quality-levels.md](references/quality-levels.md)         |
+| Fall back to controller-ray or eye-hand input after the app has no usable accessibility, Contract, or JEV operation | [eye-hand-input.md](references/eye-hand-input.md)         |
+| Inspect guest health, decide a recovery, or coordinate several agents on one emulator                               | [health-and-recovery](references/health-and-recovery.md)  |
+
+Background, graphics quality and coordinate input require the running emulator's Host Test Server.
+If a capability returns `EMULATOR_TEST_SERVER_UNAVAILABLE`, report the attempted operation and
+the running bundle version. This occurred on 6.2.1; the same error can also mean the service is
+unreachable or its response was lost. Check the selected running instance before any retry; when
+the bundle has no Test Server, switch to a supported path instead of repeating the call. Leave its
+lifecycle alone if its bundle lacks the capability. For input, use a documented app
+action through `pico-app-interaction` when available; otherwise report that input is blocked.
 
 This skill is for **execution-oriented environment work**, not for general
 Kotlin/UI feature implementation. Trigger it directly when the requested
@@ -21,6 +42,8 @@ family.
 - Static 2D screenshots — use `pico-cli-screenshot`
 - Camera movement or recording — use `capture-camera`
 - Environment health verification — use `pico-env-doctor`
+- Native accessibility actions, semantic application actions or Contract/JEV
+  goals — use `pico-app-interaction` first
 - App feature development — use `pico-project-setup` to select the configured platform workflow.
 
 ## What This Skill Should Do
@@ -30,7 +53,6 @@ When triggered, the agent should:
 - prefer the high-level `pico-cli` commands over raw `adb` when the CLI already covers the workflow
 - choose the smallest command sequence that solves the user's problem
 - verify the environment before claiming success
-- verify recording artifacts exist on the host before claiming capture succeeded
 - explain blockers clearly when the machine or device state prevents progress
 - when no device is online and runtime verification is required, use an available compatible PICO emulator through authorized `pico-cli emulator start`; if startup is not authorized or the task requires real hardware, report the blocker and required target instead of silently skipping verification
 - avoid destructive cleanup unless the user explicitly asked for it
@@ -43,7 +65,7 @@ Use this skill for requests like:
 - "Check whether the emulator is installed correctly"
 - "Create an AVD for the PICO emulator"
 - "Install, launch, stop, or uninstall an APK on the current emulator/device"
-- "Collect logcat, crash clues, recordings, or emulator logs"
+- "Collect logcat, crash clues, or emulator logs"
 - "Push or pull files from the current emulator/device"
 - "Check battery, props, device info, or connected devices"
 - "Clean up CLI-created emulator instances safely"
@@ -70,12 +92,32 @@ Before the first environment-dependent operation in a Host session (help/version
 3. Otherwise activate `pico-env-doctor` and inspect the comprehensive report. Continue when task-required capabilities are verified; report unrelated findings without forcing every optional tool to pass.
 4. Do not substitute `pico-cli emulator doctor`, `device list`, or `emulator list` for the initial environment gate; those commands are task-specific checks that run after the environment preflight.
 
-### 1. Prefer host execution for emulator startup
+### 1. Gate every emulator operation on current status
+
+Before every emulator-dependent operation—including app, shell, files, logs, input, screenshot,
+camera, and recording work—run `pico-cli emulator status --format json` for the intended target.
+This is an Agent decision gate, not a background hook or daemon.
+
+1. When the target device ID is known, pass `--adb-device <id>` and keep that exact target through
+   the operation. Otherwise identify the intended AVD before starting one.
+2. If the intended emulator is already online (`data.adbOnline === true`), reuse it. Do not issue a
+   redundant `emulator start`. If this Host session has no prior ready evidence for that process,
+   confirm `pico-cli shell getprop sys.boot_completed --device <id>` returns `1` before the action.
+3. If the intended emulator is offline or absent, confirm the exact AVD with
+   `pico-cli emulator list --format json`, run `pico-cli emulator start --avd <name> --format json`,
+   and wait for `data.bootCompleted === true`. If startup only establishes ADB connectivity, poll
+   status until `data.adbOnline === true`, then require `sys.boot_completed=1` for the same device.
+4. Run the requested operation only after the target is ready. A later operation repeats this
+   status gate because an earlier cleanup or external workflow may have stopped the emulator.
+
+### 2. Prefer host execution for emulator startup
 
 On Windows and macOS, `pico-cli emulator start` must prefer an authorized host
 execution channel that runs the locally installed emulator/QEMU bundle directly.
 The sandbox must not be the default startup channel when a compliant host
 channel is available.
+
+For startup window mode, load [health-and-recovery.md](references/health-and-recovery.md#window-mode).
 
 - Prefer execute-in-place or an explicit process allowlist for the local
   emulator/QEMU executable.
@@ -115,23 +157,36 @@ If startup reports `HVF error: HV_DENIED`:
    with the exact AVD and status/shell commands. Keep the session and collected
    evidence available for continuation.
 
-### 2. Use the real CLI surface
+### 2.1 Stop the emulator when it is not needed
+
+Load [task completion and idle behavior](references/health-and-recovery.md#idle-behavior)
+for the default shutdown rule, user overrides, target checks, and restart handling.
+
+### 3. Use the real CLI surface
 
 Always use the real `pico-cli` command names that exist in the repository. Do not invent wrapper commands or undocumented flags.
 
-### 2.1 Recover from an unavailable AVD
+### 3.1 Recover from an unavailable AVD
 
 Before starting a named AVD, use `pico-cli emulator list --format json` to
 confirm that the requested name is currently available.
 
 - If the requested AVD is available, start that exact name.
 - If it is unavailable, do not call `emulator start` with the unavailable name.
-- Use the `availableAvds` values from the structured failure result to choose a
-  compatible AVD and retry the original start workflow.
-- Prefer a candidate matching the requested version or platform. If several
-  candidates remain and no deterministic choice is possible, ask the user to
-  choose one.
-- If no AVD is available, create or install one before retrying.
+- If the user requires the exact requested name, create that name even when
+  `availableAvds` contains compatible alternatives. Do not silently substitute another AVD.
+- If the user permits a compatible replacement, choose from `availableAvds`,
+  preferring the requested version or platform. If several candidates remain
+  and no deterministic choice is possible, ask the user to choose one.
+- When the exact requested AVD is required or no compatible AVD is available, provision it with
+  `pico-cli emulator create --avd <requested-avd> -y` before retrying. `emulator create`
+  installs the emulator bundle when it is missing and then creates the managed
+  AVD. `emulator install` only downloads or updates the bundle and never creates
+  an AVD, so it cannot satisfy a missing-AVD prerequisite on its own. Non-interactive
+  runs must pass `-y`. `emulator create --location <path>` never downloads: the
+  bundle has to exist in that directory already. `emulator install` accepts no
+  `--location` option; it only downloads or updates the bundle in the managed
+  install root.
 
 Preferred command families:
 
@@ -162,13 +217,6 @@ When multiple devices may exist, prefer passing `--device <id>` explicitly inste
 After selecting a target, bind its exact returned identifier as `DEVICE_ID` and preserve it for the
 whole workflow. Every later device-scoped `shell`, `app`, `files`, `capture`, and `log` command must
 pass `--device "$DEVICE_ID"`; rediscover and replace it only when the chosen device disconnects.
-
-### 3.5 Spatial interaction limitation
-
-- do not use `pico-cli shell input tap x y` to drive volumetric or spatial windows
-- treat `shell input tap` as a 2D Android surface fallback only, such as launcher lists, standard settings pages, or flat app UI that is known to live on a normal screen buffer
-- if the target flow depends on volumetric window interaction, spatial hit testing, controller rays, or hand-gesture style input, report that the current CLI cannot automate it reliably without simulator-side input support
-- when this limitation blocks a verification flow, say so clearly instead of spending turns retrying different tap coordinates
 
 ### 4. Verify before and after
 
@@ -210,14 +258,30 @@ commands, result contracts, SDK-version handoff, and the raw ADB fallback.
 
 When the task needs a multi-step emulator/device operation, load the matching sequence in
 [scenario-playbooks.md](references/scenario-playbooks.md), from readiness through cleanup.
+For a long session, or when an app dies or captures degrade without a clear app error, load
+[health-and-recovery.md](references/health-and-recovery.md) with Scenario 7 before debugging the
+app. It carries the sampling cadence, thresholds, recovery sequence, and attribution order. When
+several agents share one emulator, follow Scenario 8 and the ownership rules in the same reference.
+
+## What emulator evidence can show
+
+- Report FPS and frame times with the emulator version and host conditions. Measure performance,
+  physical head tracking, placement comfort and perceived brightness on the target headset.
+- A silent video with no audio track leaves sound unverified. Check a stage's actual viewpoint,
+  bounds and visibility before attributing missing scenery to distance.
+- On 6.2.1, immersive mode does not render geometry 6–10 meters away, and the first frame has no
+  head pose. Wait for a later frame before judging viewpoint-dependent content.
+- If a camera operation in Full Space is followed by a disconnect, check guest uptime and capture
+  device-wide logs to distinguish a reboot from an app exit. Preserve the interrupted result. On
+  6.2.1 this injection can restart the emulator about once in ten attempts; treat it as an emulator
+  limit rather than an app crash.
 
 ## Safety Notes
 
 ### Destructive commands
 
-Treat these as destructive. Show the concrete target set and obtain confirmation before using a
-non-interactive confirmation flag such as `-y`, even when the user's initial request asked for
-general cleanup:
+Show the exact target and confirm the requested change before executing these commands.
+Use a non-interactive confirmation flag only on commands that support it:
 
 - `pico-cli emulator delete`
 - `pico-cli emulator delete-image`

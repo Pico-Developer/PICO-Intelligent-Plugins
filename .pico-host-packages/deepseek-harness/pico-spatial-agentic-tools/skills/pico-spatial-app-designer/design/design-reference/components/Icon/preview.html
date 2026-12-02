@@ -1,0 +1,43 @@
+<!-- @dsCard group="Display" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icon · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_share":"../../assets/icons/svg/arrows/ic_share.svg","ic_sun":"../../assets/icons/svg/objects/ic_sun.svg"}}</script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Icon</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>Icon</h1></header>
+  <main class="sui-stage">
+    <h2>Basic usage</h2>
+    <div style="display:flex;align-items:center;gap:24px">
+      <sui-icon id="icon-default" name="ic_share" semantic-label="Share"></sui-icon>
+      <sui-button><sui-icon id="icon-slotted" slot="leading-icon" name="ic_share"></sui-icon><sui-text text="Share"></sui-text></sui-button>
+    </div>
+    <h3>Padding within 32 × 32</h3>
+    <div style="display:flex;gap:24px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <sui-icon id="sun-full" name="ic_sun" size="32" style="background:#DFE8F1"></sui-icon>
+        <sui-text text="0px"></sui-text>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <sui-icon id="sun-inset" name="ic_sun" size="32" style="background:#DFE8F1;padding:4px"></sui-icon>
+        <sui-text text="4px"></sui-text>
+      </div>
+    </div>
+    <h3>Custom SVG · Windsock</h3>
+    <sui-icon id="custom-windsock" src="./windsock.svg" tint="#285C78" semantic-label="Windsock"></sui-icon>
+    <h2>Style adaptation · Weather</h2>
+    <div style="display:flex;align-items:center;gap:12px;width:fit-content;background:#162B48;padding:16px 24px;border-radius:16px">
+      <sui-icon id="weather-sun" name="ic_sun" size="32" tint="#FFD166"></sui-icon>
+      <sui-text text="Sunny" text-style="titleMedium" color="#F3F6FA"></sui-text>
+    </div>
+    <p><a href="../../assets/icons/preview.html">Browse the icon catalog</a></p>
+  </main>
+</body>
+</html>

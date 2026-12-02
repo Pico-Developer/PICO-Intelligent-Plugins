@@ -2,9 +2,34 @@
 
 Use the top-level `camera` family for this recipe; `capture camera` remains compatible.
 Without recording, the same grounded semantic observation can hold a subject centrally.
-Classify the target before adding recording: all camera motion during recording is
-emulator-only. Real devices retain moved-view screenshots, camera observation without
-recording, and ordinary recording at a held view.
+Classify the target before adding recording: camera motion during recording is
+supported on both targets. Real devices record the VST-composited user view
+through the App Function system recorder; emulators use ADB screenrecord. Real
+devices also retain moved-view screenshots and camera observation without
+recording.
+
+## Recording Routing
+
+Ordinary screen recording follows the target preference by default. For an
+explicit system-recorder recording, use `pico-cli app-function record`; it calls
+the system function on any target, never falls back to ADB, and reports the ROM's
+function-not-found error when the function is not registered. Camera plans
+(`--camera-orbit`, `--camera-in-place`, `--text`, `--intent-json`) select their
+backend by target through `capture`.
+
+For one continuous camera trajectory on either target, use a combined command:
+
+```bash
+pico-cli capture record --intent-json @semantic-track-plan.json --device <serial> \
+  --out <new-video.mp4> --time 180 --format json
+```
+
+It owns preparation, recording, camera motion, finalization, and Pose restoration.
+While its observation step runs, use `camera frame/update/tracking` to provide
+fresh semantic observations. Let the combined command finalize its recorder.
+For operations across multiple calls, `capture record start/stop` supports
+camera motion on either target through the same target-specific recorder.
+Stop that owned session and reset the camera after the operations.
 
 For a moving subject whose silhouette can travel farther than local visual matching can prove, add
 the following public semantic tracking contract to a valid grounded target (including the actual
@@ -30,8 +55,9 @@ while the Agent supplies fresh visible members:
 }
 ```
 
-Start a long `observe` step using this grounded target, then repeat the following only while that
-step is running:
+The split-session recipe below works on either target and starts a long
+`observe` step using this grounded target. Run `frame/update/tracking` only
+while that step is running:
 
 ```bash
 pico-cli camera prepare --intent-json @semantic-track-plan.json --device <serial> --format json
@@ -67,8 +93,9 @@ step for stable coverage; lower the deadband or raise the per-step limits only w
 explicitly needs faster response. Report `--target-lost` only when the subject is not observable in
 the exact exported frame. It is one terminal observation, not a confidence or safety level: the
 runtime freezes the last acknowledged Pose, interrupts the active trajectory, and skips later
-camera steps. A separately owned recording can still finalize and preserve its video before
-returning failure; finalize it with `capture record stop`.
+camera steps. A split recording can still finalize and preserve its video before
+returning failure; finalize that owned session with `capture record stop`.
+The combined command finalizes its own recorder on either target.
 
 `capture camera tracking` is immediate while a long `batch` owns the motion queue. Use it to read
 the active policy, number of accepted updates, queued corrections, and the last decision; do not use

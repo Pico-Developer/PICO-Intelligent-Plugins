@@ -8,15 +8,17 @@ on a capability. Do not apply new-package guarantees to an old Run.
 
 A managed workflow adds role startup, repeated context loading, handoffs, review
 and possible rework. These can increase both Token usage and elapsed time without
-improving the result. For a small, clear task that the current Agent could edit
-and verify in a few minutes, that overhead may outweigh the work itself. Prefer
-direct execution unless the user chooses a workflow. Small tasks do not need a
-managed Run just to receive proper implementation and verification.
+improving the result. Describe possible costs and report actual measurements
+when available; do not assume every managed task has substantially higher cost.
+Apply the [execution mode policy](execution-modes.md): assess a new task and relevant
+routes to choose suitable execution, while explicit choices and existing execution
+retain their mode.
 
 Explain this tradeoff when recommending a workflow or first launching one; do
 not promise savings, better quality, stability or eventual completion. An explicit
-workflow request is sufficient authorization for the execution mode: give a brief
-relevant warning and proceed, without asking the user to reconfirm. Do not turn
+workflow request or a suitable workflow selected for an authorized app-development task
+does not need a separate mode confirmation: give a brief relevant disclosure and
+proceed. Keep the option to stop and continue directly visible. Do not turn
 this reference into a mandatory risk-acceptance checklist.
 
 A workflow can repeat work, misread requirements, produce incomplete artifacts,
@@ -66,17 +68,26 @@ evidence-based handover remains an option, not a guaranteed cure.
 | Guidance         | Target-specific; delivery timing depends on Host and Runtime capability. No universal immediate tool interruption.                                      | Discover a real valid target and verify its request receipt and later output.                                                                         |
 | Unknown steering | Delivery is uncertain; retained session continuity may become unavailable.                                                                              | Do not resend. Use only a documented package reset/recovery path; there is no generic reset command.                                                  |
 | Future feedback  | No general Run-level feedback inbox or guaranteed retargeting to a future role.                                                                         | If no suitable target exists, preserve the message in project handover and deliberately choose guidance later, pause/new Run, or direct continuation. |
-| Waiting          | A handoff may require caller action. Terminal wait/follow does not finish merely because the Run is waiting.                                            | Observe with a bounded budget and handle the handoff.                                                                                                 |
+| Waiting          | `workflow wait` returns the current Run and Handoff when it observes `waiting`.                                                                         | Observe with a bounded budget and handle the handoff.                                                                                                 |
 | Root stop        | Does not automatically stop independent asset owners or their Editor Runs.                                                                              | Query, stop or transfer those tasks separately.                                                                                                       |
 
 ## Long invocations, timeout and incomplete cleanup
 
-New runtime builds default to a **two-hour managed Agent invocation deadline**.
-Explicit package invocation limits may differ; independent asset-owner timeouts
-are separate. Guidance continuations share the same task budget rather than
-receiving two more hours each. There is currently no user-facing Run timeout flag.
-A Run keeps its pinned package: upgrading the CLI does not change an old bundle's
-embedded deadline, which may still be 60 minutes.
+The current App Dev package defaults to **two hours per managed role invocation**.
+To choose another budget, set `agentTimeoutMs` in the workflow input JSON, in
+milliseconds. For example, `3600000` gives each managed role invocation one hour.
+This input also configures each independent asset turn. A Run keeps its pinned package.
+
+Use these rules when explaining pause and Resume to the user:
+
+- Additional guidance during an active invocation uses its remaining time.
+- When `pause --now` interrupts the invocation, that invocation ends. If Resume
+  calls the role again, the new invocation gets the full configured budget.
+  Time spent waiting at the pause does not consume the new budget.
+- At a `--before` boundary the target node has not started. Its Agent budget
+  begins when the role is actually invoked.
+- Restoring a conversation can preserve context. The invocation determines the
+  deadline regardless of whether the Host connection or conversation is reused.
 
 An unfinished invocation may be interrupted at its deadline. Do not assume the
 Agent receives an advance warning, automatically advances to Critic, or finishes
@@ -93,6 +104,13 @@ It prepares recovery and retries the interrupted node in one command, without
 requiring a task ID or input file. If already waiting at checkpoint recovery,
 `workflow resume <run-id> --revision <current-revision>` suffices. Normal pause and
 business Handoffs keep their own task/input contract.
+
+If the recovery Handoff advertises a string field named `feedback`, the caller can
+choose what the retried Agent should do. For example, write
+`{"feedback":"Inspect the saved work, finish the handoff, and list any remaining gaps."}`
+to a JSON file and run `pico-cli workflow resume <run-id> --revision <current-revision> --input <file>`.
+Use the same field to request more work. This instruction applies to the retried
+Agent invocation. Its time budget is the configured `agentTimeoutMs`.
 
 Retry does not roll back tool side effects or upgrade the pinned package. Live
 ownership, cancellation, terminal state and invalid checkpoints cannot be bypassed.

@@ -1,0 +1,53 @@
+<!-- @dsCard group="Feedback" height=220 subtitle="SDK-aligned" -->
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>CircularProgress · Design reference</title><link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css"><script src="../../runtime/components.js" defer></script><meta charset="utf-8"><script type="application/json" id="preview-resources">{"icons":{"ic_plus":"../../assets/icons/svg/editing/ic_plus.svg","ic_sound_wave":"../../assets/icons/svg/media/ic_sound_wave.svg"}}</script></head><body><nav class="preview-nav"><a href="../../index.html">All components</a><span>CircularProgress</span><a href="README.md">Guidelines</a></nav><header class="preview-intro"><h1>CircularProgress</h1><p>Determinate, indeterminate and symbolic indicators</p></header>
+<main class="sui-stage">
+  <section><h2>Basic usage</h2>
+  <h3>Sizes</h3>
+  <div class="sui-row" aria-label="Small, Regular and Max">
+    <sui-circular-progress id="progress-small" progress="0.6"></sui-circular-progress>
+    <sui-circular-progress id="progress-regular" progress="0.6" progress-size="Regular"></sui-circular-progress>
+    <sui-circular-progress id="progress-max" progress="0.6" progress-size="Max"></sui-circular-progress>
+  </div>
+  <h3>Arc ends at 60%</h3>
+  <div class="sui-row">
+    <sui-circular-progress id="round-progress" progress="0.6" progress-size="Regular" edge-style="RoundCorner"></sui-circular-progress><span>Round</span>
+    <sui-circular-progress id="flat-progress" progress="0.6" progress-size="Regular" edge-style="Flat"></sui-circular-progress><span>Flat</span>
+  </div>
+  <h3>Waiting and symbolic progress</h3>
+  <div class="sui-row">
+    <sui-circular-progress id="progress-wait" color="var(--label-darkest-alpha)"></sui-circular-progress>
+    <sui-symbolic-circular-progress id="progress-symbol" progress-size="Max" progress="0.5">
+      <sui-icon slot="progress-symbol" name="ic_plus" size="16"></sui-icon>
+    </sui-symbolic-circular-progress>
+  </div>
+  </section>
+  <section>
+  <h2>Style adaptation</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:16px">
+  <section aria-label="Offline map" style="flex:1 1 220px">
+  <section style="display:flex;align-items:center;gap:12px;background:#213B36;border-radius:16px;padding:16px">
+    <sui-circular-progress id="offline-transfer" progress-size="Regular" progress="0.75" background-color="#546F66" indicator-color="#BCF5CA"></sui-circular-progress>
+    <sui-text text="Saving offline map · 75%" color="#F3FFF4"></sui-text>
+  </section>
+  </section>
+  <section aria-label="Aurora receiver" style="flex:1 1 220px;display:flex;align-items:center;gap:16px;padding:18px;border-radius:16px;background:linear-gradient(to right,#102739 0%,#2E2350 100%)">
+    <sui-circular-progress id="aurora-wait" progress-size="Regular" color="#5CF5D3" semantic-label="Acquiring signal"></sui-circular-progress>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <sui-text text="Aurora receiver" text-style="titleMedium" color="#F1FFFC"></sui-text>
+      <sui-text text="Acquiring signal…" text-style="bodySmall" color="#B5DAD7"></sui-text>
+    </div>
+  </section>
+  <section aria-label="Audio export" style="flex:1 1 220px;display:flex;align-items:center;gap:16px;padding:18px;border-radius:16px;background:#331F34">
+    <sui-symbolic-circular-progress id="audio-export" progress="0.68" progress-size="Regular"
+      background-color="#785574" indicator-color="#FF92B8" semantic-label="Audio export">
+      <sui-icon slot="progress-symbol" name="ic_sound_wave" size="12" tint="#FFDE8A"></sui-icon>
+    </sui-symbolic-circular-progress>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <sui-text text="Audio export" text-style="titleMedium" color="#FFF3F6"></sui-text>
+      <sui-text text="Rendering mix · 68%" text-style="bodySmall" color="#E5C3D2"></sui-text>
+    </div>
+  </section>
+  </div>
+  </section>
+</main>
+</body></html>

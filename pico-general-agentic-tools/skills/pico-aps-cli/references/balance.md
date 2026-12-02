@@ -5,12 +5,12 @@ credit questions or an APS-backed generation workflow balance check.
 
 ## Inputs and command
 
-Run `pico-aps-cli-cn balance --json` with the command selected by the parent Skill. Add
+Run `<aps-command> balance --json` with the command selected by the parent Skill. Add
 `--app-id '<appId>'` only for a positive
 application ID supplied by the user; do not invent one or reinterpret another identifier. For example:
 
 ```bash
-pico-aps-cli-cn balance --app-id '<appId>' --json
+<aps-command> balance --app-id '<appId>' --json
 ```
 
 ## Interpret the result

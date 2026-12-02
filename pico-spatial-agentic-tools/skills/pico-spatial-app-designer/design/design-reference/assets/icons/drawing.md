@@ -229,10 +229,7 @@ During app Build, create a matching Android vector drawable:
 - preserve the approved SVG path geometry and transparent holes;
 - render it through SpatialUI `Icon`, `IconButton`, or the semantic component
   slot with an appropriate `contentDescription`; decorative icons may use
-  `null`;
-- follow `../../../../../spatial-ui-design-style/references/tokens.md` for semantic tint
-  and `../../../../../spatial-ui-design-style/references/builtins.md` for component
-  selection.
+  `null`.
 
 When Figma supplies `<Icon download-url>`, `d2c_download_icons` remains the
 authoritative asset path. Preserve the downloaded geometry and dimensions; use

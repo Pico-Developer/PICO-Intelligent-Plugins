@@ -9,13 +9,13 @@ Generation Service credits as the user-facing credit name.
 For a request for a link, URL, page, portal, or recharge entry point, do not open a browser:
 
 ```bash
-pico-aps-cli-cn recharge --json
+<aps-command> recharge --json
 ```
 
 Only when the user explicitly asks to open or launch the page, add `--open`:
 
 ```bash
-pico-aps-cli-cn recharge --open --json
+<aps-command> recharge --open --json
 ```
 
 There is no price or amount option; do not invent one or pass a requested recharge amount to the command. Do not invoke an operating-

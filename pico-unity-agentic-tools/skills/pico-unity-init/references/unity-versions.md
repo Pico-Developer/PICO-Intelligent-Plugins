@@ -57,7 +57,7 @@ unity install-modules -e <VERSION> -m android
 
 ### Sync to Unity Hub after installation
 
-Editors installed via `unity install` may not automatically appear in Unity Hub's "Installed editors" list (Unity Hub has no record of them). After installation completes, register the editor path with Unity Hub so it becomes visible:
+Editors installed via `unity install` may not automatically appear in Unity Hub's "Installed editors" list (Unity Hub has no record of them). First verify the actual Hub executable as described in [the shared environment check](environment.md). If Hub is needed for the selected license route, verify it starts, then register the editor path so it becomes visible. Do not infer Hub availability from the Editor install path or direct a developer without a verified Hub to click Open Hub:
 
 - Locate the install path: the editor executable/install directory for that version listed in `unity editors --installed`.
 - Have Unity Hub pick up the path (choose one):
@@ -68,7 +68,7 @@ Editors installed via `unity install` may not automatically appear in Unity Hub'
 
 ## Register and open the project (corresponds to Stage D.5)
 
-When wrapping up initialization, first register the project into Unity's known-projects list (so the developer can later open it directly from the project list), then open it with the selected version, forcing the target platform to Android:
+When wrapping up initialization, complete [the shared environment check](environment.md), Steps 1–3, first. Continue only with `ready_to_open=true`. Then register the project into Unity's known-projects list and open it with the selected version, forcing the target platform to Android:
 
 ```
 unity projects add /path/to/PROJECT_ROOT
@@ -76,4 +76,5 @@ unity open /path/to/PROJECT_ROOT --build-target Android
 ```
 
 - `unity projects add <PROJECT_ROOT>`: add the project to Unity's known-projects list; does not launch the editor.
+- After opening, complete the environment workflow's Step 4 and verify that the target project opened past terms/license blockers before writing the completion marker. An accepted launch alone does not establish completion.
 - `unity open ... --build-target Android`: open the project with the selected `unity_version` and set the Active Build Target to **Android**. PICO is an Android platform — other platforms like Windows / macOS / WebGL are not allowed. If multiple versions exist locally, make sure the version chosen in the form is the one being used; if that version lacks Android Build Support, install the Android module first before opening (bundle-install for a new version: `unity install <VERSION> -m android`; add-on install for an existing version: `unity install-modules -e <VERSION> -m android`; check the **Status** column in the output to confirm).

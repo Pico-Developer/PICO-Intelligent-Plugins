@@ -1,0 +1,544 @@
+{
+  "commonReferences": [
+    "README.md",
+    "common/layout.md",
+    "common/text-and-colors.md",
+    "common/resource-loading.md",
+    "operations/app-icon.md",
+    "common/ResourceExamples.kt",
+    "common/state-and-actions.md",
+    "common/architecture.md",
+    "operations/verification.md"
+  ],
+  "components": {
+    "sui-button": "Button",
+    "sui-icon-button": "IconButton",
+    "sui-toggle-button": "ToggleButton",
+    "sui-toggle-icon-button": "ToggleIconButton",
+    "sui-text": "Text",
+    "sui-icon": "Icon",
+    "sui-badge": "Badge",
+    "sui-dot-badge": "Badge",
+    "sui-number-badge": "Badge",
+    "sui-checkbox": "Checkbox",
+    "sui-tri-state-checkbox": "Checkbox",
+    "sui-switch": "Switch",
+    "sui-chip": "Chip",
+    "sui-button-chip": "Chip",
+    "sui-removable-chip": "Chip",
+    "sui-toggleable-chip": "Chip",
+    "sui-list-item": "ListItem",
+    "sui-text-field": "TextField",
+    "sui-text-area": "TextArea",
+    "sui-search-field": "SearchField",
+    "sui-number-field": "NumberField",
+    "sui-option": "Option",
+    "sui-segment-control": "SegmentControl",
+    "sui-segment-item": "SegmentControl",
+    "sui-side-navigation": "SideNavigation",
+    "sui-side-navigation-section": "SideNavigation",
+    "sui-side-navigation-item": "SideNavigation",
+    "sui-title-bar": "TitleBar",
+    "sui-slider": "Slider",
+    "sui-symbol-slider": "SymbolSlider",
+    "sui-segment-slider": "SegmentSlider",
+    "sui-circular-progress": "CircularProgress",
+    "sui-symbolic-circular-progress": "CircularProgress",
+    "sui-linear-progress": "LinearProgress",
+    "sui-page-control": "PageControl",
+    "sui-progress-page-control": "PageControl",
+    "sui-scroll-indicator": "ScrollIndicator",
+    "sui-basic-scroll-indicator": "ScrollIndicator",
+    "sui-divider": "Divider",
+    "sui-horizontal-divider": "Divider",
+    "sui-vertical-divider": "Divider",
+    "sui-link": "Link",
+    "sui-date-picker": "DatePicker",
+    "sui-date-range-picker": "DateRangePicker",
+    "sui-date-picker-dialog": "DatePickerDialog",
+    "sui-timepicker": "Timepicker",
+    "sui-wheel-picker": "WheelPicker",
+    "sui-menu": "Menu",
+    "sui-sub-menu": "Menu",
+    "sui-menu-item": "Menu",
+    "sui-basic-menu-item": "Menu",
+    "sui-spatial-popup": "SpatialPopup",
+    "sui-alert-dialog": "AlertDialog",
+    "sui-basic-alert-dialog": "AlertDialog",
+    "sui-sheet": "Sheet",
+    "sui-basic-sheet": "Sheet",
+    "sui-head-image-sheet": "Sheet",
+    "sui-coachmark": "Coachmark",
+    "sui-simple-coachmark": "Coachmark",
+    "sui-rich-coachmark": "Coachmark",
+    "sui-image-coachmark": "Coachmark",
+    "sui-snackbar-host": "Snackbar",
+    "sui-snackbar": "Snackbar",
+    "sui-subwindow": "Subwindow",
+    "sui-tab-bar": "TabBar",
+    "sui-toolbar": "Toolbar",
+    "sui-augment": "Augment",
+    "sui-attachment-panel": "AttachmentPanel",
+    "sui-stereo-image": "StereoImage",
+    "sui-coachmark-box": "Coachmark"
+  },
+  "nodeKinds": {
+    "text": "Text",
+    "icon": "Icon"
+  },
+  "families": {
+    "Button": {
+      "read": ["components/Button/README.md", "components/Button/Examples.kt"],
+      "requires": ["Text", "Icon"],
+      "nativeComponents": ["Button"]
+    },
+    "IconButton": {
+      "read": ["components/IconButton/README.md", "components/IconButton/Examples.kt"],
+      "requires": ["Icon"],
+      "nativeComponents": ["IconButton"]
+    },
+    "ToggleButton": {
+      "read": ["components/ToggleButton/README.md", "components/ToggleButton/Examples.kt"],
+      "requires": ["Text"],
+      "nativeComponents": ["ToggleButton"]
+    },
+    "ToggleIconButton": {
+      "read": [
+        "components/ToggleIconButton/README.md",
+        "components/ToggleIconButton/Examples.kt",
+        "components/IconButton/Examples.kt"
+      ],
+      "requires": ["Icon"],
+      "nativeComponents": ["ToggleIconButton"]
+    },
+    "Text": {
+      "read": ["components/Text/README.md", "components/Text/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["Text"]
+    },
+    "Icon": {
+      "read": ["components/Icon/README.md", "components/Icon/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["Icon"]
+    },
+    "Badge": {
+      "read": ["components/Badge/README.md", "components/Badge/Examples.kt"],
+      "requires": ["Text"],
+      "nativeComponents": ["Badge", "DotBadge", "NumberBadge"]
+    },
+    "Checkbox": {
+      "read": ["components/Checkbox/README.md", "components/Checkbox/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["Checkbox", "TriStateCheckbox"]
+    },
+    "Switch": {
+      "read": ["components/Switch/README.md", "components/Switch/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["Switch"]
+    },
+    "Chip": {
+      "read": ["components/Chip/README.md", "components/Chip/Examples.kt"],
+      "requires": ["Text", "Icon"],
+      "nativeComponents": ["Chip", "ButtonChip", "RemovableChip", "ToggleableChip"]
+    },
+    "ListItem": {
+      "read": ["components/ListItem/README.md", "components/ListItem/Examples.kt"],
+      "requires": ["Text", "Icon"],
+      "nativeComponents": ["ListItem"]
+    },
+    "TextField": {
+      "read": ["components/TextField/README.md", "components/TextField/Examples.kt"],
+      "requires": ["Text"],
+      "nativeComponents": ["TextField"]
+    },
+    "TextArea": {
+      "read": ["components/TextArea/README.md", "components/TextArea/Examples.kt"],
+      "requires": ["Text"],
+      "nativeComponents": ["TextArea"]
+    },
+    "SearchField": {
+      "read": ["components/SearchField/README.md", "components/SearchField/Examples.kt"],
+      "requires": ["Text"],
+      "nativeComponents": ["SearchField"]
+    },
+    "NumberField": {
+      "read": ["components/NumberField/README.md", "components/NumberField/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["NumberField"]
+    },
+    "Option": {
+      "read": ["components/Option/README.md", "components/Option/Examples.kt"],
+      "requires": ["Text", "Icon"],
+      "nativeComponents": ["Option"]
+    },
+    "SegmentControl": {
+      "read": ["components/SegmentControl/README.md", "components/SegmentControl/Examples.kt"],
+      "requires": ["Text", "Icon"],
+      "nativeComponents": ["SegmentControl", "SegmentItem"]
+    },
+    "SideNavigation": {
+      "read": ["components/SideNavigation/README.md", "components/SideNavigation/Examples.kt"],
+      "requires": ["Text", "Icon", "SearchField"],
+      "nativeComponents": ["SideNavigation", "SideNavigationSection", "SideNavigationItem"]
+    },
+    "TitleBar": {
+      "read": ["components/TitleBar/README.md", "components/TitleBar/Examples.kt"],
+      "requires": ["Text", "SearchField", "IconButton"],
+      "nativeComponents": ["TitleBar"]
+    },
+    "Slider": {
+      "read": ["components/Slider/README.md", "components/Slider/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["Slider"]
+    },
+    "SymbolSlider": {
+      "read": ["components/SymbolSlider/README.md", "components/SymbolSlider/Examples.kt"],
+      "requires": ["Icon"],
+      "nativeComponents": ["SymbolSlider"]
+    },
+    "SegmentSlider": {
+      "read": ["components/SegmentSlider/README.md", "components/SegmentSlider/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["SegmentSlider"]
+    },
+    "CircularProgress": {
+      "read": ["components/CircularProgress/README.md", "components/CircularProgress/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["CircularProgress", "SymbolicCircularProgress"]
+    },
+    "LinearProgress": {
+      "read": ["components/LinearProgress/README.md", "components/LinearProgress/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["LinearProgress"]
+    },
+    "PageControl": {
+      "read": ["components/PageControl/README.md", "components/PageControl/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["PageControl", "ProgressPageControl"]
+    },
+    "ScrollIndicator": {
+      "read": ["components/ScrollIndicator/README.md", "components/ScrollIndicator/Examples.kt"],
+      "requires": ["Text"],
+      "nativeComponents": ["ScrollIndicator", "BasicScrollIndicator"]
+    },
+    "Divider": {
+      "read": ["components/Divider/README.md", "components/Divider/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["Divider", "HorizontalDivider", "VerticalDivider"]
+    },
+    "Link": {
+      "read": ["components/Link/README.md", "components/Link/Examples.kt"],
+      "requires": ["Text", "Icon"],
+      "nativeComponents": ["Link"]
+    },
+    "DatePicker": {
+      "read": ["components/DatePicker/README.md", "components/DatePicker/Examples.kt"],
+      "requires": ["DatePickerDialog"],
+      "nativeComponents": ["DatePicker"]
+    },
+    "DateRangePicker": {
+      "read": ["components/DateRangePicker/README.md", "components/DateRangePicker/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["DateRangePicker"]
+    },
+    "DatePickerDialog": {
+      "read": ["components/DatePickerDialog/README.md", "components/DatePickerDialog/Examples.kt"],
+      "requires": ["Button", "Text"],
+      "nativeComponents": ["DatePickerDialog"]
+    },
+    "Timepicker": {
+      "read": ["components/Timepicker/README.md", "components/Timepicker/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["Timepicker"]
+    },
+    "WheelPicker": {
+      "read": ["components/WheelPicker/README.md", "components/WheelPicker/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["WheelPicker"]
+    },
+    "Menu": {
+      "read": ["components/Menu/README.md", "components/Menu/Examples.kt"],
+      "requires": ["Button", "Text", "Icon"],
+      "nativeComponents": ["Menu", "SubMenu", "MenuItem", "BasicMenuItem"]
+    },
+    "SpatialPopup": {
+      "read": ["components/SpatialPopup/README.md", "components/SpatialPopup/Examples.kt"],
+      "requires": ["Button", "Text"],
+      "nativeComponents": ["SpatialPopup"]
+    },
+    "AlertDialog": {
+      "read": ["components/AlertDialog/README.md", "components/AlertDialog/Examples.kt"],
+      "requires": ["Button", "Text", "Icon"],
+      "nativeComponents": ["AlertDialog", "BasicAlertDialog"]
+    },
+    "Sheet": {
+      "read": ["components/Sheet/README.md", "components/Sheet/Examples.kt"],
+      "requires": ["Button", "Text"],
+      "nativeComponents": ["Sheet", "BasicSheet", "HeadImageSheet"]
+    },
+    "Coachmark": {
+      "read": ["components/Coachmark/README.md", "components/Coachmark/Examples.kt"],
+      "requires": ["Button", "Text"],
+      "nativeComponents": ["CoachmarkBox", "SimpleCoachmark", "RichCoachmark", "ImageCoachmark"]
+    },
+    "Snackbar": {
+      "read": ["components/Snackbar/README.md", "components/Snackbar/Examples.kt"],
+      "requires": ["Button", "Text"],
+      "nativeComponents": ["SnackbarHost", "Snackbar"]
+    },
+    "Subwindow": {
+      "read": ["components/Subwindow/README.md", "components/Subwindow/Examples.kt"],
+      "requires": ["TitleBar", "Button", "Text"],
+      "nativeComponents": ["Subwindow"]
+    },
+    "TabBar": {
+      "read": ["components/TabBar/README.md", "components/TabBar/Examples.kt"],
+      "requires": ["Text", "Icon"],
+      "nativeComponents": ["TabBar"]
+    },
+    "Toolbar": {
+      "read": ["components/Toolbar/README.md", "components/Toolbar/Examples.kt"],
+      "requires": ["Button", "Text"],
+      "nativeComponents": ["Toolbar"]
+    },
+    "Augment": {
+      "read": ["components/Augment/README.md", "components/Augment/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["Augment"]
+    },
+    "AttachmentPanel": {
+      "read": ["components/AttachmentPanel/README.md", "components/AttachmentPanel/Examples.kt"],
+      "requires": ["Text"],
+      "nativeComponents": ["AttachmentPanel"]
+    },
+    "StereoImage": {
+      "read": ["components/StereoImage/README.md", "components/StereoImage/Examples.kt"],
+      "requires": [],
+      "nativeComponents": ["StereoImage"]
+    }
+  },
+  "containers": {
+    "planar": ["containers/planar.md"],
+    "volume": ["containers/volume.md"],
+    "volumetric": ["containers/volume.md"],
+    "stage": ["containers/stage.md"],
+    "stage_mixed": ["containers/stage.md"],
+    "stage_progressive": ["containers/stage.md"],
+    "stage_full": ["containers/stage.md"],
+    "subwindow": ["components/Subwindow/README.md", "components/Subwindow/Examples.kt"]
+  },
+  "spatialRead": [
+    "capabilities/hover.md",
+    "capabilities/gestures.md",
+    "capabilities/depth-and-transform.md",
+    "capabilities/material.md",
+    "capabilities/models-and-entities.md",
+    "capabilities/Examples.kt",
+    "capabilities/HoverExamples.kt",
+    "capabilities/ModelEntityExamples.kt"
+  ],
+  "interactionRead": [
+    "capabilities/hover.md",
+    "capabilities/Examples.kt",
+    "capabilities/HoverExamples.kt"
+  ],
+  "presentations": {
+    "menu": "Menu",
+    "submenu": "Menu",
+    "popup": "SpatialPopup",
+    "dialog": "AlertDialog",
+    "sheet": "Sheet",
+    "date-picker-dialog": "DatePickerDialog",
+    "snackbar": "Snackbar",
+    "augment": "Augment",
+    "subwindow": "Subwindow"
+  },
+  "unavailableSdkComponents": [
+    "SpatialButton",
+    "SpatialText",
+    "SpatialCard",
+    "SpatialList",
+    "XRPanel",
+    "XRWindow",
+    "VRView"
+  ],
+  "hoverRead": ["capabilities/hover.md", "capabilities/HoverExamples.kt"],
+  "audioRead": ["capabilities/audio-feedback.md", "capabilities/AudioFeedbackExamples.kt"],
+  "documentIndex": {
+    "capabilities/DepthLayoutExamples.kt": "Depth constraints, Box3D alignment and custom layout3D measurement/placement.",
+    "capabilities/VibrantExamples.kt": "Modifier-based and same-tier Vibrant color animation.",
+    "operations/style-checks.md": "Source checker interface, severity, markers and limits.",
+    "operations/app-icon.md": "Launcher artwork integration: available generation tools, SDF resources, layer order and Android Manifest configuration; apply only to delivered launcher changes.",
+    "README.md": "Intent-only App restoration",
+    "capabilities/AudioFeedbackExamples.kt": "Callable examples: playSelectionChange, playFunctionChange, SelectionSoundTarget, rememberDragAudioFeedback, SaveWithResultSound",
+    "capabilities/Examples.kt": "Tap, drag, rotation, scale and combined transform gestures; depth and entity lifecycle.",
+    "capabilities/HoverExamples.kt": "Callable examples: PresetHoverTarget, ExplicitHoverTarget, SpringHoverTarget, GroupedHoverTarget",
+    "capabilities/ModelEntityExamples.kt": "Load a model, save its root, target descendants, convert drag coordinates, update ECS rotation and clean up (OwnedModelScene).",
+    "capabilities/audio-feedback.md": "UI audio feedback — App restoration",
+    "capabilities/depth-and-transform.md": "Depth and transforms",
+    "capabilities/gestures.md": "Spatial gesture implementation",
+    "capabilities/hover.md": "Custom interaction hover",
+    "capabilities/material.md": "Material and color effects",
+    "capabilities/models-and-entities.md": "Models, entities and lifecycle",
+    "common/ResourceExamples.kt": "Callable examples: createSharedImageLoader, AcceptedArtwork, AcceptedMonochromeIcon",
+    "common/architecture.md": "App structure and machine admission",
+    "common/layout.md": "Layout conversion",
+    "common/resource-loading.md": "Package and load accepted resources",
+    "common/state-and-actions.md": "State, bindings and actions",
+    "common/text-and-colors.md": "Text and color conversion",
+    "components/AlertDialog/Examples.kt": "Callable examples: Confirm, SingleActionAtEnd, FullWidthAction, EqualWidthDecisionRow, StackedDecisions",
+    "components/AlertDialog/README.md": "AlertDialog — App restoration",
+    "components/AttachmentPanel/Examples.kt": "Register AttachmentPanel, retrieve its entity, parent it and clean up (ScenePanel).",
+    "components/AttachmentPanel/README.md": "AttachmentPanel — App restoration",
+    "components/Augment/Examples.kt": "Callable examples: Ornament",
+    "components/Augment/README.md": "Augment — App restoration",
+    "components/Badge/Examples.kt": "Callable examples: Badges",
+    "components/Badge/README.md": "Badge — App restoration",
+    "components/Button/Examples.kt": "Callable examples: Command",
+    "components/Button/README.md": "Button — App restoration",
+    "components/Checkbox/Examples.kt": "Callable examples: Checks",
+    "components/Checkbox/README.md": "Checkbox — App restoration",
+    "components/Chip/Examples.kt": "Callable examples: Chips",
+    "components/Chip/README.md": "Chip — App restoration",
+    "components/CircularProgress/Examples.kt": "Callable examples: Progress, OfflineMapProgress",
+    "components/CircularProgress/README.md": "CircularProgress — App restoration",
+    "components/Coachmark/Examples.kt": "Callable examples: Teaching",
+    "components/Coachmark/README.md": "Coachmark — App restoration",
+    "components/DatePicker/Examples.kt": "Callable examples: DateSelection",
+    "components/DatePicker/README.md": "DatePicker — App restoration",
+    "components/DatePickerDialog/Examples.kt": "Callable examples: DateDialog",
+    "components/DatePickerDialog/README.md": "DatePickerDialog — App restoration",
+    "components/DateRangePicker/Examples.kt": "Callable examples: RangeSelection",
+    "components/DateRangePicker/README.md": "DateRangePicker — App restoration",
+    "components/Divider/Examples.kt": "Callable examples: Lines",
+    "components/Divider/README.md": "Divider — App restoration",
+    "components/Icon/Examples.kt": "Callable examples: AcceptedIcon",
+    "components/Icon/README.md": "Icon — App restoration",
+    "components/IconButton/Examples.kt": "Callable examples: IconCommand (Regular default), MixedIconActions (explicit Small command/toggle group and 18dp icons)",
+    "components/IconButton/README.md": "IconButton — App restoration",
+    "components/LinearProgress/Examples.kt": "Callable examples: Progress",
+    "components/LinearProgress/README.md": "LinearProgress — App restoration",
+    "components/Link/Examples.kt": "Callable examples: ActionLink",
+    "components/Link/README.md": "Link — App restoration",
+    "components/ListItem/Examples.kt": "Callable examples: Item, ExplicitInsets",
+    "components/ListItem/README.md": "ListItem — App restoration",
+    "components/Menu/Examples.kt": "Callable examples: Commands, NestedCommands",
+    "components/Menu/README.md": "Menu — App restoration",
+    "components/NumberField/Examples.kt": "Callable examples: Numbers",
+    "components/NumberField/README.md": "NumberField — App restoration",
+    "components/Option/Examples.kt": "Callable examples: Choice",
+    "components/Option/README.md": "Option — App restoration",
+    "components/PageControl/Examples.kt": "Callable examples: Pages",
+    "components/PageControl/README.md": "PageControl — App restoration",
+    "components/ScrollIndicator/Examples.kt": "Callable examples: Scrolling",
+    "components/ScrollIndicator/README.md": "ScrollIndicator — App restoration",
+    "components/SearchField/Examples.kt": "Callable examples: Input",
+    "components/SearchField/README.md": "SearchField — App restoration",
+    "components/SegmentControl/Examples.kt": "Callable examples: Segments",
+    "components/SegmentControl/README.md": "SegmentControl — App restoration",
+    "components/SegmentSlider/Examples.kt": "Callable examples: Steps",
+    "components/SegmentSlider/README.md": "SegmentSlider — App restoration",
+    "components/Sheet/Examples.kt": "Callable examples: FormSheet",
+    "components/Sheet/README.md": "Sheet — App restoration",
+    "components/SideNavigation/Examples.kt": "Callable examples: Navigation",
+    "components/SideNavigation/README.md": "SideNavigation — App restoration",
+    "components/Slider/Examples.kt": "Callable examples: ValueSlider",
+    "components/Slider/README.md": "Slider — App restoration",
+    "components/Snackbar/Examples.kt": "Callable examples: Feedback",
+    "components/Snackbar/README.md": "Snackbar — App restoration",
+    "components/SpatialPopup/Examples.kt": "Callable examples: Popup",
+    "components/SpatialPopup/README.md": "SpatialPopup — App restoration",
+    "components/StereoImage/Examples.kt": "Callable examples: Stereo",
+    "components/StereoImage/README.md": "StereoImage — App restoration",
+    "components/Subwindow/Examples.kt": "Callable examples: Detail",
+    "components/Subwindow/README.md": "Subwindow — App restoration",
+    "components/Switch/Examples.kt": "Callable examples: SwitchStates, SnapToGridSetting, TrailMap",
+    "components/Switch/README.md": "Switch — App restoration",
+    "components/SymbolSlider/Examples.kt": "Callable examples: SymbolValue",
+    "components/SymbolSlider/README.md": "SymbolSlider — App restoration",
+    "components/TabBar/Examples.kt": "Callable examples: Destinations",
+    "components/TabBar/README.md": "TabBar — App restoration",
+    "components/Text/Examples.kt": "Callable examples: ContentText, ComponentSlotText, WeightOverride",
+    "components/Text/README.md": "Text — App restoration",
+    "components/TextArea/Examples.kt": "Callable examples: Input",
+    "components/TextArea/README.md": "TextArea — App restoration",
+    "components/TextField/Examples.kt": "Callable examples: Input",
+    "components/TextField/README.md": "TextField — App restoration",
+    "components/Timepicker/Examples.kt": "Callable examples: TimeSelection",
+    "components/Timepicker/README.md": "Timepicker — App restoration",
+    "components/TitleBar/Examples.kt": "Callable examples: BasicTitleBarLayouts, LibrarySearchBar",
+    "components/TitleBar/README.md": "TitleBar — App restoration",
+    "components/ToggleButton/Examples.kt": "Callable examples: Toggle",
+    "components/ToggleButton/README.md": "ToggleButton — App restoration",
+    "components/ToggleIconButton/Examples.kt": "Callable example: Toggle (Min default); mixed explicit-size group is in IconButton/Examples.kt",
+    "components/ToggleIconButton/README.md": "ToggleIconButton — App restoration",
+    "components/Toolbar/Examples.kt": "Callable examples: PlaybackTools, MeetingTools, MusicTools",
+    "components/Toolbar/README.md": "Toolbar — App restoration",
+    "components/WheelPicker/Examples.kt": "Callable examples: Wheel",
+    "components/WheelPicker/README.md": "WheelPicker — App restoration",
+    "containers/planar.md": "Planar window implementation",
+    "containers/stage.md": "Stage implementation",
+    "containers/volume.md": "Volume container implementation",
+    "operations/editor-handoff.md": "Deliver pending authored content",
+    "operations/scaffold.md": "Obtain the project scaffold",
+    "operations/verification.md": "Source, build and runtime checks",
+    "capabilities/world-anchors.md": "World/plane anchors, environment mesh and Stage-only SDK boundaries",
+    "common/restoration-counterexamples.md": "Restoration counterexamples for composition, custom visuals, artwork and content bounds",
+    "common/custom-content.md": "Restore custom content composition, appearance, text states and hover/click without default control substitution"
+  },
+  "componentNative": {
+    "sui-badge": ["Badge"],
+    "sui-dot-badge": ["DotBadge"],
+    "sui-number-badge": ["NumberBadge"],
+    "sui-checkbox": ["Checkbox"],
+    "sui-tri-state-checkbox": ["TriStateCheckbox"],
+    "sui-chip": ["Chip"],
+    "sui-button-chip": ["ButtonChip"],
+    "sui-removable-chip": ["RemovableChip"],
+    "sui-toggleable-chip": ["ToggleableChip"],
+    "sui-segment-control": ["SegmentControl"],
+    "sui-segment-item": ["SegmentItem"],
+    "sui-side-navigation": ["SideNavigation"],
+    "sui-side-navigation-section": ["SideNavigationSection"],
+    "sui-side-navigation-item": ["SideNavigationItem"],
+    "sui-circular-progress": ["CircularProgress"],
+    "sui-symbolic-circular-progress": ["SymbolicCircularProgress"],
+    "sui-page-control": ["PageControl"],
+    "sui-progress-page-control": ["ProgressPageControl"],
+    "sui-scroll-indicator": ["ScrollIndicator"],
+    "sui-basic-scroll-indicator": ["BasicScrollIndicator"],
+    "sui-horizontal-divider": ["HorizontalDivider"],
+    "sui-vertical-divider": ["VerticalDivider"],
+    "sui-menu": ["Menu"],
+    "sui-sub-menu": ["SubMenu"],
+    "sui-menu-item": ["MenuItem"],
+    "sui-basic-menu-item": ["BasicMenuItem"],
+    "sui-alert-dialog": ["AlertDialog"],
+    "sui-basic-alert-dialog": ["BasicAlertDialog"],
+    "sui-sheet": ["Sheet"],
+    "sui-basic-sheet": ["BasicSheet"],
+    "sui-head-image-sheet": ["HeadImageSheet"],
+    "sui-simple-coachmark": ["SimpleCoachmark"],
+    "sui-rich-coachmark": ["RichCoachmark"],
+    "sui-image-coachmark": ["ImageCoachmark"],
+    "sui-snackbar-host": ["SnackbarHost"],
+    "sui-snackbar": ["SnackbarHostState"],
+    "sui-coachmark-box": ["CoachmarkBox"],
+    "sui-coachmark": ["SimpleCoachmark", "RichCoachmark", "ImageCoachmark"],
+    "sui-divider": ["HorizontalDivider", "VerticalDivider"]
+  },
+  "previewNodes": {
+    "sui-preview-stage": {
+      "policy": "preview-only",
+      "reason": "Browser presentation stage; retain and classify its children separately."
+    },
+    "sui-planar-window": {
+      "policy": "native-container",
+      "container": "planar"
+    },
+    "sui-volume": {
+      "policy": "native-container",
+      "container": "volume"
+    }
+  }
+}

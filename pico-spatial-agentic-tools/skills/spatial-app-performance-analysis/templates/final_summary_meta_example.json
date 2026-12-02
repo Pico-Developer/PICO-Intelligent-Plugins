@@ -16,8 +16,9 @@
     "device_type": "real",
     "device_model": "PICO 4 Ultra",
     "os_version": "6.1.0",
-    "trace_file": "trace-perf.perfetto-trace",
-    "fast_perf_file": "fast-perf.json",
+    "spatial_trace_manifest": "performance-data/spatial-trace-<timestamp>/spatial-perf-trace.json",
+    "trace_file": "performance-data/spatial-trace-<timestamp>/channels/perfetto/trace.perfetto-trace",
+    "fast_perf_file": "performance-data/spatial-trace-<timestamp>/channels/fast-perf/fast-perf.json",
     "simple_perf_file": "",
     "summary": "Dragging the model triggers a candidate cross-topic bottleneck between Spatial Engine resource rebuild and one slow Binder dependency."
   },

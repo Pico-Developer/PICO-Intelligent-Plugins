@@ -1,8 +1,8 @@
 ---
 name: pico-aps-cli
-description: Operate the regional PICO APS CLI for PICO AI Generation Service credit tasks, including checking the current credit balance, available or frozen credits, package expiry and refresh time; getting or opening the APS Web recharge or top-up page; and querying credit transaction history or ledger entries such as deductions, refunds, grants, adjustments, freezes, and request IDs. Trigger for equivalent APS requests in any language. APS is a general service, not a PICO application-store wallet, order, purchase, or payment service.
+description: Query PICO AI Generation Service credits through the regional APS CLI in CN/ROW, including available and frozen balance, credit packages, expiry and refresh time, recharge page links, and credit ledger transactions. Use for balance checks, recharge URLs, deductions, refunds, grants, freezes or request-scoped transaction history. NOT for generation or authentication — use pico-sgs-cli or pico-auth-cli. APS does not handle application-store purchases or payments.
 license: 'Apache-2.0'
-allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-aps *) Bash(pico-cli tool exec pico-aps *) Bash(pico-aps-cli-cn *) Bash(pico-auth-cli-cn *)'
+allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-aps *) Bash(pico-cli tool exec pico-aps *) Bash(pico-aps-cli-cn *) Bash(pico-aps-cli-row *) Bash(pico-cli auth *) Bash(pico-auth-cli-cn *) Bash(pico-auth-cli-row *) Bash(pico-auth-cli-us *)'
 ---
 
 # APS CLI
@@ -10,6 +10,13 @@ allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-aps *) 
 Use the catalog-selected managed CLI command directly for APS credit operations. APS is a shared
 service; it does not depend on a Spatial or Unity project, a connected device, or the current
 working directory.
+
+## When to Use
+
+- Current PICO AI Generation Service credits: available and frozen balance, credit categories,
+  credit packages, expiry or refresh time
+- The APS Web recharge link or an explicit request to open that page
+- Credit transaction history, deductions, refunds, grants, freezes, or request-scoped ledger entries
 
 ## When NOT to Use
 
@@ -28,8 +35,10 @@ pico-cli tool list --format json
 ```
 
 Find `toolId: "pico-aps"`. The top-level `region`, `onPath`, and that entry's `command` are
-authoritative. If it is absent or unavailable, preserve the reported compatibility action. If it
-is not installed, guide the user to run `pico-cli setup`.
+authoritative. In US, the managed APS CLI is unavailable: stop before running it,
+including any previously installed launcher, and do not switch regions. If the entry is absent or
+unavailable, preserve the reported compatibility action. If it is not installed, guide the user to
+run `pico-cli setup`.
 
 When the entry is `ready` and `onPath` is `true`, run its exact `command` directly. The current CN
 catalog returns:
@@ -49,6 +58,11 @@ pico-cli tool exec pico-aps <args...>
 switch region or use another region's command. For explicit managed CLI maintenance, use
 `pico-cli tool update`. Root `pico-cli update` refreshes activated managed CLIs only after it
 successfully installs a replacement CLI, and `pico-cli cleanup` removes them.
+
+All examples in references use `<aps-command>` for this exact catalog-selected command.
+When using the fallback, replace that executable with `pico-cli tool exec pico-aps` and keep the
+same arguments. Keep Auth, APS, SGS and Release in the same catalog region throughout a workflow.
+Installed regional packages have their region fixed; environment variables do not switch it.
 
 ## Choose a command
 
@@ -102,14 +116,21 @@ credits.
 
 ## Recover login
 
+For `AUTH_PENDING` (APS exit `6`) or a pending Auth status, use `pico-auth-cli` to check status
+and resume the existing request in the same region: CN uses `--resume-pending` or the original
+handle; ROW uses argument-free `--resume`. Preserve the request across waiting timeouts.
+For context mismatch or superseded requests, inspect current status before continuing APS.
+Do not logout or force a new login merely to recover a pending request.
+
 When an APS command exits `3` with `code: NOT_LOGGED_IN`, preserve its sanitized error. Inspect
 `stage` before diagnosing it: `auth_store` means the local credential read failed and the request
 was not sent; `auth_inject` means refresh, signing, or header injection failed and the request was
 not sent; `backend` means the request reached APS and was rejected, so preserve
 `details.backend_code` and `details.log_id` when present.
 
-First run the catalog-selected Auth command's read-only `--json status` check in the same
-credential-store-capable permission context that will run APS.
+Read `pico-auth-cli` for the regional authentication entry and recovery rules. Run the read-only
+`pico-cli auth status --format json` check in the same credential-store-capable permission context
+that will run APS.
 
 - If status returns `authenticated: false`, tell the user to run Auth `login` in that same context.
   Do not start interactive login on their behalf. After the user confirms login succeeded, retry
@@ -129,13 +150,13 @@ Use the safe top-level `stage` before interpreting a request failure. Do not des
 or `auth_inject` as an APS rejection, and do not describe `backend` as proof that the credential
 store is empty. Preserve backend `details.backend_code` and `details.log_id`.
 
-| Exit | Response                                                                                                                                                             |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `2`  | Correct invalid options using the relevant subcommand help                                                                                                           |
-| `3`  | For `NOT_LOGGED_IN`, follow Recover login. For other business or validation errors, report the error without inventing data                                          |
-| `4`  | Browser launch failed after a recharge URL was returned; follow the recharge reference                                                                               |
-| `5`  | If the access key is missing, ask the user to configure `PICO_APS_ACCESS_KEY` in the executing environment. The CLI obtains SK automatically before each APS request |
-| `6`  | Report network, timeout, cancellation, or HTTP failure and suggest retry only when appropriate                                                                       |
+| Exit | Response                                                                                                                                                                                       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `2`  | Correct invalid options using the relevant subcommand help                                                                                                                                     |
+| `3`  | For `NOT_LOGGED_IN`, follow Recover login. For other business or validation errors, report the error without inventing data                                                                    |
+| `4`  | Browser launch failed after a recharge URL was returned; follow the recharge reference                                                                                                         |
+| `5`  | If the access key is missing, ask the user to configure `PICO_APS_ACCESS_KEY` in the executing environment. The CLI obtains SK automatically before each APS request                           |
+| `6`  | For `AUTH_PENDING`, resume the existing regional login; for `APS_AUTH_FAILED`, follow Auth diagnosis; for network, timeout, cancellation, or HTTP failure, suggest retry only when appropriate |
 
 Never print, summarize, persist, or return AK, SK, Cookie, Authorization, request signatures, or
 credential-bearing commands. Do not ask the user to paste credentials into chat.

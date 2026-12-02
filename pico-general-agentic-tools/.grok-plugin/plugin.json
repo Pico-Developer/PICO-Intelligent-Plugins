@@ -1,6 +1,6 @@
 {
   "name": "pico-general-agentic-tools",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Entry plugin for PICO development, installed once per user. Configures the PICO Spatial or Unity platform plugin into each project, and provides the PICO development knowledge MCP, knowledge-graph querying, and PICO CLI usage guidance.",
   "author": {
     "name": "PICO Immersive Pte. Ltd."

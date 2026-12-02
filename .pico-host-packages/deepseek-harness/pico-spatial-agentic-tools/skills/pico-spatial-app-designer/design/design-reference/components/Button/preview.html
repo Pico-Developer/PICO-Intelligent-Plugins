@@ -1,0 +1,117 @@
+<!-- @dsCard group="Actions" height=420 subtitle="Native · Color · Shape" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Button · Design reference</title>
+<link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+<script src="../../runtime/components.js" defer></script>
+<style>
+body{background:#f7f8fa;color:#202630;margin:0;font-family:var(--font-sans,system-ui,sans-serif)}
+.preview-nav{background:transparent}.page{max-width:1120px;margin:auto;padding:36px 32px 72px}
+h1{font-size:40px;line-height:1.15;margin:0 0 12px}h2{font-size:25px;margin:0 0 10px}h3{font-size:17px;margin:0 0 18px}p{line-height:1.65}.intro{max-width:720px;color:#5a6370;margin:0 0 24px}
+.jump{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:48px}.jump a{color:#364b67;text-decoration:underline;text-underline-offset:5px}
+.section{padding:36px 0;border-top:1px solid #dce1e7;scroll-margin-top:24px}.section-note{color:#5a6370;margin:0 0 28px;max-width:800px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.sample{min-width:0}.sample-control{min-height:76px;display:flex;align-items:center}.sample strong{display:block;font-size:13px;font-weight:600}.sample small{display:block;margin-top:6px;color:#626d7b;font-size:12px;overflow-wrap:anywhere}
+.native-surface{background:#e9edf1;padding:24px;border-radius:16px}.native-block+.native-block{margin-top:32px;padding-top:24px;border-top:1px solid #d1d8e0}.state-row{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-top:24px}.state-row span{font-size:13px;color:#626d7b}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.color-scene{padding:30px;border-radius:18px;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}.color-scene h3{margin:0 0 8px}.color-scene p{font-size:14px;margin:0}.light{background:#e0eef5;color:#233e50}.dark{background:#192d43;color:#e8f2ff}.dark p{color:#b2c8df}.light p{color:#4d697c}.controls{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-items:center}
+
+.recorder{max-width:640px;padding:26px;border-radius:16px;background:#211d2e;color:#f7f1ff}
+.recorder h3{margin:0}.recorder p{margin:8px 0 22px;color:#c8bfd3}
+.record-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:20px}.record-actions figure{margin:0}.record-actions figcaption{margin-top:8px;color:#c8bfd3;font-size:13px}
+.shape-options{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.layout-gallery{margin-top:32px}.layout-gallery-grid{display:flex;align-items:flex-start;flex-wrap:wrap;gap:16px}.layout-panel{box-sizing:border-box;width:280px;max-width:100%;padding:16px;border:1px solid #c4d0da;border-radius:12px;background:#e2eaf0}.layout-panel:last-child{width:204px}.layout-panel h3{font-size:15px;margin:0 0 16px}
+.status{min-height:24px;font-size:13px;color:#536176;margin-top:24px}
+@media(max-width:760px){.page{padding:24px 20px 48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}.shape-scene .grid{grid-template-columns:1fr}.shape-scene .sample{padding-bottom:12px}.color-scene{padding:24px}.jump{gap:16px}}
+</style></head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>Button</span><a href="README.md">Guidelines</a></nav>
+<main class="page"><header><h1>Button</h1><p class="intro">Standard sizes and colors, background adaptation, and custom shapes. Example choices do not establish new defaults.</p><nav class="jump" aria-label="Example sections"><a href="#native">Native usage</a><a href="#application-button-size">Button group layouts</a><a href="#shapes">Button shapes</a><a href="#background-adaptation">Style adaptation</a><a href="#advanced">Advanced customization</a></nav></header>
+<section class="section" id="native"><h2>Native usage</h2><p class="section-note">Regular is the default. Keep one size within an action group; these four tiers are shown for comparison.</p>
+<div class="native-surface"><div class="native-block"><h3>Four sizes · Text</h3><div class="grid"><div class="sample"><div class="sample-control"><sui-button size="max"  data-example-action><sui-text text="Button"></sui-text></sui-button></div><strong>Max</strong><small>56 dp</small></div><div class="sample"><div class="sample-control"><sui-button size="regular"  data-example-action><sui-text text="Button"></sui-text></sui-button></div><strong>Regular</strong><small>48 dp · Default</small></div><div class="sample"><div class="sample-control"><sui-button size="small"  data-example-action><sui-text text="Button"></sui-text></sui-button></div><strong>Small</strong><small>40 dp</small></div><div class="sample"><div class="sample-control"><sui-button size="min"  data-example-action><sui-text text="Button"></sui-text></sui-button></div><strong>Min</strong><small>32 dp</small></div></div></div>
+<div class="native-block"><h3>Icons and disabled state</h3>
+<div class="state-row">
+  <sui-button size="regular" data-example-action><sui-icon slot="leading-icon" name="plus" size="18"></sui-icon><sui-text text="Add"></sui-text></sui-button>
+  <sui-button size="regular" data-example-action><sui-text text="Continue"></sui-text><sui-icon slot="trailing-icon" name="arrow_right" size="18"></sui-icon></sui-button>
+  <sui-button size="regular" disabled data-example-action><sui-text text="Disabled"></sui-text></sui-button>
+</div></div><div class="native-block" id="button-role-styles"><h3>Theme color roles</h3><div class="grid"><div class="sample"><div class="sample-control"><sui-button size="regular" data-example-action><sui-icon slot="leading-icon" name="ic_check" size="18"></sui-icon><sui-text text="Save"></sui-text></sui-button></div><strong>Primary</strong><small>fillPrimary / labelPrimaryLight</small></div><div class="sample"><div class="sample-control"><sui-button size="regular" container-color="var(--r-fill-tertiary)" content-color="var(--r-label-primary)" data-example-action><sui-icon slot="leading-icon" name="close" size="18"></sui-icon><sui-text text="Cancel"></sui-text></sui-button></div><strong>Secondary</strong><small>fillTertiary / labelPrimary</small></div><div class="sample"><div class="sample-control"><sui-button size="regular" container-color="var(--r-error)" content-color="var(--r-label-primary-light)" data-example-action><sui-icon slot="leading-icon" name="close" size="18"></sui-icon><sui-text text="Delete"></sui-text></sui-button></div><strong>Destructive</strong><small>error / labelPrimaryLight</small></div><div class="sample"><div class="sample-control"><sui-button size="regular" container-color="transparent" content-color="var(--r-label-primary)" data-example-action><sui-text text="Details"></sui-text><sui-icon slot="trailing-icon" name="arrow_right" size="18"></sui-icon></sui-button></div><strong>Transparent</strong><small>Transparent / Readable foreground</small></div></div></div></div></section>
+<section class="layout-gallery" id="application-button-size"><h2>Button group layouts</h2>
+<div class="layout-gallery-grid" id="button-group-layout">
+  <article class="layout-panel"><h3>Row · equal height</h3>
+  <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px" id="button-horizontal-group">
+    <sui-button size="regular" container-color="var(--r-fill-tertiary)" content-color="var(--r-label-primary)" data-example-action><sui-text text="Cancel"></sui-text></sui-button>
+    <sui-button size="regular" data-example-action><sui-text text="Save changes"></sui-text></sui-button>
+  </div>
+  </article>
+  <article class="layout-panel"><h3>Column · equal width</h3>
+  <div id="button-vertical-group" style="display:flex;flex-direction:column;gap:8px">
+    <sui-button size="regular" style="display:flex;width:100%" data-example-action><sui-text text="Save changes"></sui-text></sui-button>
+    <sui-button size="regular" style="display:flex;width:100%" container-color="var(--r-fill-tertiary)" content-color="var(--r-label-primary)" data-example-action><sui-text text="Cancel"></sui-text></sui-button>
+  </div>
+  </article>
+  <article class="layout-panel"><h3>Narrow panel · full width</h3>
+    <sui-button size="regular" style="display:flex;width:100%" data-example-action><sui-text text="Continue"></sui-text><sui-icon slot="trailing-icon" name="arrow_right" size="18"></sui-icon></sui-button>
+  </article>
+</div></section>
+<section class="section" id="shapes"><h2>Button shapes</h2>
+<div class="shape-options grid">
+  <div class="sample"><sui-button corner-radius="8"><sui-text text="Save"></sui-text></sui-button><small>Rounded · 8dp</small></div>
+  <div class="sample"><sui-button shape-kind="rectangle"><sui-text text="Save"></sui-text></sui-button><small>Rectangle</small></div>
+  <div class="sample"><sui-button shape-kind="circle"><sui-text text="Save"></sui-text></sui-button><small>Capsule</small></div>
+  <div class="sample"><sui-button shape-kind="cut" corner-radius="8"><sui-text text="Save"></sui-text></sui-button><small>Cut · 8dp</small></div>
+  <div class="sample"><sui-button id="slanted-save" shape-polygon="6% 0%, 100% 0%, 94% 100%, 0% 100%"><sui-text text="Save"></sui-text></sui-button><small>Slanted · GenericShape</small></div>
+</div>
+</section>
+<section class="section" id="background-adaptation"><h2>Style adaptation</h2>
+<div class="pair">
+  <article class="color-scene light">
+    <div><h3>Photo editor</h3><p>Portrait crop · 4:5</p></div>
+    <div class="controls">
+      <sui-button corner-radius="8" container-color="#F6F8FB" content-color="#384C69" data-example-action><sui-text text="Preview"></sui-text></sui-button>
+      <sui-button corner-radius="8" container-color="#384C69" content-color="#FFFFFF" data-example-action><sui-icon slot="leading-icon" name="ic_share" size="18"></sui-icon><sui-text text="Export"></sui-text></sui-button>
+    </div>
+  </article>
+  <article class="color-scene dark">
+    <div><h3>Listening room</h3><p>After Hours · Track 03</p></div>
+    <div class="controls">
+      <sui-button shape-kind="circle" container-color="transparent" content-color="#E8F2FF" data-example-action><sui-text text="Queue"></sui-text></sui-button>
+      <sui-button shape-kind="circle" container-color="#BBDCF5" content-color="#192D43" data-example-action><sui-text text="Resume"></sui-text></sui-button>
+    </div>
+  </article>
+</div></section>
+<section class="section" id="advanced"><h2>Advanced customization</h2><article class="recorder"><h3>Recording console</h3>
+  <p>Hold the enabled button to light its outline. Release to return to standby.</p>
+  <div class="record-actions">
+    <figure>
+      <sui-button id="record-disabled" action="openRecordingPanel" disabled shape-polygon="6% 0%, 100% 0%, 94% 100%, 0% 100%"
+        container-color="#432F59" content-color="#FAF4FF"
+        surface-border-width="2" surface-border-color="#A99BC8" surface-border-pressed-color="#75F5DF">
+        <sui-icon slot="leading-icon" name="ic_sound_wave" size="18"></sui-icon>
+        <sui-text text="Start recording"></sui-text>
+      </sui-button>
+      <figcaption>Disabled</figcaption>
+    </figure>
+    <figure>
+      <sui-button id="record-start" action="openRecordingPanel" shape-polygon="6% 0%, 100% 0%, 94% 100%, 0% 100%"
+        container-color="#432F59" content-color="#FAF4FF"
+        surface-border-width="2" surface-border-color="#A99BC8" surface-border-pressed-color="#75F5DF">
+        <sui-icon slot="leading-icon" name="ic_sound_wave" size="18"></sui-icon>
+        <sui-text text="Start recording"></sui-text>
+      </sui-button>
+      <figcaption>Enabled</figcaption>
+    </figure>
+  </div>
+  <dialog id="recording-panel" aria-labelledby="recording-panel-title">
+    <h3 id="recording-panel-title">Recording setup</h3>
+    <p>Microphone input · Standby</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+</article></section>
+<p id="button-status" class="status" role="status" aria-live="polite"></p></main>
+<script>window.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('[data-example-action]').forEach(button=>button.addEventListener('click-action',()=>{const message='Demo: '+button.querySelector('sui-text').getAttribute('text')+' clicked.'; document.getElementById('button-status').textContent=message; const local=button.closest('.custom-scene')?.querySelector('.custom-result'); if(local)local.textContent=message;}));});</script>
+<script>
+function openRecordingPanel() {
+  document.getElementById('recording-panel').showModal();
+}
+
+for (const button of document.querySelectorAll('[action="openRecordingPanel"]')) {
+  button.addEventListener('click-action', openRecordingPanel);
+}
+</script>
+</body></html>

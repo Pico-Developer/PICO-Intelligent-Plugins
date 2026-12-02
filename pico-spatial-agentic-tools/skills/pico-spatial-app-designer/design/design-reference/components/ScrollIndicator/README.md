@@ -2,29 +2,17 @@
 
 A floating scroll bar for a scrolling view. Vertical 18x120, horizontal 120x18.
 
-## Details
-- Layers: background `fillLight` (radius 16, hidden until hovered), then a 6dp inset area holding the track (`labelPrimary`, alpha 0.2, 0.5 on hover, radius 2) and the indicator (`labelPrimary`, alpha 0.5, 1 on hover). The inset area is scaled to 96/108 along the axis at rest and to 1 on hover. Hover transitions take 0ms.
-- Pressing hides the track and shows 2dp scroll marks (alpha 0.8) that move with the offset; dragging scrolls the view. It only shows when the content scrolls.
+| Web | SDK |
+| --- | --- |
+| `for="viewport-id"` | Share the viewport's ScrollState, LazyListState, LazyGridState or LazyStaggeredGridState. Scroll position and thumb fraction come from that state. |
+| `orientation="Vertical/Horizontal"` | Pass orientation alongside ScrollState. Lazy layouts supply their own orientation. |
+| Same-cell grid overlay and `alignment` | A Box wraps the content and indicator. Default alignment is CenterEnd vertically, BottomCenter horizontally. |
+| `interaction-padding` or `interaction-padding-start/end/top/bottom` | paddingForInteraction. At CenterEnd the default is start 12dp/end 2dp. At BottomCenter it is top 12dp/bottom 2dp. The extra area accepts drags. |
+| `min-visible-size` | Default 120dp. The scrollable viewport must exceed this length along its axis. |
+| `dismiss-after` | Default 3000ms. Starts hidden, appears on scrolling and hides after activity stops. |
+| `track-color / indicator-color / scroll-marks-color / background-color` | trackColor / indicatorColor / scrollMarksColor / backgroundColor. Marks appear while held and the background appears on interaction. |
+| `scrolling-mark-size` | Size of pressed scroll marks, default 2dp. |
 
-## When to use
-- **Use for:** long lists and menus where position matters. `TextArea` and `Menu` can show one.
-- **Don't use for:** progress (use `LinearProgress`), pages (use `PageControl`).
-- **Alternatives:** none; the system draws no other scroll bar.
-- **Do:** place it 3dp outside the right edge of the scrolling content; add 15dp of hot area on the touch side.
-- **Don't:** show it on content that fits.
+[Preview](preview.html) compares a vertical list and a horizontal strip at default colors. Constrain the viewport and put it and the indicator in the same grid cell. The film strip owns its photos and dark background; the indicator overrides only the four colors. Scroll the viewport to reveal the control, then drag it to scroll the viewport.
 
-## Web API
-- `<sui-scroll-indicator>` attributes: `for` (id of a scrolling element to follow and drive), `orientation`, `fraction` (position 0 to 1), `thumb-fraction` (visible share), `length`, `track-color`, `thumb-color`, `background-color`, `marks-color`.
-- Events: `scroll-request` (`detail.fraction`) when dragged.
-- Both `<sui-scroll-indicator>` and `<sui-basic-scroll-indicator>` bind to a separate scrollable element via `for`. Neither accepts a content slot. The target needs a constrained viewport and `overflow: auto` on the intended axis; do not set fixed `fraction` or `thumb-fraction` values when demonstrating live scrolling.
-
-```html
-<div id="items" style="height:216px;overflow-y:auto">
-  <!-- Enough list content to exceed the viewport. -->
-</div>
-<sui-scroll-indicator for="items"></sui-scroll-indicator>
-```
-
-## Preview and shared rules
-
-[Open this family’s preview](preview.html). The disconnected fraction-only examples and unsupported Basic content slot have been replaced with bound vertical and horizontal lists, plus a Basic example that switches between fitting and overflowing content. Scroll the content or drag the indicator to check both directions of synchronization. Indicator appearance and pressed scroll marks retain the runtime defaults; list dimensions and card styling belong to the demo. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+The desktop preview also accepts a vertical mouse wheel over a horizontal strip and mouse dragging on the list or photos. These controls operate the viewport; restore native scrolling with the shared state.

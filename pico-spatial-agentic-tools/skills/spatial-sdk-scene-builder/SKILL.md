@@ -6,6 +6,10 @@ license: 'Apache-2.0'
 
 # Build 3D Scenes with PICO Spatial SDK
 
+For bundled Python scripts, load `pico-env-doctor` and follow its Python script readiness
+section before the first invocation. Use verified system or managed uv Python, preserving this
+Skill's installation/network policy, pinned dependencies and any prepared interpreter.
+
 ## When to Use
 
 - Planning spatial layouts by measuring 3D asset bounding boxes
@@ -15,7 +19,7 @@ license: 'Apache-2.0'
 ## When NOT to Use
 
 - Editor-based visual scene authoring or material editing — use `spatial-editor`
-- Pure UI panel layout — use `spatial-ui-ability`
+- Pure UI panel layout — use `spatial-design-to-app`
 - App scaffolding or project creation — use `spatial-app-onboarding`
 
 ## Outcome
@@ -212,8 +216,7 @@ or wait duration. Handoff responses select `resume_3d_generation_workflow`. Use
 
 ## Invariants
 
-- Use PICO axes consistently: `+X` right, `+Y` up, and `+Z` front/toward the
-  user.
+- Use PICO axes consistently: `+X` right, `+Y` up, and `+Z toward the user`.
 - Treat Z as spatial depth, not as a front-view visibility layer. Place a body
   by its support, container, contact, alignment, or explicit protrusion rule;
   do not move the whole body toward `+Z` merely to keep its silhouette visible.

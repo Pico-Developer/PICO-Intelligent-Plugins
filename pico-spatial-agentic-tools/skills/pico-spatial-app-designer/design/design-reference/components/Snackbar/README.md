@@ -1,37 +1,45 @@
 # Snackbar
 
-A transient message at the bottom of the window. `Thickest` material; at least 56 high, at most 800 wide, 80 above the bottom edge, centered.
+The preview shows one notification at a time, centered 80dp above its bottom edge. [Open the preview](preview.html).
 
-## Layout
-- Radius 32 for one line, 20 once it wraps (height over 64).
-- Padding: 20/16 horizontal/vertical; 20 start and 16 end with an action; 18 start and 20 end with a leading icon. The icon has a 16 end gap.
-- Message `titleMedium` (16/20, 600, 24 line height when wrapped) in `labelPrimary`; description `bodySmall` in `labelTertiary`.
-- The action is a Min `Button` on `fillSecondary` with `labelPrimary` text, 16 after the text.
-- Shown for 3000ms by default, one at a time, 16ms between them. Window containers only.
+## Declare and show a notification
 
-## When to use
-- **Use for:** confirming something that happened, with at most one action: Saved, Undo.
-- **Don't use for:** a decision (use `AlertDialog`), an error that blocks (use `AlertDialog`), a hint (use `Coachmark`).
-- **Alternatives:** `AlertDialog`, `Coachmark`.
-- **Do:** keep the message to one short line; offer Undo for destructive results.
-- **Don't:** use it for information that must not be missed or stay on screen.
+Place the trigger and its notification inside one `sui-snackbar-host`. The trigger’s `action` names the business operation. Its `aria-controls` identifies the notification to read by ID.
 
-## Web API
-- `<sui-snackbar-host>` attributes: `position` (`top`, default bottom). Call `host.show(message, options)`; options: `description`, `leadingIcon`, `action`, `duration` (ms), `enableBackgroundMaterial`, `backgroundColor`. It returns a Promise of `'action-performed'` or `'dismissed'`.
-- Events: `snackbar-result` (`detail.result`).
-
-## Preview icon
-
-The preview pairs “Saved to Library” with the local `ic_check_circle` success icon (`ICON7-P240`) at 24px and the existing Undo action. The icon keeps the default foreground, with the built-in 16px gap before the message. This is a component appearance/action example; it does not simulate a file-saving workflow.
-
-```js
-host.show('Saved to Library', { leadingIcon: 'ic_check_circle', action: 'Undo' });
+```html
+<sui-snackbar-host id="feedback">
+  <sui-button id="save" action="saveToLibrary" aria-controls="saved-notice">
+    <sui-text text="Save to library"></sui-text>
+  </sui-button>
+  <sui-snackbar id="saved-notice" message="Saved to library" action="Undo">
+    <sui-icon slot="leading-icon" name="ic_check_circle" size="24"></sui-icon>
+  </sui-snackbar>
+</sui-snackbar-host>
 ```
 
-## Plan composition boundary
+The host supplies the trigger’s display scope. The notification element supplies the arguments for one call to `show`. In this example the handler obtains both from the button:
 
-Use the family for its stated purpose: commands (Menu), anchored content (SpatialPopup), guidance (Coachmark), or transient feedback (Snackbar). The title-bar close rule for task surfaces does not mean adding a TitleBar to these compact components. Keep ownership, trigger and dismissal clear, avoid a second wrapper background over the built-in surface, and use named local icons where an action needs one. See [general rules](../../general-rules.md) for operation scope and color choices.
+```js
+const save = document.getElementById('save');
+const host = save.closest('sui-snackbar-host');
+const notice = host.querySelector('#' + save.getAttribute('aria-controls'));
+save.addEventListener('click-action', async () => {
+  await saveToLibrary();
+  if (await host.show(notice) === 'action-performed') await undoSave();
+});
+```
 
-## Preview and shared rules
+`saveToLibrary` and `undoSave` are the caller’s operations. On expiry, `show` returns `dismissed` and the item stays saved. Requests to the same host appear in order.
 
-[Open this family’s preview](preview.html). The first section preserves the reference examples. Any added section is labelled as a Plan recommendation and sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+| Declaration | Default | Use |
+| --- | --- | --- |
+| `message`, `description` | Main text required, secondary text empty | Display the operation result and optional detail. |
+| `slot="leading-icon"` | Empty | Supply an Icon or a sized image, including a full-color SVG. |
+| `action="Undo"` on the notification | Empty | Label for the built-in Min button. |
+| `slot="trailing-actions"` | Empty | Supply a custom button. Its `action="performAction"` reports the action result; `action="dismiss"` closes the message. |
+| `duration` | 3000ms | Time on screen. |
+| `enable-background-material`, `background-color` | True, no tint | Control the Thickest material and the whole notification’s tint. |
+
+## Preview examples
+
+Copy link declares both clipboard outcomes in `aria-controls`, success first. Save to library uses a check icon and the default Undo. Print queue declares its paper-stock image, secondary text, warm tint, five-second duration and custom Undo under `proof-queued`. Each example keeps its trigger and declarations in a local host. After saving or queuing, the trigger can show the same notice again. Undo restores the original trigger, including after a replay. The SDK supplies the surrounding padding and the 16dp gap after leading content.

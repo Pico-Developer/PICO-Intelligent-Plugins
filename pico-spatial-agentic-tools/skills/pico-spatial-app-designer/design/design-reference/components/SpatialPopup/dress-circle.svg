@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="136" viewBox="0 0 304 136">
+  <rect width="304" height="136" fill="#382133"/>
+  <path d="M151 0h153v136H132c30-38 38-82 19-136Z" fill="#512C42"/>
+  <g transform="translate(308 68)">
+    <path d="M0-37a37 37 0 0 0 0 74" fill="#D78770"/>
+    <path d="M0-31a31 31 0 0 0 0 62" fill="#693B4F"/>
+    <g fill="none" stroke="#99596A" stroke-width="1">
+      <path d="M0-54a54 54 0 0 0 0 108"/>
+      <path d="M0-76a76 76 0 0 0 0 152"/>
+      <path d="M0-98a98 98 0 0 0 0 196"/>
+      <path d="M0-120a120 120 0 0 0 0 240"/>
+    </g>
+    <g fill="#E7A18C">
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-11.6 -54.8) rotate(78)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-21.0 -51.9) rotate(68)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-29.7 -47.5) rotate(58)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-37.5 -41.6) rotate(48)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-44.1 -34.5) rotate(38)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-49.4 -26.3) rotate(28)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-53.3 -17.3) rotate(18)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-55.5 -7.8) rotate(8)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-56.0 2.0) rotate(-2)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-54.8 11.6) rotate(-12)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-51.9 21.0) rotate(-22)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-47.5 29.7) rotate(-32)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-41.6 37.5) rotate(-42)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-34.5 44.1) rotate(-52)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-26.3 49.4) rotate(-62)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-17.3 53.3) rotate(-72)"/>
+    </g>
+    <g fill="#E7A18C">
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-41.3 -66.1) rotate(58)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-52.2 -58.0) rotate(48)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-61.5 -48.0) rotate(38)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-68.9 -36.6) rotate(28)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-74.2 -24.1) rotate(18)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-77.2 -10.9) rotate(8)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-78.0 2.7) rotate(-2)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-76.3 16.2) rotate(-12)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-72.3 29.2) rotate(-22)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-66.1 41.3) rotate(-32)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-58.0 52.2) rotate(-42)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-48.0 61.5) rotate(-52)"/>
+    </g>
+    <g fill="#BE7E81">
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-78.8 -61.6) rotate(38)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-86.6 -50.0) rotate(30)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-92.7 -37.5) rotate(22)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-97.0 -24.2) rotate(14)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-99.5 -10.5) rotate(6)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-99.9 3.5) rotate(-2)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-98.5 17.4) rotate(-10)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-95.1 30.9) rotate(-18)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-89.9 43.8) rotate(-26)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-82.9 55.9) rotate(-34)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-74.3 66.9) rotate(-42)"/>
+    </g>
+    <g fill="#BE7E81">
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-105.7 -61.0) rotate(30)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-113.1 -45.7) rotate(22)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-118.4 -29.5) rotate(14)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-121.3 -12.8) rotate(6)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-121.9 4.3) rotate(-2)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-120.1 21.2) rotate(-10)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-116.0 37.7) rotate(-18)"/>
+      <rect x="-2.8" y="-2" width="5.6" height="4" rx="1" transform="translate(-109.7 53.5) rotate(-26)"/>
+    </g>
+    <circle cx="-76.3" cy="-16.2" r="6" fill="#FFDEAC" stroke="#382133" stroke-width="2"/>
+  </g>
+</svg>

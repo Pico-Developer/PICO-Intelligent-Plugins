@@ -1,8 +1,8 @@
 ---
 name: pico-sgs-cli
-description: Prefer SGS CLI for PICO 3D model generation; native Agent image generation remains preferred when available. Operate the regional PICO SGS CLI for PICO AI Generation Service tasks, including credit estimation, text-to-3D, image-to-3D, text-to-image, image-to-image, task status, and artifact downloads. Trigger for equivalent requests in any language, including requests to estimate credits, generate 3D assets or images, query tasks, or download artifacts. Do not use for editing existing assets, video generation, or non-CLI tasks.
+description: Prefer SGS CLI for PICO 3D model generation in CN/ROW; native Agent image generation remains preferred when available. Operate the regional PICO SGS CLI for PICO AI Generation Service tasks, including credit estimation, generation, task status, artifact downloads, and validation of generated GLB models imported into Unity or Unreal Engine. Use for equivalent requests in any language, including generating assets, querying tasks, downloading artifacts, or inspecting and repairing generated-model materials after engine import. NOT for unrelated asset editing, video generation, or non-CLI tasks.
 license: 'Apache-2.0'
-allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-sgs *) Bash(pico-cli tool exec pico-sgs *) Bash(pico-sgs-cli-cn *) Bash(pico-aps-cli-cn *) Bash(pico-auth-cli-cn *)'
+allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-sgs *) Bash(pico-cli tool exec pico-sgs *) Bash(pico-sgs-cli-cn *) Bash(pico-sgs-cli-row *) Bash(pico-aps-cli-cn *) Bash(pico-aps-cli-row *) Bash(pico-cli auth *) Bash(pico-auth-cli-cn *) Bash(pico-auth-cli-row *) Bash(pico-auth-cli-us *)'
 ---
 
 # PICO AI Generation Service
@@ -10,20 +10,22 @@ allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-sgs *) 
 Use the catalog-selected managed CLI for PICO AI Generation Service operations.
 
 For 3D model generation in pico-cli, use SGS CLI before Editor generation. Only consider
-Editor generation when the managed CLI is explicitly unavailable and no generation command or unresolved
-submission could have started. A missing PATH command alone is insufficient: try the maintained
+Editor generation when the managed CLI or the requested regional generation capability is explicitly
+unavailable and no generation command or unresolved submission could have started. A missing PATH command alone is insufficient: try the maintained
 managed entry point below. Authentication, quota, permission, Catalog mismatch, temporary contention,
 and cloud-task failure require diagnosis or repair, not provider fallback. Preserve existing task
 IDs and never create a second task when submission outcome is unknown.
 
 ## When to Use
 
-- Text-to-3D, image-to-3D, or text-to-image generation via PICO SGS
-- Checking SGS service status or available models
+- Text-to-3D, image-to-3D, text-to-image, or image-to-image in CN/ROW
+- Credit estimation and query, monitoring, or download of an existing SGS task
 - Managing SGS-generated assets
+- Validating and repairing generated GLB materials after import into Unity or Unreal Engine
 
 ## When NOT to Use
 
+- Credit balances, recharge links or credit transaction history — use `pico-aps-cli`
 - PICO Auth login or token management — use `pico-auth-cli`
 - Spatial Editor scene authoring — use the platform plugin editor skill
 - Generic pico-cli commands — use `pico-cli`
@@ -38,8 +40,10 @@ pico-cli tool list --format json
 ```
 
 Find `toolId: "pico-sgs"`. The top-level `region`, `onPath`, and that entry's `command` are
-authoritative. If it is absent or unavailable, preserve the reported compatibility action. If it
-is not installed, guide the user to run `pico-cli setup`.
+authoritative. In US, the managed SGS CLI is unavailable: stop before running it,
+including any previously installed launcher, and do not switch regions. If the entry is absent or
+unavailable, preserve the reported compatibility action. If it is not installed, guide the user to
+run `pico-cli setup`.
 
 When the entry is `ready` and `onPath` is `true`, run its exact `command` directly. The current CN
 catalog returns:
@@ -59,6 +63,25 @@ pico-cli tool exec pico-sgs <args...>
 switch region or use another region's command. For explicit managed CLI maintenance, use
 `pico-cli tool update`. Root `pico-cli update` refreshes activated managed CLIs only after it
 successfully installs a replacement CLI, and `pico-cli cleanup` removes them.
+
+All examples in references use `<sgs-command>` for this exact catalog-selected command.
+When using the fallback, replace that executable with `pico-cli tool exec pico-sgs` and keep the
+same arguments. Keep Auth, APS, SGS and Release in the same catalog region throughout a workflow.
+Installed regional packages have their region fixed; environment variables do not switch it.
+
+## Regional capabilities
+
+Use the catalog's top-level `region` before reference preparation, credit estimation, or submission:
+
+| Capability                                                               | CN                                                  | ROW                                               |
+| ------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------- |
+| `image_generate`, image estimates and `--type image` query/download      | Supported                                           | Supported                                         |
+| `text_to_3d`, `image_to_3d`, 3D estimates and `--type 3d` query/download | Supported                                           | Supported                                         |
+| `meshy-6` for 3D                                                         | Unsupported                                         | Supported                                         |
+| Other 3D models and omitted-model routing                                | Tripo/Rodin; defaults depend on command and quality | Tripo/Rodin; omitted model is always `tripo-v3.1` |
+
+Do not query a US task through CN or ROW. Preserve the original catalog region for existing tasks.
+Read [3d-generation.md](references/3d-generation.md) for regional model choices and defaults.
 
 ## Before execution
 
@@ -122,6 +145,12 @@ contract.
 Use [execution-and-results.md](references/execution-and-results.md) for inspection, local repair,
 rechecks, and actual-output screenshots and previews. Scene assembly and comparison remain required
 for a complete scene; individual downloads do not complete it.
+
+When a generated GLB is intended for Unity or Unreal Engine, follow
+[target-engine material validation](references/execution-and-results.md#unity-and-unreal-engine-material-validation)
+after import or asset replacement. Check the actual project, repair incorrect material or texture
+bindings, and recheck the rendered result before reporting successful integration. A successful
+download or external-viewer preview does not establish correct engine materials.
 
 ## Static display workflow
 

@@ -12,16 +12,16 @@ The workflow coordinates Agent roles and keeps execution/checkpoint facts. Roles
 use the same development and specialist guidance as direct execution; a Run is
 not a substitute for application verification.
 
-| Node / stage          | Responsibility and expected material                                                                                                                                             |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `prepare`             | Establish the execution context and project root. This runtime step is not the onboarding skill and does not prove a runnable app exists.                                        |
-| `planner`             | Interpret the request and materials; produce the iteration goal and plan.                                                                                                        |
+| Node / stage          | Responsibility and expected material                                                                                                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prepare`             | Initialize execution state using the project root already checked by the command.                                                                |
+| `planner`             | Interpret the request and materials; produce the iteration goal and plan.                                                                                                                                |
 | `designer`            | Form the design needed for implementation, with references and visual artifacts where relevant. Apply UI design guidance without launching a second app implementation workflow. |
-| `impl-planner`        | Arrange the next implementation task, reuse completed work, and dispatch or guide independent asset production when needed.                                                      |
-| `builder`             | Implement the assigned app task, integrate available assets, and perform build, runtime, accessibility and device verification.                                                  |
-| `critic`              | Delegate independent review of the implementation and evidence, then consolidate pass or rework.                                                                                 |
-| `coordinator-handoff` | Ask the caller to handle the saved asset wait or finish request; inspect its actual input schema.                                                                                |
-| `finalize`            | Produce the Run's final result from the saved completion facts.                                                                                                                  |
+| `impl-planner`        | Arrange the next implementation task, reuse completed work, and dispatch or guide independent asset production when needed.                                                                              |
+| `builder`             | Implement the assigned app task, integrate available assets, and perform build, runtime, accessibility and device verification.                                                                          |
+| `critic`              | Independently review the implementation and evidence; use the current package's injected pass/rework controls, or replan when offered to return unresolved work to P. Delegate only for a concrete need. |
+| `coordinator-handoff` | Ask the caller to handle the saved asset wait or finish request; inspect its actual input schema.                                                                                                        |
+| `finalize`            | Produce the Run's final result from the saved completion facts.                                                                                                                                          |
 
 Normal route:
 
@@ -55,9 +55,18 @@ Do not silently change the user's Host/model or install tools to obtain it.
 ## Start with the actual package and caller
 
 1. Read `pico-cli workflow describe spatial-app-dev-workflow --format json` and the installed command help. Confirm the input contract and available controls.
-2. Reuse the caller's reliably captured Host/model or the user's explicit selection. If capture is unavailable, obtain a valid explicit `--agent-tool` / `--agent-model` pair. Do not guess the model or silently change a fixed selection to Auto.
-3. Put the goal, acceptance expectations, project location and existing material references in an input JSON file. Keep working handover files in the project.
-4. Start the Run once and save its real identifier. If acknowledgment is interrupted, inspect existing execution facts before creating another Run.
+2. Prefer the user's explicit `--agent-config` file to choose the execution Host/model and optional effort independently of the current caller. Its `default`, `tasks` and `collaborators` entries support complete role overrides; use stable task IDs from `workflow describe`. A complete configuration requires no caller-identity capture Hook. Uniform `--agent-tool` / `--agent-model` selection and intended, reliably captured caller inheritance remain supported. Preserve a fixed selection and keep unknown choices explicit.
+3. Review the user's current request, prior conversation and supplied reference materials for visual direction, color preferences and established design constraints. Preserve these in the input JSON alongside the original user goal, explicit constraints and acceptance expectations, verified project location/facts and existing material references. Keep working handover files in the project.
+4. Verify that `projectRoot` is an existing Spatial project configured for each selected Host. Configure a missing Host with `pico-cli project configure --platform spatial --project <projectRoot> --agent-tool <host>`. Start returns these errors before allocating a Run.
+5. Start the Run once and save its real identifier. If acknowledgment is interrupted, inspect existing execution facts before creating another Run.
+
+Input preparation does not authorize the caller to choose a default visual design.
+Carry through user-specified style and established design decisions, but do not
+invent missing colors, materials, visual style or page layout and write them into
+`request`, handover files or acceptance criteria as binding requirements. A brief
+request may remain brief: do not create a product/design brief merely to populate
+`materials`. Planner and Designer resolve the missing choices within their roles;
+start without an extra style-selection question when no style was supplied.
 
 Minimal input, replacing the example project path and request:
 
@@ -75,20 +84,73 @@ entry when there are no existing materials. Input fields:
 | Field                              | Meaning                                                                                                                                                                 |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `request`                          | Required nonempty task, including constraints and expected result.                                                                                                      |
-| `projectRoot`                      | Required absolute target project directory. Runtime freezes the selected root for this Run; a missing directory can be created when execution starts.                   |
+| `projectRoot`                      | Required absolute path to an existing, configured Spatial project. The Run records its canonical path.                   |
 | `materials`                        | Optional references to existing decisions, designs, code/evidence notes and handovers. They are inputs for Agents to read, not an automatic copy of previous Run state. |
 | `startAt`                          | Defaults to `planner`; `impl-planner` is the supported continuation entry when a usable design already exists. It is not an arbitrary node selector.                    |
 | `existingDesign`                   | Nonempty design context required when starting at `impl-planner`. Describe the accepted design and where its source artifacts are.                                      |
 | `assetDirectory`, `assetGuidePath` | Optional project asset location and free-form progress/brief Markdown; defaults are `assets-production` and `assets-production/ASSETS.md`.                              |
 
 ```sh
-pico-cli workflow start spatial-app-dev-workflow --input dev-input.json --format json
+pico-cli workflow start spatial-app-dev-workflow --input dev-input.json --agent-config dev-agents.json --format json
 ```
 
-Add explicit Host/model flags only when selected or required. Do not add local
-maintainer launcher overrides to normal user inputs. Dev roles default to full
-tool permissions without repeated approval; this is not a cross-Host filesystem
-sandbox or authority to exceed the requested task.
+Use `pico-cli workflow run read <run-id> --project-root` to recover the recorded project path. Resume checks the selected Hosts against that project, including changes made with `--agent-config`. If the Run lacks that binding, inspect its existing records and locate the original project before starting a new Run.
+
+## Choose Agents for the managed Run
+
+Before launching, check whether the user wants the same Agent for every role or
+role-specific assignments. Use `--agent-config` when the user supplies or chooses
+different assignments. The installed Workflow declares the supported format:
+
+```sh
+pico-cli workflow describe spatial-app-dev-workflow --format json
+pico-cli workflow start --help
+```
+
+Read `agentConfig.schema` and `agentConfig.examples` from the description. Use
+`agentConfig.taskIds` and `agentConfig.collaborators` to confirm the keys
+accepted by that installed package. Copy a compatible example into a local
+`agent-config.json`, then replace its Host and model values with options available
+to the user. The structure below uses placeholders to show where selections go:
+
+```json
+{
+  "default": { "host": "<available-host>", "model": "<default-model>" },
+  "tasks": {
+    "designer": { "host": "<available-host>", "model": "<design-model>" },
+    "impl-planner": { "host": "<available-host>", "model": "<planning-model>" },
+    "builder": { "host": "<available-host>", "model": "<coding-model>" },
+    "critic": { "host": "<available-host>", "model": "<review-model>" }
+  },
+  "collaborators": {
+    "asset": { "host": "<available-host>", "model": "<asset-model>" }
+  }
+}
+```
+
+`default` covers roles without an override. Each explicit override supplies a
+complete Host and model selection. Add `reasoningEffort` only when appropriate
+for that selection. If the asset collaborator has no override, it inherits the
+Implementation Planner selection.
+
+| Role                              | A starting point for choosing capabilities                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Designer                          | Strong design and visual reasoning, with image generation available when the task needs visual exploration or mockups.                             |
+| Implementation Planner and Critic | Strong reasoning for turning requirements into actionable work, following through on blockers, and independently judging results against evidence. |
+| Builder                           | A balanced coding model that can implement, debug, and verify changes reliably in the project.                                                     |
+| Asset collaborator                | Strong 3D authoring and visual judgment, with access to the tools needed to produce and inspect the intended assets.                               |
+
+Use the choices available in the user's environment. Several roles can use the
+same selection when it fits the task.
+
+```sh
+pico-cli workflow start spatial-app-dev-workflow --input dev-input.json --agent-config agent-config.json --format json
+```
+
+Use `--agent-config` on its own for Agent selection. It is mutually exclusive
+with `--agent-tool`, `--agent-model`, `--agent-reasoning-effort`, and `--no-agent`.
+Dev roles default to full tool permissions within the requested task and the
+applicable project and Host boundaries.
 
 ## Observe and show the work
 
@@ -113,6 +175,13 @@ Inspect actual reports and visual/runtime artifacts when reporting progress or
 completion. A successful Run status alone is insufficient evidence of app quality.
 When a handoff appears, read its current task, input schema and revision, handle
 the requested operation, then resume that exact handoff.
+
+For follow-up across turns, the Agent responsible for user updates establishes
+[scheduled observation](workflow-observation.md) in its own Host. If a helper only
+launched the Run, use the returned Run ID and project to take over observation.
+The viewer does not wake an Agent, and no schedule is needed for start-only or
+in-turn work. If scheduling fails, keep observing within the remaining budget
+when useful, or give the user the Run ID and how to re-enter.
 
 ## Guide the right Agent
 
@@ -156,3 +225,11 @@ app work can proceed. At a finish/wait handoff, inspect the saved asset task and
 known Editor Runs. Root pause/cancel does not automatically stop them: explicitly
 stop or transfer ownership and keep that result in the handover. An uncertain
 cleanup result does not permit starting a competing producer.
+
+## Scoped quality review
+
+For application code review, Critic can apply `spatial-quality-review` to the assigned increment.
+Confirmed defects request rework; missing evidence is NOT_VERIFIED, not a defect or a pass. Return
+these facts through the installed Critic contract. The existing route above remains authoritative:
+first two reworks return to the same Builder, the third to impl-planner. The specialist neither
+creates a parallel review loop nor changes the managed result schema.

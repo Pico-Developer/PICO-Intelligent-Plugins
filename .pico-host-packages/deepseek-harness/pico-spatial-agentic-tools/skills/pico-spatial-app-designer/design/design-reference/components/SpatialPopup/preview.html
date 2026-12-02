@@ -1,0 +1,127 @@
+<!-- @dsCard group="Overlay" height=360 subtitle="Anchored controls and information panels" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpatialPopup · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    main{padding:0 clamp(16px,3vw,28px);max-width:940px}
+    .examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+    h2{margin:16px 0} h3{margin:0 0 10px}
+    .demo{min-width:0}
+    .canvas{display:flex;align-items:flex-start;justify-content:flex-end;padding:16px;height:272px;background:#DCE2E8;border-radius:16px}
+    .canvas.volume{align-items:flex-end;justify-content:flex-start}
+    .anchor-row{display:flex;align-items:center}
+    .popup-body{width:360px;max-width:100%;min-height:184px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+    .popup-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    #volume-slider{width:100%;min-width:0}
+    .popup-facts{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 16px;margin:0;font-size:14px;line-height:18px}
+    .popup-facts dt{color:var(--label-semidark-alpha)}
+    .popup-facts dd{margin:0;color:var(--label-darkest-alpha)}
+    .style-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border-radius:12px}
+    .proof-row{background:#F0E4D2;color:#462F26}
+    .ticket-row{background:#44253A;color:#FFF2DD}
+    .style-examples{padding-bottom:152px}
+    .ticket{display:flex;flex-direction:column;justify-content:center;gap:6px;width:304px;max-width:100%;min-height:136px;padding:20px}
+    @media(max-width:790px){.style-examples .demo{padding-bottom:152px}.style-examples{padding-bottom:0}}
+    .paper-spec{display:flex;flex-direction:column;gap:6px;padding:16px;width:240px;max-width:100%;box-sizing:border-box;background:#FFFAEF;color:#462F26}
+  </style>
+<script id="preview-resources" type="application/json">{"icons":{"ic_document":"../../assets/icons/svg/forms/ic_document.svg","ic_info_circle":"../../assets/icons/svg/text/ic_info_circle.svg","ic_volume_loud":"../../assets/icons/svg/media/ic_volume_loud.svg"}}</script></head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>SpatialPopup</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>SpatialPopup</h1></header>
+  <main>
+    <h2>Basic usage</h2>
+    <div class="examples">
+      <section class="demo">
+        <h3>Adjust volume</h3>
+        <div class="canvas volume">
+          <sui-icon-button id="volume-anchor" action="toggleVolume" semantic-label="Adjust volume" aria-expanded="true" aria-controls="volume-popup">
+            <sui-icon name="ic_volume_loud"></sui-icon>
+          </sui-icon-button>
+        </div>
+      </section>
+      <section class="demo">
+        <h3>Inspect a file</h3>
+        <div class="canvas">
+          <sui-button id="details-anchor" action="toggleFileDetails" size="small" aria-expanded="false" aria-controls="details-popup">
+            <sui-icon slot="leading-icon" name="ic_info_circle" size="16"></sui-icon>
+            <sui-text text="File details"></sui-text>
+          </sui-button>
+        </div>
+      </section>
+    </div>
+    <h2 id="warm-style">Style adaptation</h2>
+    <div class="examples style-examples">
+      <section class="demo">
+        <h3>Print proof</h3>
+        <div class="style-row proof-row"><strong>Etching No. 4</strong>
+          <sui-button id="stock-anchor" action="togglePaperStock" aria-controls="stock-popup" aria-expanded="false" size="small" container-color="#724332" content-color="#FFF8EB"><sui-text text="Paper stock"></sui-text></sui-button>
+        </div>
+      </section>
+      <section class="demo">
+        <h3>Theatre ticket</h3>
+        <div class="style-row ticket-row"><strong>Evening performance</strong>
+          <sui-button id="seat-anchor" action="toggleSeat" aria-controls="seat-popup" aria-expanded="false" size="small" container-color="#FFC295" content-color="#3E2031"><sui-text text="View seat"></sui-text></sui-button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <sui-spatial-popup id="volume-popup" for="volume-anchor" vertical-placement="above" offset-y="-8" semantic-label="Volume">
+    <div slot="content" class="popup-body">
+      <div class="popup-heading">
+        <sui-text text="Volume" text-style="titleMedium"></sui-text>
+        <sui-text id="volume-value" text="50%" text-style="bodyLarge"></sui-text>
+      </div>
+      <sui-symbol-slider id="volume-slider" action="setVolume" value="0.5" semantic-label="Volume">
+        <sui-icon slot="icon" name="ic_volume_loud" size="24"></sui-icon>
+      </sui-symbol-slider>
+    </div>
+  </sui-spatial-popup>
+  <sui-spatial-popup id="details-popup" for="details-anchor" horizontal-placement="align-end" vertical-placement="below" offset-y="8" semantic-label="File details" hidden>
+    <div slot="content" class="popup-body">
+      <div class="anchor-row" style="gap:12px">
+        <sui-icon name="ic_document" size="24" aria-hidden="true"></sui-icon>
+        <sui-text text="Scene notes.pdf" text-style="titleMedium"></sui-text>
+      </div>
+      <dl class="popup-facts">
+        <dt>Format</dt><dd>PDF document</dd>
+        <dt>Size</dt><dd>2.4 MB</dd>
+        <dt>Version</dt><dd>3</dd>
+      </dl>
+    </div>
+  </sui-spatial-popup>
+  <sui-spatial-popup id="stock-popup" for="stock-anchor" horizontal-placement="align-end" vertical-placement="below" offset-y="8" default-min-width="240" default-min-height="0" corner-radius="12" disable-material-background semantic-label="Paper stock" hidden>
+  <div slot="content" class="paper-spec">
+    <sui-text text="Cotton rag" text-style="titleMedium" color="#462F26"></sui-text>
+    <sui-text text="300 gsm · Natural white" text-style="bodyMedium" color="#695143"></sui-text>
+  </div>
+</sui-spatial-popup>
+  <sui-spatial-popup id="seat-popup" for="seat-anchor" horizontal-placement="align-end" vertical-placement="below" offset-y="8"
+    default-min-width="0" default-min-height="0" corner-radius="16" disable-material-background
+    surface-image="dress-circle.svg" semantic-label="Seat details" hidden>
+    <div class="ticket" slot="content">
+      <sui-text text="Dress circle" text-style="headlineSmall" color="#FFF2DD"></sui-text>
+      <sui-text text="Row B · Seat 12" text-style="bodyMedium" color="#FFCAA4"></sui-text>
+    </div>
+  </sui-spatial-popup>
+  <script>
+    for (const trigger of document.querySelectorAll('[aria-controls]')) {
+      const popup = document.getElementById(trigger.getAttribute('aria-controls'));
+      function setOpen(open) {
+        popup.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+      }
+      trigger.addEventListener('click-action', () => setOpen(popup.hidden));
+      popup.addEventListener('dismiss-request', () => setOpen(false));
+    }
+    document.getElementById('volume-slider').addEventListener('value-change', event => {
+      document.getElementById('volume-value').setAttribute('text', Math.round(event.detail.value * 100) + '%');
+    });
+  </script>
+</body>
+</html>

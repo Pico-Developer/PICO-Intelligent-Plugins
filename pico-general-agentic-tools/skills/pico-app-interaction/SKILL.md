@@ -1,6 +1,6 @@
 ---
 name: pico-app-interaction
-description: Execute existing-application actions and declared Contract/JEV goals on PICO targets; verify business completion from real receipts and operation-bound outcomes. Use when asked to operate a published control, achieve an application goal, report met/unmet feedback, or handle INTERACTION_FRICTION_HIGH and explicit continue/manual takeover. NOT for command syntax, package lifecycle or code authoring; use pico-cli, pico-emulator-usage or pico-project-setup.
+description: Execute existing-application actions through native accessibility semantics or declared Contract/JEV goals on PICO targets; verify business completion from real receipts and operation-bound outcomes. Use when asked to operate a published control, achieve an application goal, report met/unmet feedback, or handle INTERACTION_FRICTION_HIGH and explicit continue/manual takeover. This semantic path takes priority over emulator coordinate input. NOT for command syntax, package lifecycle or code authoring; use pico-cli, pico-emulator-usage or pico-project-setup.
 license: 'Apache-2.0'
 ---
 
@@ -14,6 +14,7 @@ monitor, controller or retry engine in this Skill.
 ## When to Use
 
 - The user asks to operate a published control or achieve a declared goal in a running application.
+- A native Android accessibility control exposes usable text, role or resource ID semantics.
 - A platform assessment supplies a Contract/JEV plan for an existing application operation.
 - Actual business evidence is available for an operation's `met` or `unmet` feedback.
 - `INTERACTION_FRICTION_HIGH` requires a continue/manual decision, or the user answers a pending warning.
@@ -37,6 +38,10 @@ The output is the original action/goal result, its real receipts, observed busin
 any pending user decision. `performed=true` proves acceptance, not business completion.
 Missing input or evidence remains unknown; do not manufacture a successful outcome.
 
+For an emulator target, hand the pre-operation status/start/readiness gate and post-operation
+idle cleanup to `pico-emulator-usage`. Resume semantic operation only with the ready device ID it
+returns, and repeat the gate before each later emulator operation.
+
 ## Atomic Workflow
 
 ### 1. Establish scope and scene eligibility
@@ -46,10 +51,10 @@ missing target through `pico-cli-device-target`; do not repeat environment setup
 Use the current Contract's source-derived scene facts and markers, including `markerMatch=all`
 when declared. A shared control or a static goal label alone does not identify the current scene.
 
-A current scene requiring real-time reaction, or lacking evidence of static suitability, is not
-suitable for AI operation through this path. Warn and stop before the next app input as soon as
-the timing requirement is recognized; do not wait for an efficiency warning. Do not query merely
-to confirm a known rejection, switch modes, disable events or modify the app to make it operable.
+A known timing requirement that exceeds the current A11Y path calls for explaining the limitation
+and asking the user how to proceed. Cosmetic animation or missing scene classification alone does
+not prohibit a published operation. Do not add scene assessment, video capture or repeated queries
+to classify the scene. Preserve declared Contract eligibility and actual command rejections.
 `SCENARIO_UNSUPPORTED` is terminal. A friction acknowledgement cannot override it.
 Apply this rule to emulators and headsets. Explain the limitation and ask for manual operation or
 read-only assistance; wait for the user before changing scope or sending further app input.
@@ -62,15 +67,42 @@ or current state needed for an otherwise eligible operation is unknown:
 pico-cli interact query --device <serial> --package <application-id> --compact --format json
 ```
 
+When that query resolves the target, use the selected control's `node` together with its
+`actions[].id` in the immediate `interact act` call. Do not substitute the returned `semanticId`
+for `--node`: `--semantic-id` asks `act` to resolve a stable Spatial semantic selector again,
+whereas `--node` plus `--action-id` executes the current query result directly. Query again after
+a UI change instead of reusing the old pair.
+
 ### 2. Execute the smallest declared operation
+
+Semantic application interaction has priority over emulator coordinate input.
+Use a Contract/JEV action or native accessibility semantics whenever either is
+available. Only when the application exposes no usable semantic operation and
+the target is a PICO emulator may the caller hand off to
+`pico-emulator-usage` for its slower eye-hand or controller-ray fallback. Do
+not run both paths or use the coordinate fallback on a physical headset.
 
 For a current Contract control, make one published action call:
 
 ```bash
 pico-cli interact act --device <serial> --package <application-id> --project <project> \
-  --component <contract-id> --action <published-key> --arguments '<json-object>' \
+  --component <contract-id> --action <published-key> --arguments @arguments.json \
   --refresh auto --compact --format json
 ```
+
+When a native View/Compose control has no Contract component, use its published runtime text
+and role. Do not invent a component or require Spatial AccessibilityComponent registration:
+
+```bash
+pico-cli interact act --device <serial> --package <application-id> \
+  --text "Add 1" --role Button --action click --refresh auto --compact --format json
+```
+
+Keep `resourceId` from compact query output as stable runtime evidence. Compose testTag is
+available through Android resource IDs only when the app enables `testTagsAsResourceId`; it
+does not automatically become a Spatial semanticId. For command syntax not covered here, use
+`pico-cli`; reading the relevant command's help is permitted. JSON inputs also accept `-` for
+piped stdin; `@file` examples work in both Windows shells.
 
 Use `--refresh never` for a local mutation; `auto` is for a page-changing action. Preserve object
 words in selectors and desired-state semantics. Do not substitute a toggle for an idempotent action,
@@ -91,16 +123,23 @@ same-surface operations. Do not learn application-specific routes by repeated tr
 
 Preserve original results, errors, exit status, `actionReceipt` and returned `operationId`.
 Distinguish actual dispatch, accepted work, uncertain replies and completion observation.
-An observation timeout is not an action failure. Never replay accepted or uncertain work.
+An observation timeout is not an action failure. Do not replay accepted or uncertain effects
+merely because observation failed; retry repeatable work only after observed `unmet` and fresh state.
 
-Use returned application state or a necessary bounded follow-up observation to assess the expected
-business outcome. Query frequency, cosmetic animation, `changed=false`, and `verified=false` alone
+Use returned application state or a necessary bounded follow-up observation to assess each business
+attempt's intended checkpoint. Normal intermediate progress is not failure merely because the final
+goal is incomplete. Query frequency, cosmetic animation, `changed=false`, and `verified=false` alone
 do not prove an unmet outcome. Report unknown when evidence is insufficient.
+When the task depends on a mode or setting, confirm its active state after configuration;
+available-option labels and achievement badges alone do not prove the requested setting is active.
 
 For operation-bound outcome feedback, load
 [`references/interaction-friction-warning.md`](references/interaction-friction-warning.md).
-Use only actual returned IDs on the same device and normalized package. The CLI validates and
-persists feedback; do not edit its history or generate replacement IDs.
+Before retrying a business attempt, report its observed `met` or `unmet` outcome using the returned
+`operationId` on the same device/package. An accepted move followed by an observed checkpoint reset
+can be `unmet`. A batch is one attempt; do not mark each setup step as a failed final goal. The CLI
+persists feedback; do not edit its history or generate IDs. Only retry repeatable work from a fresh
+verified state; never blindly replay accepted or uncertain effects.
 
 ### 4. Handle an efficiency warning and user choice
 
@@ -108,13 +147,20 @@ For `INTERACTION_FRICTION_HIGH`, or an answer to a pending warning, load the sam
 [`references/interaction-friction-warning.md`](references/interaction-friction-warning.md).
 Explain the actual counts and uncertain cause, then pause automatic retries for the user's choice.
 Silence is not consent. A user choosing continue must successfully acknowledge the same warning
-before any new operation; replan from current evidence without replaying accepted or uncertain work.
+before any new operation; replan from current evidence without blindly replaying uncertain effects.
 For manual takeover, acknowledge that warning and stop automatic operation without sending app input.
 
 Both windows require at least 50% unsuccessful actions: a 10-minute sample of at least 10 actions
 also needs at least 3 linked queries and 3 distinct unsuccessful operations; a 20-minute sample of
 at least 20 actions needs at least 6 of each. The 3/6 evidence requirements do not make 3/10 failures
 sufficient. Use the CLI's returned warning rather than recomputing or lowering these thresholds.
+
+Three consecutive unsuccessful attempts in the current task also require pausing and asking the
+user. The CLI detects consecutive failures/`unmet` in its existing 20-minute history independently
+of the aggregate thresholds. A successful operation resets the CLI streak; recovery queries do not.
+Do not let successful setup actions hide repeated failures of the same business checkpoint.
+If this task-level pause has no returned warning ID, honor the user's explicit choice directly;
+do not invent a warning ID or claim that CLI decision feedback was acknowledged.
 
 ## Error Recovery
 
@@ -134,10 +180,10 @@ sufficient. Use the CLI's returned warning rather than recomputing or lowering t
 
 ## Shortcuts to Resist
 
-| Shortcut                                          | Required boundary                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| "The action was accepted, so the goal succeeded." | Acceptance and business completion are separate evidence.                             |
-| "A few failures are enough to warn."              | Require the CLI's full sample, 50% rate and linked-query/distinct-operation evidence. |
-| "Continue lets me try an unsupported mode."       | User choice never overrides Contract scene eligibility.                               |
-| "Move the loop into the generic CLI guide."       | This Skill owns application operation; `pico-cli` owns command usage.                 |
-| "Start another monitor to recover the workflow."  | Existing CLI receipts, history and feedback are the single state implementation.      |
+| Shortcut                                          | Required boundary                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| "The action was accepted, so the goal succeeded." | Acceptance and business completion are separate evidence.                                         |
+| "Only dispatch failures matter."                  | Report observed business outcomes; three consecutive unsuccessful attempts require a user choice. |
+| "Continue lets me try an unsupported mode."       | User choice never overrides Contract scene eligibility.                                           |
+| "Move the loop into the generic CLI guide."       | This Skill owns application operation; `pico-cli` owns command usage.                             |
+| "Start another monitor to recover the workflow."  | Existing CLI receipts, history and feedback are the single state implementation.                  |

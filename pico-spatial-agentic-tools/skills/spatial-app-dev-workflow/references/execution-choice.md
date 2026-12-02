@@ -16,23 +16,25 @@ establish the intended workflow rather than silently starting this one.
 ## Standard explanation
 
 Use this as the canonical explanation when introducing, recommending or clarifying
-the managed mode, or when asking about a proposed switch. Translate it naturally
+the managed mode. Translate it naturally
 into the user's language and adapt it to the actual task; preserve the workflow
 identifier and the cost warning. Do not recite it on every progress update or
 repeat a disclosure the user already understands.
 
-> pico-cli's built-in `spatial-app-dev-workflow` is an orchestrated development workflow provided by `pico-cli workflow`. It handles similar app-development tasks to the `spatial-app-dev-workflow` Skill, including planning, design, implementation, review and verification. With the Skill alone, I carry out that process directly; with the orchestrated workflow, managed roles advance it within a saved Run, and I can inspect outputs, relay guidance, pause or cancel it. It is suited to longer tasks with several development increments when you want to delegate execution and mainly provide direction or decisions. Role startup, repeated context loading, handoffs and review turns add substantial overhead: expect significantly higher Token usage and total elapsed time than direct execution. For a small change, doing it directly is usually preferable. If the workflow fails or stops producing useful results, I can stop it, preserve its project changes and artifacts, and take over directly once its previous execution has stopped.
+> I'll use pico-cli's built-in `spatial-app-dev-workflow` to advance this app-development task. Its managed roles handle planning, design, implementation, review and verification in a saved Run; I follow the results and handle guidance and control. This may increase Token usage and elapsed time. You can ask me to stop the Run at any time and continue directly yourself, or have me take over directly. I'll preserve the existing work and confirm the previous execution has stopped before handing over the project.
 
-Task duration is a recommendation factor, not automatic launch authorization.
-Both execution modes aim at complete delivery; a long task or review loop can
-also be handled directly. Do not imply that orchestration guarantees a better
+For a new authorized app-development request with no established execution choice,
+assess the task and relevant specialist routes to choose direct or managed execution.
+When pico-cli's built-in `spatial-app-dev-workflow` is selected as suitable, announce
+the choice and launch without waiting for another mode-confirmation reply. Preserve
+explicit choices and current execution. Both execution modes aim at complete delivery.
+Do not imply that orchestration guarantees a better
 result or that an initial choice prevents switching later. The saved Run is
 execution bookkeeping; useful progress also lives in project files and artifacts.
 
-If a choice is still needed, connect the explanation to this task and ask whether
-to start **pico-cli's built-in `spatial-app-dev-workflow`** or do it directly.
-If the user already selected or authorized that workflow, briefly acknowledge the
-choice and proceed; the cost warning does not create another confirmation gate.
+When task inputs or the identity of a requested existing workflow are unclear,
+clarify that specific gap while continuing independent work. Do not turn the
+selected workflow or its cost disclosure into an execution-mode approval question.
 
 ## Choose from intent and context
 
@@ -40,40 +42,38 @@ choice and proceed; the cost warning does not create another confirmation gate.
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | “do it directly”, “do not start a workflow”                                     | Do the work directly. Do not repeatedly offer the rejected mode.                                                                                                        |
 | “start the dev workflow”, “use a workflow”, “hand continuation to the workflow” | Launch within the request. Briefly disclose relevant costs/permissions without waiting for another confirmation.                                                        |
-| “go ahead”, “continue on your own”, “I will be away”, `/goal`                   | Continue within the current mode and authorization. These can mean autonomous direct work. Offer a switch only when useful.                                             |
+| New app-development request without an execution choice                         | Assess the task and relevant routes to choose execution. If the built-in workflow is suitable and selected, announce and start it within the task authorization.        |
+| “go ahead”, “continue on your own”, “I will be away”, `/goal`                   | Continue the established task/mode. For a new task without a mode, choose execution from the task and routing context.                                                  |
 | “resume the previous workflow (task)”                                           | Identify the existing Run and read its state. Use its supported Resume contract, including checkpoint recovery after timeout; do not silently create a replacement Run. |
 | “resume the previous task” without Run context                                  | Continue the known task; do not infer a Workflow Run from this phrase alone.                                                                                            |
 | “choose how to execute and finish it”                                           | Choose within the user's delegated scope, explain the choice and workflow costs before launch, and proceed.                                                             |
 | “what is a workflow?”, “must we use one?”, “do not start one”                   | Explain or respect the refusal; a keyword in a question or negation is not launch intent.                                                                               |
+| “stop the workflow; I'll develop it myself”                                     | Stop through public controls, confirm writer/device inactivity, and hand the project and unfinished work to the user. Do not keep implementing without their request.   |
+| “stop the workflow and do it directly”                                          | Stop through public controls, confirm writer/device inactivity, and continue directly as requested, preserving existing work.                                           |
 
 Both modes can perform full implementation, review and repair. Direct execution
-can be autonomous. Managed execution can receive frequent guidance. Without an
-explicit workflow choice, prefer direct execution for a small, clear change that
-can likely be implemented and checked in a few minutes. Repeated context loading,
-role handoffs and review turns may cost more than the change itself. Longer workflow histories can also draw Agent review toward local details while
-visible progress slows; see [review limitations](workflow-limitations.md#review-can-lose-sight-of-the-overall-goal). Task size
-informs the recommendation; it does not override the user's choice. Do not infer
-a mode from the user's experience, message frequency or willingness to review.
+can be autonomous; managed execution can receive frequent guidance. Use the
+[execution mode policy](execution-modes.md) for explicit choices, existing tasks
+and actual capability failures. Longer workflow histories can draw review toward
+local details; keep progress tied to the original goal and actual artifacts.
+See [review limitations](workflow-limitations.md#review-can-lose-sight-of-the-overall-goal).
 
 Cost and limitation warnings inform the user; they do not require acceptance.
-For an explicit workflow request, say briefly, for example:
+For a selected suitable workflow or an explicit workflow request, say briefly, for example:
 
-> I'll start pico-cli's built-in `spatial-app-dev-workflow`, provided by `pico-cli workflow`. Its separate roles and review steps add substantial Token and time overhead compared with doing this change directly. I'll use it for the agreed task and report its actual outputs and progress.
+> I'll start pico-cli's built-in `spatial-app-dev-workflow` for this task and follow its results. Token usage and elapsed time may increase. You can ask me to stop it and continue directly yourself, or have me take over directly.
 
 Then start within the existing authorization. Do not append "Are you sure?" or
 wait for a reply to the warning. Do not repeat disclosures already understood.
-Only an Agent-proposed switch without existing authorization needs a choice from
-the user; missing required inputs and actual tool permissions remain separate.
+Missing required inputs and actual tool permissions remain separate.
 
-## Offer a switch without interrupting useful work
+## Preserve an existing execution choice
 
-When a user who has been directing each change leaves the task to the Agent:
-
-> I can continue directly. For this longer task, I can also start pico-cli's built-in `spatial-app-dev-workflow`, provided by `pico-cli workflow`, with managed implementation and review roles. I can inspect its outputs, guide, pause or cancel it, and take over directly after stopping it if needed. Expect significantly higher Token usage and elapsed time. Shall I start pico-cli's built-in `spatial-app-dev-workflow`, or continue directly?
-
-Until answered, continue useful work within the existing mode. Do not start
-competing execution in anticipation of consent. If the user already authorized
-workflow execution, act on that authorization instead of asking again.
+Task judgment and routing apply when establishing a new task's execution mode. An existing
+direct task continues directly; an existing Run continues through its own controls.
+When the user requests or delegates a switch, announce the choice and proceed
+within that scope. Do not treat absence or a request for progress as a mode change,
+and do not start a competing writer.
 
 Before the first launch, add the relevant permission fact in plain language:
 
@@ -88,18 +88,25 @@ saved Run state, progress inspection, guidance, and supported pause/resume.
 After obtaining a real Run ID and Web UI URL, report the accepted goal and provide
 both. For example, replacing placeholders with actual facts:
 
-> I've started pico-cli's built-in `spatial-app-dev-workflow` for <accepted goal>. Run: <actual Run ID>. View progress at <actual Web UI URL>. You can also ask me to inspect its outputs, submit guidance, pause or cancel it.
+> I've started pico-cli's built-in `spatial-app-dev-workflow` for <accepted goal>. Run: <actual Run ID>. View progress at <actual Web UI URL>. You can ask me to stop the Run and hand over for direct development at any time.
 
 Return the link without forcing a browser window open. If the viewer cannot start,
 say that and give the Run ID and current state. Do not invent a URL or imply the
 app is already previewable just because its workflow viewer exists.
 
-Only promise ongoing supervision when the current Host/session can actually keep
-doing it. Otherwise explain that the user can return to this Run to check progress.
+If following across turns, report the actual [observation setup](workflow-observation.md#verification-before-claiming-monitoring-is-active).
+Distinguish a registered schedule awaiting its first delivery from active follow-up.
+If delivery fails, the current observer keeps responsibility for follow-up or
+gives the user the Run ID and how to re-enter this Run.
 
 ## Report outcomes as well as activity
 
-When asked for progress, read current state and inspect the available artifacts.
+For each substantive progress update, read current state and inspect the available
+artifacts. Identify the task as advancing through pico-cli's built-in
+`spatial-app-dev-workflow`, so managed role work is not presented as the caller's
+own implementation. At phase transitions, remind the user that the Run can be
+stopped for direct continuation. Report measured time and Token usage when available;
+otherwise retain the possibility of increased cost without inventing numbers.
 Report what is finished with links to code, design, screenshots, recordings, APKs,
 or other relevant outputs. Explain what has actually been verified, what is being
 worked on, and what remains or needs a decision. Include the Web UI link when
@@ -113,7 +120,10 @@ when the control takes effect or the observation budget expires.
 ## Switch without losing work
 
 Starting managed execution is not a commitment to keep using it for the rest of
-the task. When it fails, stalls, or delivers poor results, the caller can stop it
+the task. Honor a user's stop/direct-development request even while the Run is
+healthy. If the user will develop personally, hand over and stop implementation;
+if the caller is asked to take over, continue after confirming the old writer and
+device activity stopped. When the Run fails, stalls, or delivers poor results, the caller can stop it
 and continue directly within existing task authorization. Explain the reason and
 takeover plan, and honor any current explicit requirement to stay in managed
 execution. Do not require a replacement Run, checkpoint repair, or successful

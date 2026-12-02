@@ -1,0 +1,31 @@
+<!-- @dsCard group="Display" height=400 subtitle="Text and typography" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Text</span><a href="README.md">Guidelines</a></nav>
+  <main class="sui-stage">
+    <h1>Text</h1>
+    <section>
+      <h2>Basic usage</h2>
+      <sui-text id="plain-text" text="Make room for what matters."></sui-text>
+      <h3>Single-line excerpt</h3>
+      <sui-text id="train-excerpt" style="width:220px" soft-wrap="false" max-lines="1" overflow="Ellipsis" text="The last train leaves from platform twelve just before midnight."></sui-text>
+    </section>
+    <section>
+      <h2>Style adaptation · Night reading</h2>
+      <div style="display:flex; flex-direction:column; gap:8px; width:min(100%,360px); padding:20px; background:#24212b">
+        <sui-text id="reading-title" font-family="serif" text="After the last train" text-style="titleMedium" color="#FFDEAC"></sui-text>
+        <sui-text id="reading-body" text="The station lights flickered on as the evening settled over the platform." text-style="bodyLargeMultiline" color="#F0E7D9"></sui-text>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

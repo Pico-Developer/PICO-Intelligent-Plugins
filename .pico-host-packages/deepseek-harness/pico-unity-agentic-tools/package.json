@@ -1,0 +1,33 @@
+{
+  "name": "pico-unity-agentic-tools",
+  "version": "1.0.0",
+  "description": "Project Skills for PICO Unity development. Shared MCP services and Hooks are provided by the user-level general plugin. Helps AI agents assist with Unity project setup, Unity PICO Spatial, Spatial Adapter runtime APIs, PICO XR building blocks, Unity OpenXR setup, the Unity Hub CLI, device debugging, build and deployment workflows, and PICO CLI device workflows.",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "PICO Immersive Pte. Ltd."
+  },
+  "homepage": "https://developer.picoxr.com/",
+  "type": "module",
+  "main": "./index.mjs",
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "files": [
+    "index.mjs",
+    "cordis.patch.yml",
+    "skills",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE",
+    ".mcp.json"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/dsh-skill-filesystem": ">=0.2.2-rc.1 <0.3.0",
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

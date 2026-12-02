@@ -22,6 +22,10 @@ python3 assets/icons/search.py --id ICON7-P001 --svg
 
 Run these from the design-reference root. Python 3.9+ is sufficient; no packages or network access are needed. Short English aliases are supported. `requires_confirmation` flags ambiguous meaning or interaction metadata in the source catalog: compare the actual shape and intended action before choosing; it does not mean routine library use needs an approval step.
 
+## Meaning within a page
+
+Keep repeated icons understandable: the same action on different items can reuse its icon. Avoid using one icon for easily confused different functions in the same page. Two more icons may open menus for their clearly associated regions; using that same icon for a menu in one place and a direct mode change in another is misleading. Use a distinguishable icon or visible wording when the functions would otherwise be confused. This does not require a unique icon for every control.
+
 ## Color and size
 
 ```html
@@ -30,10 +34,12 @@ Run these from the design-reference root. Python 3.9+ is sufficient; no packages
 <!-- Explicit icon color. -->
 <sui-icon name="ic_share" size="24" tint="#3377ff"></sui-icon>
 <!-- Default Button uses white for both its text and its icon. -->
-<sui-button text="Share" leading-icon="ic_share"></sui-button>
+<sui-button><sui-icon slot="leading-icon" name="ic_share" size="18"></sui-icon><sui-text text="Share"></sui-text></sui-button>
 <!-- A control-level override changes its text and built-in icon together. -->
-<sui-button text="Share" leading-icon="ic_share"
-  content-color="#3377ff" container-color="var(--fill-light-alpha)"></sui-button>
+<sui-button
+  content-color="#3377ff"
+  container-color="var(--fill-light-alpha)"
+><sui-icon slot="leading-icon" name="ic_share" size="18"></sui-icon><sui-text text="Share"></sui-text></sui-button>
 ```
 
 `name` accepts a unique catalog name or a stable ID. Prefer IDs in the final design record. The reference examples' short aliases (such as `settings`, `image` and `copy_link`) resolve to this local pack; their mapping is in catalog.json. New designs should use catalog names/IDs. Unknown or ambiguous names produce a console warning and no fake letter/text icon.
