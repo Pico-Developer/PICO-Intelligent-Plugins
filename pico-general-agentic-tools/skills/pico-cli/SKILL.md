@@ -1,6 +1,6 @@
 ---
 name: pico-cli
-description: Generic pico-cli usage guide for command discovery, command-family selection, help/version checks, output formats, device targeting, safe defaults, managed sub-CLI invocation, and command-level emulator, device, app, capture, log, perf, and SpatialML usage. Use whenever the user asks which pico-cli command or command family to run, in any project or outside a project. Routes environment diagnosis to pico-cli doctor and project creation or SDK work to pico-project-setup. NOT for environment readiness verification (pico-env-doctor), project creation or SDK workflows (pico-project-setup), or multi-step emulator/device/screenshot workflows owned by the specialized general Skills.
+description: Generic pico-cli usage guide for command discovery, command-family selection, persistent knowledge-version installation or selection, help/version checks, output formats, device targeting, safe defaults, managed sub-CLI invocation, and command-level emulator, device, app, capture, log, perf, and SpatialML usage. Use when the user asks which pico-cli command or command family to run, or asks to change the saved PICO development knowledge version. NOT for temporary version-specific knowledge questions (knowledge-query), environment readiness verification (pico-env-doctor), project creation or SDK workflows (pico-project-setup), or multi-step emulator/device/screenshot workflows owned by specialized general Skills.
 license: 'Apache-2.0'
 ---
 
@@ -14,7 +14,16 @@ This is a **routing and CLI-usage skill**, not the owner of every workflow imple
 
 Load shared references only when needed:
 
-For active Workflow guidance, pause/resume, waiting Handoffs, or takeover by another main Agent, load `references/workflow-control.md`. Discover current recipients with `workflow guidance targets`; use bounded Run reads to notice waiting. `workflow wait` does not return merely because the Run is waiting. Read public state together with the package Skill's role/responsibility and route descriptions; a last-completed snapshot or a node name is not a live invocation. Dynamic task summary is optional. Submit once to the actual returned target and read the same request receipt; accepted, delivered and adopted are different facts.
+Before launching managed Agent work, choose its Host/model independently of the current caller.
+When the Workflow declares `agentConfig`, prefer `--agent-config <agents.json>` for an explicit
+default and complete task/collaborator overrides; inspect `workflow describe` for its role keys.
+Uniform `--agent-tool`/`--agent-model` selection remains available. A complete explicit selection
+does not require a caller-identity capture Hook. Use inherited caller identity only when intended
+and reliably captured; missing capture is a reason to supply configuration, not to install a Hook.
+
+Read the published outcome and summary with `workflow result read <run-id>`. For guidance on reusing partial work, see `references/workflow-control.md`.
+
+For active Workflow guidance, pause/resume, waiting Handoffs, or takeover by another main Agent, load `references/workflow-control.md`. Discover current recipients with `workflow guidance targets`; use `workflow wait` with a finite timeout to observe waiting or a terminal Result. Read public state together with the package Skill's role/responsibility and route descriptions; a last-completed snapshot or a node name is not a live invocation. Dynamic task summary is optional. Submit once to the actual returned target and read the same request receipt; accepted, delivered and adopted are different facts.
 
 For dev workflow goal changes, preserve project files and a free-form handover, wait for the old writer to stop, then use the installed package's documented `startAt`/existing-design input to create a new Run. Its Skill owns the exact input example and independent asset controls. Pausing or cancelling the root Run alone does not prove an independent asset Agent or its Editor Runs stopped.
 
@@ -38,6 +47,7 @@ Use this skill for requests like:
 
 - "How do I use `pico-cli`?"
 - "Which `pico-cli` command should I run for this?"
+- "Install knowledge version 6.1 and save it as this project's default."
 - "Show me the command families in `pico-cli`."
 - "How do I get JSON output from `pico-cli`?"
 - "How do I pick a target device?"
@@ -48,6 +58,7 @@ Use this skill for requests like:
 ## Route Away For Specialized Work
 
 - Environment, plugin, Skill, or MCP problems: use `pico-env-doctor` for scope, freshness checks, and authorized repair. Help/version discovery alone does not require the full preflight.
+- Temporary questions against another knowledge version: use `knowledge-query`; do not change the saved selection.
 
 For a known target project, pass `--project <target-dir>` to root doctor. When setup supplied a
 separate session resource root, also preserve `--workspace-root <session-root>` on diagnosis and
@@ -57,7 +68,9 @@ at its parent, or drop either path from a copied recovery command.
 - Use `capture-camera` for camera movement, held viewpoints, and continuous camera recordings, and `pico-cli-screenshot` for still screenshots. Both work from any directory when the target supports the requested capability.
 
 - Creating a project, choosing the Spatial or Unity platform, configuring a project for AI development, or SDK and app-code work: use `pico-project-setup`. It configures the project's platform plugin, whose Skills own SDK, UI, scene, and application implementation workflows.
-- Use `pico-emulator-usage` for emulator/device lifecycle, APK operations, logs, and files, and `pico-cli-device-target` to resolve a concrete target. Platform Skills retain application, performance, and SpatialML ownership. This Skill supplies generic command usage.
+- Use `pico-emulator-usage` for emulator and connected-device operations, and let that Skill select any capability-specific reference. Use `pico-cli-device-target` to resolve a concrete target. Platform Skills retain application, performance, and SpatialML ownership. This Skill supplies generic command usage.
+
+- For `pico-cli scene-inspector start`, resolve the Spatial plugin's `scene-inspector` Skill in the Host catalog or the matching source checkout. Read it and complete its APK preflight before the first attach, including in a template regression.
 
 ## Core Workflow
 
@@ -65,6 +78,7 @@ at its parent, or drop either path from a copied recovery command.
 2. Select the command family and explain why.
 3. Prefer discovery commands before state-changing commands:
    - `pico-cli --help`
+   - `pico-cli --help-all` to find advanced command groups shipped in this build. Use `pico-cli primer --help`, `pico-cli adb --help`, or `pico-cli accessibility --help` for the group's commands.
    - `pico-cli doctor --help`, then `pico-cli doctor --format json` when available for broad diagnostics
    - `pico-cli <family> --help`
    - `pico-cli <family> <command> --help`
@@ -91,6 +105,7 @@ Use this summary for routing; load `command-families.md` for details.
 | Install/launch/inspect app packages       | `pico-cli app ...`                                                                             |
 | Transfer or inspect device files          | `pico-cli files ...`                                                                           |
 | Capture screenshots                       | `pico-cli capture screenshot ...`                                                              |
+| System App Function calls over ADB        | `pico-cli app-function ...`; follow general’s `pico-app-function`                              |
 | Accessibility snapshots and actions       | `pico-cli interact query\|perform`                                                             |
 | Read logs                                 | `pico-cli log`, `pico-cli app logcat`                                                          |
 | Performance profiling and Perfetto        | `pico-cli perf ...`                                                                            |
@@ -114,6 +129,11 @@ do not infer support from plugin installation or send guessed coordinates as an 
 pico-cli tool list --format json
 ```
 
+For PICO authentication, prefer `pico-cli auth login|status|userinfo|refresh|logout` and follow `pico-auth-cli`.
+Use `--format json`; that facade selects the same catalog artifact without requiring its executable
+on `PATH`. The Auth provider Skill owns child-only options and older CLI compatibility.
+
+For managed CLI families without a supported pico-cli facade, use the following PATH rules.
 When a managed CLI is `ready` and the top-level `onPath` is `true`, run its exact catalog `command` directly.
 When `onPath` is `false`, use `pico-cli tool exec <name> <args...>` as the stable tool-ID fallback. If a direct launch is attempted, retry it once through `tool exec` only when the Agent or Host confirms an executable resolution failure before the managed CLI starts, such as POSIX shell `command not found`, Node `ENOENT` identifying the executable, Windows `not recognized as an internal or external command`, PowerShell `CommandNotFoundException`, or an equivalent launch diagnostic.
 Do not infer launcher failure from the managed CLI's own stderr or output after it starts, even if that output contains `command not found`; report the business error without retrying it.
@@ -145,6 +165,7 @@ Do not use project configure to change an existing pin or silently switch the ap
 - Prefer explicit `--device <id>` / `-d <id>` when multiple devices are connected.
 - Inspect before writing, deleting, uninstalling, clearing logs, or starting a long-running watch.
 - Treat `pico-cli shell ...` as a raw escape hatch: when no device is online, run `pico-cli emulator start` explicitly and wait for readiness before invoking shell.
+- On Windows, put scripts containing shell metacharacters or nested quotes in a UTF-8 file and use `pico-cli shell --device <id> --command-file <path>`. cmd and PowerShell may interpret positional script text before pico-cli starts; `--` does not prevent that host parsing. The file path selects the input; the script runs on the device through ADB stdin. UTF-8 BOM and CRLF are accepted. Keep simple shell commands positional when no such quoting is needed.
 - Do not route volumetric/spatial interaction through `pico-cli shell input tap x y`; that path only covers 2D screen-coordinate input and is not reliable for spatial containers.
 - Do not invent command names or flags; use help output when uncertain.
 
@@ -157,3 +178,11 @@ When using this skill, answer in this shape:
 3. **Suggested commands**: the minimal command sequence, starting with help/inspection when useful.
 4. **Safety / targeting note**: device id, output format, destructive/long-running behavior if relevant.
 5. **Handoff**: `pico-cli doctor` for environment problems, or `pico-project-setup` for project and SDK work, when the request goes beyond CLI usage.
+
+## Verification
+
+- Persistent knowledge selection reports the requested version, platform, and owner, and a repeat
+  `project detect` with the same roots confirms the saved selection.
+- Temporary version-specific questions are handed to `knowledge-query` without changing the saved
+  project or user selection.
+- Suggested commands and flags exist in the current command help; no command is inferred from prose.

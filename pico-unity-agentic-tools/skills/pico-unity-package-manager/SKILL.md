@@ -1,19 +1,16 @@
 ---
 name: pico-unity-package-manager
 description: >-
-  Manage Unity Package Manager packages and samples for PICO XR through the
-  Unity MCP `pico_xr_package` tool. Maps install, remove, update, query,
-  list-samples, and import-sample intents to exact action tokens; waits for
-  Unity compilation/domain reload after mutations; and supports
-  `pico-unity-buildingblocks` dependency setup.
-
-  Trigger when the user names a package identifier (for example,
-  `com.unity.xr.hands`) or pairs an install/remove/update/query intent with a
-  concrete package name. Also trigger for listing installed packages or
-  versions and importing or listing named samples. Do not trigger for
-  feature-level requests such as enabling hand tracking or passthrough; route
-  those to `pico-unity-buildingblocks`. Requires a running Unity Editor with
-  PICO MCP Extensions installed and the MCP client connected.
+  Manage PICO Unity packages and samples with pico_xr_package, including guarded
+  official com.bytedance.pico.xr Git repair and reload-safe mutations. Trigger for
+  concrete package install/remove/update/query, installed package/version lists,
+  named sample lists/imports, and generic PICO Unity SDK updates/upgrades without
+  legacy-package evidence. Also owns ordinary updates/repairs of the unified SDK.
+  NOT for detected or explicitly named legacy-to-unified migration; use
+  update-pico-unity-sdk. NOT for feature configuration such as hand tracking or
+  passthrough; use pico-unity-buildingblocks. MCP operations require a running
+  Unity Editor with PICO MCP Extensions and a connected client; read-only
+  filesystem inspection does not.
 license: 'Apache-2.0'
 ---
 
@@ -25,13 +22,37 @@ license: 'Apache-2.0'
 - Managing package samples and resolving package dependency conflicts
 - Checking package versions or available PICO XR packages
 
+- Generic PICO Unity SDK update/upgrade requests that have not established a legacy migration
+
 ## When NOT to Use
+
+- Detected or explicitly named migration from `com.unity.xr.picoxr` or `com.unity.xr.openxr.picoxr` to `com.bytedance.pico.xr` — use `update-pico-unity-sdk`; it verifies package evidence and resolves the backend before any migration mutation. Its explicitly approved Phase B owns the bounded manifest exception.
 
 - First-time Unity project setup — use `pico-unity-init`
 - Building block configuration — use `pico-unity-buildingblocks`
 - Spatial SDK package management — not applicable to Unity packages
 
 ## 1. Background
+
+### Generic SDK update routing gate
+
+For a generic PICO Unity SDK update/upgrade request, begin with read-only package
+status: inspect the validated `$PROJECT_ROOT/Packages/manifest.json` dependency
+keys and `$PROJECT_ROOT/Packages/*/package.json` names, and use
+`pico_xr_package(action=list)` when its read-only tool pre-check passes. A missing
+Editor/MCP bridge does not authorize installation or manifest edits; report the
+missing capability and retain any filesystem inspection evidence.
+
+- If `com.unity.xr.picoxr` or `com.unity.xr.openxr.picoxr` is detected and the
+  requested update requires adopting `com.bytedance.pico.xr`, hand off to
+  `update-pico-unity-sdk` with the original request, validated project root,
+  package identities/locations, and known backend configuration. Do not remove
+  or update legacy packages in this flow before its migration approval.
+- Without legacy-package evidence, stay in this skill and use the applicable
+  update/repair procedure (§4.6/§4.7). Do not infer legacy migration from a generic
+  upgrade request, missing namespace errors, or confirmation that this is a
+  PICO project. Read-only status does not authorize a package write; preserve
+  the requested scope and require the target/source decisions of that procedure.
 
 This skill is the **low-level package/sample subsystem** of the PICO Unity MCP
 extension. It wraps a single MCP tool:
@@ -124,6 +145,11 @@ may omit that field from the Host-visible response. `status=already_present`
 is also a no-op and does not need a settle loop.
 
 ### Post-write settle loop
+
+This is the single authoritative readiness loop for package changes and the
+documented feature reload transitions in `pico-unity-buildingblocks`. Only
+`pico_xr_status` uses this readiness predicate; each caller retains its own
+result-driven reload boundary.
 
 ```
 poll_pico_xr_status_until_ready(max_retries=10, interval_seconds=3):
@@ -374,11 +400,7 @@ Typed `skipped` rules:
   is the explicit no-op exception and must not settle.
 - DO NOT call `pico_xr_package(action=add)` followed by `import_sample` in the
   same agent turn without the settle loop in between.
-- DO NOT hand-edit `Packages/manifest.json`; always go through `pico_xr_package`.
-  The sole exception is `pico-unity-init`, which bootstraps the manifest directly
-  before the Unity MCP bridge (and therefore `pico_xr_package`) is available; once
-  initialization is done and the bridge is running, every package change goes
-  through `pico_xr_package`.
+- DO NOT hand-edit `Packages/manifest.json`. The bounded exceptions are `pico-unity-init` bootstrapping before the MCP bridge exists and explicitly approved Phase B of `update-pico-unity-sdk` (scope confirmation and read-back checks). Every other post-init package change goes through `pico_xr_package`.
 - DO NOT hard-code package versions in your replies unless the user asks. Let
   the registry resolve "latest" when `version` is omitted.
 - DO NOT classify `status=skipped` from its warning text alone. It is

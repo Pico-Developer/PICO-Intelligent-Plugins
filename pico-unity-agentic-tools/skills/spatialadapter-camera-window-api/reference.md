@@ -11,11 +11,13 @@ This file covers the public camera-facing APIs used to create and control spatia
 
 ### Nested Enum: `SpatialCamera.CameraMode`
 
-- `Constrained`
+- `Constrained` (also called Shared Space)
   - Creates a bounded spatial window/container.
   - Uses size metadata from `SpatialCameraConfiguration`.
-- `Unconstrained`
+  - Packaged asset: `Default Spatial Camera Configuration`.
+- `Unconstrained` (also called Fullspace or Full Space)
   - Creates a stage-style window/world presentation.
+  - Packaged asset: `Default Unconstrained Spatial Camera Configuration`.
   - Used by the runtime when syncing `XROrigin` offsets.
 
 ### Static Property: `Current`
@@ -163,6 +165,116 @@ This file covers the public camera-facing APIs used to create and control spatia
 
 ## Agent Guidance
 
-- If you need a normal bounded app window, prefer `CameraMode.Constrained`.
-- If you need a stage/world-style presentation that follows XR origin behavior, prefer `CameraMode.Unconstrained`.
+- If you need a normal bounded app window, prefer `CameraMode.Constrained` (Shared Space).
+- If you need a stage/world-style presentation that follows XR origin behavior, prefer `CameraMode.Unconstrained` (Fullspace).
 - If `OutputConfiguration` is omitted on a `SpatialCamera`, ensure `SpatialAdapterResourceData.DefaultSpatialCameraConfiguration` is set or the runtime may not have a usable fallback.
+- If the scene has an XR Origin, or the project uses XR Hands or AR Foundation, and the user didn't name a mode, ask whether to use Fullspace and name the detected signals. AR Anchors are covered by the AR Foundation package signal; do not scan for them separately. Follow Output Mode Selection in `SKILL.md`.
+
+## Unity MCP Pattern
+
+Both scripts follow the `Unity_RunCommand` rules used by the scene setup skill. The class is `internal class CommandScript : IRunCommand`. Spatial Adapter and XR Origin types are resolved with `Type.GetType` because the tool compiler doesn't reference those assemblies and `System.Reflection` is blocked. Expected outcomes are reported with `result.Log` / `result.LogError`, not `LogWarning`.
+
+### Fullspace signal detection (read-only)
+
+```csharp
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
+
+internal class CommandScript : IRunCommand
+{
+    public void Execute(ExecutionResult result)
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        result.Log("XR Origin in scene: {0}", HasComponent(scene, "Unity.XR.CoreUtils.XROrigin, Unity.XR.CoreUtils"));
+        result.Log("XR Hands package: {0}", PackageInfo.FindForPackageName("com.unity.xr.hands") != null);
+        result.Log("AR Foundation package: {0}", PackageInfo.FindForPackageName("com.unity.xr.arfoundation") != null);
+    }
+
+    // Unresolved types mean the package is absent, which is "not present", not an error.
+    static bool HasComponent(Scene scene, string assemblyQualifiedName)
+    {
+        Type type = Type.GetType(assemblyQualifiedName);
+        if (type == null)
+            return false;
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root.GetComponentsInChildren(type, true).Length > 0)
+                return true;
+        }
+
+        return false;
+    }
+}
+```
+
+### Output configuration assignment
+
+Run this only after the mode is decided. Set `UseUnconstrained = true` only when the user asked for Fullspace or answered yes to the signal question. Save the scene in a separate command afterwards.
+
+```csharp
+using System;
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.SceneManagement;
+using UnityEditor.SceneManagement;
+
+internal class CommandScript : IRunCommand
+{
+    private const string SpatialCameraTypeName = "ByteDance.PICO.SpatialAdapter.SpatialCamera, ByteDance.PICO.SpatialAdapter.Runtime";
+    // True only when the user chose Fullspace (asked explicitly, or answered yes to the signal question).
+    private const bool UseUnconstrained = false;
+    private const string ConstrainedConfigPath = "Packages/com.bytedance.pico.spatialadapter/Resources/Default Spatial Camera Configuration.asset";
+    private const string UnconstrainedConfigPath = "Packages/com.bytedance.pico.spatialadapter/Resources/Default Unconstrained Spatial Camera Configuration.asset";
+
+    public void Execute(ExecutionResult result)
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        Type cameraType = Type.GetType(SpatialCameraTypeName);
+        if (cameraType == null)
+        {
+            result.LogError("SpatialCamera type not found; check that the Spatial Adapter runtime package is installed.");
+            return;
+        }
+
+        Component camera = null;
+        int count = 0;
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (Component found in root.GetComponentsInChildren(cameraType, true))
+            {
+                camera = found;
+                ++count;
+            }
+        }
+
+        if (count != 1)
+        {
+            result.LogError("Expected exactly one SpatialCamera in {0}, found {1}; use spatialadapter-scene-setup first.", scene.name, count);
+            return;
+        }
+
+        string path = UseUnconstrained ? UnconstrainedConfigPath : ConstrainedConfigPath;
+        string expectedMode = UseUnconstrained ? "Unconstrained" : "Constrained";
+        UnityEngine.Object config = AssetDatabase.LoadMainAssetAtPath(path);
+        SerializedProperty mode = config != null ? new SerializedObject(config).FindProperty("mode") : null;
+        if (mode == null || mode.enumNames[mode.enumValueIndex] != expectedMode)
+        {
+            result.LogError("{0} is missing or does not use {1} mode; configuration not assigned.", path, expectedMode);
+            return;
+        }
+
+        SerializedObject serializedCamera = new SerializedObject(camera);
+        SerializedProperty output = serializedCamera.FindProperty("OutputConfiguration");
+        UnityEngine.Object previous = output.objectReferenceValue;
+        result.RegisterObjectModification(camera);
+        output.objectReferenceValue = config;
+        serializedCamera.ApplyModifiedProperties();
+        EditorSceneManager.MarkSceneDirty(scene);
+        result.Log("{0}: OutputConfiguration {1} -> {2} ({3})", camera.gameObject,
+            previous != null ? previous.name : "none (default)", config.name, expectedMode);
+    }
+}
+```

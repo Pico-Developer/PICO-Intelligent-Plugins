@@ -8,23 +8,22 @@ or configure its wired/wireless connection. An explanation or status request rem
 
 For confirmed `mode=picospatial`, an intent to run the current Unity app on a
 PICO physical device or in an Emulator, or inspect its effect selects
-Play-to-PICO by default. Only an explicit
-application packaging or APK request selects the build workflow. The intent may
+Play-to-PICO by default. Only an explicit application packaging or APK request selects the build workflow. The owning skill is `pico-unity-build`. The intent may
 come from the request or existing context; naming Play-to-PICO, play-2-pico or
 this skill is not required. Do not ask the user to choose preview versus APK
 when this default applies.
 
-| Request in a confirmed picospatial project                           | Route                                        |
-| -------------------------------------------------------------------- | -------------------------------------------- |
-| Run it on a PICO physical device and inspect the result              | Play-to-PICO                                 |
-| Run it in the emulator and inspect the result                        | Play-to-PICO                                 |
-| The changes are ready; preview them in the emulator                  | Play-to-PICO                                 |
-| Run it — previous context targets Emulator preview                   | Play-to-PICO                                 |
-| Do not package the app or produce an APK; preview it in the emulator | Play-to-PICO                                 |
-| Build an APK and install it in the emulator for testing              | Explicit application build and install       |
-| Install and launch this existing APK                                 | Existing APK operation; no application build |
-| Explain emulator preview without running anything                    | Read-only explanation                        |
-| Start only the emulator without running the project                  | Emulator management                          |
+| Request in a confirmed picospatial project                           | Route                                          |
+| -------------------------------------------------------------------- | ---------------------------------------------- |
+| Run it on a PICO physical device and inspect the result              | Play-to-PICO                                   |
+| Run it in the emulator and inspect the result                        | Play-to-PICO                                   |
+| The changes are ready; preview them in the emulator                  | Play-to-PICO                                   |
+| Run it — previous context targets Emulator preview                   | Play-to-PICO                                   |
+| Do not package the app or produce an APK; preview it in the emulator | Play-to-PICO                                   |
+| Build an APK and install it in the emulator for testing              | `pico-unity-build`, then `pico-emulator-usage` |
+| Install and launch this existing APK                                 | Existing APK operation; no application build   |
+| Explain emulator preview without running anything                    | Read-only explanation                          |
+| Start only the emulator without running the project                  | Emulator management                            |
 
 An APK mentioned as existing input or a negated request does not imply building
 the Unity application. SpatialAdapterServer.apk installation is a preview

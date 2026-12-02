@@ -1,0 +1,241 @@
+<!-- @dsCard group="Overlay" height=360 subtitle="Anchored commands" -->
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_arrow_right":"../../assets/icons/svg/arrows/ic_arrow_right.svg","ic_document":"../../assets/icons/svg/forms/ic_document.svg","ic_clock":"../../assets/icons/svg/objects/ic_clock.svg","ic_image_fill":"../../assets/icons/svg/media/ic_image_fill.svg","ic_folder":"../../assets/icons/svg/objects/ic_folder.svg","ic_folder_star":"../../assets/icons/svg/objects/ic_folder_star.svg","ic_calendar":"../../assets/icons/svg/objects/ic_calendar.svg","ic_mountain":"../../assets/icons/svg/media/ic_mountain.svg","ic_footprints":"../../assets/icons/svg/objects/ic_footprints.svg","ic_droplets":"../../assets/icons/svg/weather/ic_droplets.svg","ic_check":"../../assets/icons/svg/editing/ic_check.svg"}}</script>
+  <style>
+    .schedule { display:flex; align-items:center; justify-content:space-between; gap:24px; max-width:400px; padding:20px; border-radius:16px; background:#F9ECD9 }
+    .date-menu::part(surface) { background-color:#F8E8D2; background-image:none }
+    .style-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1240px }
+    .print-card { padding:16px;background:#302E30;color:#F6F0E6;border-radius:16px }
+    .proof { display:block;width:100%;height:120px;object-fit:cover;box-sizing:border-box;border:6px solid #EEE9DC }
+    .print-controls { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px }
+    .print-menu::part(surface) { background:#322E32 }
+    .examples { display:flex; flex-wrap:wrap; align-items:flex-start; gap:16px 32px }
+    .map-card { display:flex; align-items:center; gap:16px; max-width:400px; padding:16px; border-radius:16px; background:#243D38 }
+    .map-card sui-button { margin-inline-start:auto }
+    .map-card svg { width:88px; height:64px; border-radius:6px }
+    .map-menu::part(surface) { background:#263F39 }
+  </style>
+</head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>Menu</span><a href="README.md">Guidelines</a></nav>
+<header class="preview-intro"><h1>Menu</h1></header>
+<main class="sui-stage">
+  <h2>Basic usage</h2>
+  <div class="examples">
+    <section><h3>Commands</h3><sui-button id="menu-t" action="openSort" aria-controls="menu-m"><sui-text id="menu-t-label" text="Sort by name"></sui-text></sui-button></section>
+    <section><h3>With a subtitle</h3><sui-button id="quality" action="openQuality" aria-controls="quality-menu"><sui-text id="quality-label" text="Image quality"></sui-text></sui-button></section>
+    <section><h3>Two submenus</h3><sui-button id="move" action="openMove" aria-controls="move-menu"><sui-text id="move-label" text="File actions"></sui-text></sui-button></section>
+  </div>
+  <sui-menu id="menu-m" for="menu-t" hidden>
+    <sui-menu-item slot="content" action="sortByName">
+      <sui-icon slot="leading-icon" name="ic_document" size="20"></sui-icon>
+      <sui-text slot="title" text="Name"></sui-text>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="sortByDate">
+      <sui-icon slot="leading-icon" name="ic_clock" size="20"></sui-icon>
+      <sui-text slot="title" text="Modified date"></sui-text>
+    </sui-menu-item>
+  </sui-menu>
+  <sui-menu id="quality-menu" for="quality" hidden>
+    <sui-menu-item slot="content" action="original">
+      <sui-icon slot="leading-icon" name="ic_image_fill" size="20"></sui-icon>
+      <sui-text slot="title" text="Original size"></sui-text>
+      <sui-text slot="subtitle" text="Keep full resolution"></sui-text>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="compact">
+      <sui-icon slot="leading-icon" name="ic_image_fill" size="20"></sui-icon>
+      <sui-text slot="title" text="Compact"></sui-text>
+      <sui-text slot="subtitle" text="Reduce file size"></sui-text>
+    </sui-menu-item>
+  </sui-menu>
+  <sui-menu id="move-menu" for="move" hidden>
+    <sui-menu-item slot="content" action="openFolders" id="folders" aria-controls="folder-menu">
+      <sui-icon slot="leading-icon" name="ic_folder" size="20"></sui-icon>
+      <sui-text slot="title" text="Move to"></sui-text>
+      <sui-icon slot="trailing-icon" name="ic_arrow_right" size="20"></sui-icon>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="openLabels" id="labels" aria-controls="label-menu">
+      <sui-icon slot="leading-icon" name="ic_document" size="20"></sui-icon>
+      <sui-text slot="title" text="Label as"></sui-text>
+      <sui-icon slot="trailing-icon" name="ic_arrow_right" size="20"></sui-icon>
+    </sui-menu-item>
+  </sui-menu>
+  <!-- Move to (folders) owns this submenu. -->
+  <sui-sub-menu id="folder-menu" for="folders" offset-x="8" hidden>
+    <sui-menu-item slot="content" action="toInbox">
+      <sui-icon slot="leading-icon" name="ic_folder" size="20"></sui-icon>
+      <sui-text slot="title" text="Inbox"></sui-text>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="toArchive">
+      <sui-icon slot="leading-icon" name="ic_folder_star" size="20"></sui-icon>
+      <sui-text slot="title" text="Archive"></sui-text>
+    </sui-menu-item>
+  </sui-sub-menu>
+  <!-- Label as (labels) owns this submenu. -->
+  <sui-sub-menu id="label-menu" for="labels" offset-x="8" hidden>
+    <sui-menu-item slot="content" action="labelDraft">
+      <sui-text slot="title" text="Draft"></sui-text>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="labelFinal">
+      <sui-text slot="title" text="Final"></sui-text>
+    </sui-menu-item>
+  </sui-sub-menu>
+  <h2 id="warm-style">Style adaptation</h2>
+  <div class="style-grid"><div>
+  <h3>Schedule</h3>
+  <section class="schedule">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <sui-text text="Print review" text-style="titleMedium" color="#40271E"></sui-text>
+      <sui-text id="meeting-date" text="Friday · 14:00" color="#6C5041"></sui-text>
+    </div>
+    <sui-button id="event-more" size="small" action="openEventMenu" aria-controls="warm-surface" container-color="#714631" content-color="#FFFFFF"><sui-text text="Change day"></sui-text></sui-button>
+  </section>
+  <sui-menu id="warm-surface" class="date-menu" for="event-more" hidden>
+    <sui-menu-item slot="content" action="moveToMonday" title-color="#482B1F"><sui-icon slot="leading-icon" name="ic_calendar" size="20" tint="#714631"></sui-icon><sui-text slot="title" text="Monday"></sui-text></sui-menu-item>
+    <sui-menu-item slot="content" action="moveToFriday" title-color="#482B1F"><sui-icon slot="leading-icon" name="ic_calendar" size="20" tint="#714631"></sui-icon><sui-text slot="title" text="Friday"></sui-text></sui-menu-item>
+  </sui-menu>
+  </div><div>
+  <h3>Field atlas</h3>
+  <section class="map-card">
+    <svg viewBox="0 0 88 64" role="img" aria-label="Active map layer">
+      <rect width="88" height="64" fill="#DBE8CC"/>
+      <image id="terrain-view" href="../IconButton/contours.svg" width="88" height="64" preserveAspectRatio="xMidYMid slice"/>
+      <path id="trails-view" visibility="hidden" d="M-3 56L22 43 28 21 42 30 60 11 89 7" fill="none" stroke="#9A512D" stroke-width="3" stroke-dasharray="5 2"/>
+      <path id="water-view" visibility="hidden" d="M-4 14Q18 8 30 32T58 41 91 55" fill="none" stroke="#448D9E" stroke-width="5"/>
+    </svg>
+    <sui-text id="layer-label" text="Terrain" text-style="titleMedium" color="#ECF4DF"></sui-text>
+    <sui-button id="layers" action="openLayers" aria-controls="layer-menu" size="small" container-color="#DAE8B9" content-color="#25382B"><sui-text text="Layers"></sui-text></sui-button>
+  </section>
+  <sui-menu id="layer-menu" class="map-menu" surface-image="atlas-relief.svg" surface-image-fit="cover" surface-image-opacity="0.44" for="layers" hidden>
+    <sui-menu-item slot="content" action="terrain" title-color="#F1F5E9" container-color="#506B56" data-current>
+      <sui-icon slot="leading-icon" name="ic_mountain" size="20" tint="#DCEAB9"></sui-icon>
+      <sui-text slot="title" text="Terrain"></sui-text>
+      <sui-icon slot="trailing-icon" name="ic_check" size="20" tint="#FFFFFF" aria-hidden="true"></sui-icon>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="trails" title-color="#F1F5E9">
+      <sui-icon slot="leading-icon" name="ic_footprints" size="20" tint="#F3C697"></sui-icon>
+      <sui-text slot="title" text="Trails"></sui-text>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="water" title-color="#F1F5E9">
+      <sui-icon slot="leading-icon" name="ic_droplets" size="20" tint="#96E0EB"></sui-icon>
+      <sui-text slot="title" text="Water"></sui-text>
+    </sui-menu-item>
+  </sui-menu>
+  </div><div>
+  <h3>Darkroom</h3>
+  <section class="print-card">
+    <img id="print-proof" class="proof" src="print-silver.webp" alt="Boardwalk print in neutral silver">
+    <div class="print-controls">
+      <sui-text id="print-label" text="Neutral silver" text-style="titleMedium" color="#F6F0E6"></sui-text>
+      <sui-button id="tones" action="openTones" aria-controls="print-menu" size="small" container-color="#F2DBBD" content-color="#302524"><sui-text text="Print tone"></sui-text></sui-button>
+    </div>
+  </section>
+  <sui-menu id="print-menu" class="print-menu" for="tones" hidden>
+    <sui-menu-item slot="content" action="silver" title-color="#F6F0E6" data-current container-color="#514549">
+      <img slot="leading-icon" src="print-silver.webp" width="48" height="32" alt="">
+      <sui-text slot="title" text="Neutral silver"></sui-text>
+      <sui-icon slot="trailing-icon" name="ic_check" size="20" tint="#FFFFFF" aria-hidden="true"></sui-icon>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="selenium" title-color="#F6F0E6">
+      <img slot="leading-icon" src="print-selenium.webp" width="48" height="32" alt="">
+      <sui-text slot="title" text="Warm selenium"></sui-text>
+    </sui-menu-item>
+    <sui-menu-item slot="content" action="cyan" title-color="#F6F0E6">
+      <img slot="leading-icon" src="print-cyan.webp" width="48" height="32" alt="">
+      <sui-text slot="title" text="Cool cyan"></sui-text>
+    </sui-menu-item>
+  </sui-menu>
+  </div></div>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const sortMenu = byId('menu-m'), eventMenu = byId('warm-surface');
+  function show(menu, visible) {
+    menu.hidden = !visible;
+    const trigger = byId(menu.getAttribute('for'));
+    trigger.setAttribute('aria-expanded', String(visible));
+    if (visible) (menu.querySelector('[data-current]') || menu.querySelector('sui-menu-item[action]')).shadowRoot.querySelector('[part=root]').focus();
+  }
+  function close(menu, focus = true) {
+    for (const child of document.querySelectorAll('sui-sub-menu')) {
+      if (menu.contains(byId(child.getAttribute('for')))) show(child, false);
+    }
+    show(menu, false);
+    if (focus) byId(menu.getAttribute('for')).shadowRoot.querySelector('[part=root]').focus();
+  }
+  function toggleFileSubmenu(ownerId) {
+    const owner = byId(ownerId);
+    const target = byId(owner.getAttribute('aria-controls'));
+    for (const sibling of owner.parentElement.querySelectorAll('sui-menu-item[aria-controls]')) {
+      if (sibling !== owner) show(byId(sibling.getAttribute('aria-controls')), false);
+    }
+    show(target, target.hidden);
+  }
+  function sort(label) { byId('menu-t-label').setAttribute('text', label); close(sortMenu); }
+  function move(day) { byId('meeting-date').setAttribute('text', day + ' · 14:00'); close(eventMenu); }
+  function finish(trigger, menu, label) {
+    byId(trigger + '-label').setAttribute('text', label);
+    close(byId(menu));
+  }
+  function setLayer(key, label) {
+    for (const layer of ['terrain', 'trails', 'water']) {
+      byId(layer + '-view').setAttribute('visibility', key === layer ? 'visible' : 'hidden');
+    }
+    byId('layer-label').setAttribute('text', label);
+    choose(byId('layer-menu'), key, '#506B56');
+  }
+  function choose(menu, key, fill) {
+    const current = menu.querySelector('[data-current]');
+    const next = menu.querySelector('[action="' + key + '"]');
+    current.removeAttribute('data-current');
+    current.removeAttribute('container-color');
+    next.append(current.querySelector('[slot="trailing-icon"]'));
+    next.setAttribute('data-current', '');
+    next.setAttribute('container-color', fill);
+    close(menu);
+  }
+  function setTone(key) {
+    const menu = byId('print-menu'), item = menu.querySelector('[action="' + key + '"]');
+    const name = item.querySelector('[slot=title]').getAttribute('text');
+    byId('print-label').setAttribute('text', name);
+    byId('print-proof').src = item.querySelector('img').src;
+    byId('print-proof').alt = 'Boardwalk print in ' + name.toLowerCase();
+    choose(menu, key, '#514549');
+  }
+  const actions = {
+    openQuality: () => show(byId('quality-menu'), byId('quality-menu').hidden),
+    original: () => finish('quality', 'quality-menu', 'Original size'),
+    compact: () => finish('quality', 'quality-menu', 'Compact'),
+    openMove: () => byId('move-menu').hidden ? show(byId('move-menu'), true) : close(byId('move-menu')),
+    openFolders: () => toggleFileSubmenu('folders'),
+    openLabels: () => toggleFileSubmenu('labels'),
+    labelDraft: () => finish('move', 'move-menu', 'Labeled Draft'),
+    labelFinal: () => finish('move', 'move-menu', 'Labeled Final'),
+    toInbox: () => finish('move', 'move-menu', 'File in Inbox'),
+    toArchive: () => finish('move', 'move-menu', 'File in Archive'),
+    openLayers: () => show(byId('layer-menu'), byId('layer-menu').hidden),
+    terrain: () => setLayer('terrain', 'Terrain'),
+    trails: () => setLayer('trails', 'Trails'),
+    water: () => setLayer('water', 'Water'),
+    openSort: () => show(sortMenu, sortMenu.hidden),
+    sortByName: () => sort('Sort by name'),
+    sortByDate: () => sort('Sort by date'),
+    openEventMenu: () => eventMenu.hidden ? show(eventMenu, true) : close(eventMenu),
+    openTones: () => show(byId('print-menu'), byId('print-menu').hidden),
+    silver: () => setTone('silver'),
+    selenium: () => setTone('selenium'),
+    cyan: () => setTone('cyan'),
+    moveToMonday: () => move('Monday'),
+    moveToFriday: () => move('Friday'),
+  };
+  for (const control of document.querySelectorAll('[action]')) {
+    control.addEventListener('click-action', actions[control.getAttribute('action')]);
+  }
+  for (const menu of document.querySelectorAll('sui-menu,sui-sub-menu')) {
+    menu.addEventListener('dismiss-request', event => close(menu, event.detail.reason === 'escape'));
+  }
+</script></body></html>

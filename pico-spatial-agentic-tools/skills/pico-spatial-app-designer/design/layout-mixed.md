@@ -6,7 +6,6 @@ Use this guide during Explore, after Frame has established the content form, the
 
 Determine:
 
-- The dimensions of the content and, when using Planar or Volume, its window.
 - The arrangement of 2D pages, panels, controls, and 3D subjects.
 - Whether 2D content belongs to the page layout, is an attachment within 3D content, or appears outside an independent window.
 - The scale, placement, alignment, and grouping agreements shared by interface and scene production.
@@ -14,7 +13,7 @@ Determine:
 | Scenario                                                         | What This Guide Covers                                                                                                                                                  |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Models embedded in Planar pages**                              | The model's region within the page and its relationship to information and controls.                                                                                    |
-| **Mixed content in Volume**                                      | Container width, height, and depth based on the model, 2D interface, and required operations.                                                                           |
+| **Mixed content in Volume**                                      | The arrangement of the model, 2D interface, and required operations within the selected container.                                                                      |
 | **3D-only Volume**                                               | Presentation scale, object arrangement, and required space.                                                                                                             |
 | **Independent Planar or Volume windows used within Stage**       | The internal layout of those windows.                                                                                                                                   |
 | **Models and supporting 2D interfaces placed directly in Stage** | Object and panel dimensions, their relative arrangement, and attachment behavior. Stage placement references and environment relationships come from `layout-stage.md`. |
@@ -27,63 +26,7 @@ Explore establishes design agreements. Plan composes Preview and records pending
 
 ## 2. Window and Content Dimensions
 
-Choose dimensions based on what users need to see at the same time. Describe the following separately:
-
-| Object                   | What to Specify                                                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Window, when used**    | Planar width and height, or Volume width, height, and depth. This also applies to independent windows used within Stage.     |
-| **2D regions**           | Target dimensions or proportions for information regions, selectors, and panels.                                             |
-| **Model display region** | The width, height, and depth reserved for the model, together with fitting requirements.                                     |
-| **3D object**            | Whether actual scale matters and whether the object is shown at original scale, reduced, enlarged, or fitted proportionally. |
-| **Space for operations** | Required rotation, movement, scaling, expansion, or animation, and the space to reserve for them.                            |
-
-Model dimensions, presentation scale, panel dimensions, units, and space for operations apply to both window content and content placed directly in Stage. Page-region constraints apply to Planar; Volume reference sizes and box-shaped space budgets apply to Volume.
-
-When Stage uses an independent Volume window, specify both the window's width, height, and depth and the dimensions of its contents. When models and panels are placed directly in Stage, specify their own dimensions, separation, and positions; there is no Volume container size to set. Their combined spatial footprint helps arrange them relative to other scene content and does not define a clipping box.
-
-### Models Embedded in Pages
-
-Allocate the model region from the page layout before deciding how the model fits:
-
-- A detail page may provide a large, dedicated preview region.
-- A model within an article or card takes its dimensions from that local region.
-- The model's shape, proportions, and intended viewing direction influence the allocation.
-- Preserve object proportions when appearance or dimensions matter.
-- Planar uses the system default depth. Consider that boundary when planning the model presentation and required operations.
-
-Embedded models do not need to use the reference dimensions for standalone Volume windows.
-
-### Standalone Volume
-
-The subject, any 2D content inside the container, and required operations jointly determine the window dimensions.
-
-| Reference Size, Width × Height × Depth | Possible Starting Use                                                 |
-| -------------------------------------- | --------------------------------------------------------------------- |
-| **0.6 × 0.6 × 0.6 m**                  | A compact single-object display with little internal 2D content.      |
-| **1.0 × 1.0 × 1.0 m**                  | A subject display with space reserved for viewing and manipulation.   |
-| **1.2 × 0.8 × 0.8 m**                  | A subject displayed beside an internal information or settings panel. |
-
-The SDK contains a configuration example using a 0.6 m cube. The other dimensions are candidate design values for this guide. None are mandatory size classes, minimum sizes, SDK limits, or sizes validated for every object and interaction.
-
-Use other dimensions when appropriate:
-
-- Tall, narrow objects may need a taller, narrower volume.
-- Objects that expand horizontally may need more width.
-- A settings panel displayed beside the subject needs its own allocation.
-- When comparing actual object sizes, specify whether the objects share a common presentation scale.
-- Actual-size presentations should follow the object's dimensions and the task requirements.
-
-Container dimensions, object dimensions, and reserved space are separate decisions. Do not assume that the model should fill the entire container.
-
-### Dimensions and Units
-
-- Use `dp` primarily for 2D windows, page regions, and ordinary panels.
-- Describe an embedded model's 2D footprint in `dp` or as a proportion of its region.
-- Volume dimensions may use `dp`; use meters when the design needs an explicit physical extent.
-- Use meters for 3D asset dimensions and position agreements, and identify the reference object or coordinate space.
-- Keep one authoritative unit for each dimension instead of maintaining two potentially inconsistent values.
-
-The SDK's `WindowContainerSize` accepts both `Dp` and physical dimensions with a `LengthUnit`. Attachment sizing through `panelSize` also supports `dp` and meters. Plan uses the current UI context's conversion facilities when coordinating units; do not prescribe a universal fixed `dp`-to-meter ratio.
+Read the [3D model sizing guide](sizing-3d-model.md) to determine model dimensions, presentation scale, reserved space, and units before arranging the content. Use the [Volume sizing guide](sizing-volume.md) for Volume window dimensions and the [Planar sizing guide](sizing-planar.md) for 2D window and page/panel dimension targets. Keep the chosen values in the shared design record.
 
 ## 3. Layouts for Models Embedded in Pages
 
@@ -128,7 +71,7 @@ Patterns can be combined. Specify actual content, such as “Expand, Reset, and 
 
 ### Decide Where the 2D Content Belongs
 
-Volume does not require a Subwindow. Choose ordinary layout, a window companion, or a scene attachment according to the content relationship. These approaches can be combined:
+In Explore, choose where each group of supporting 2D content belongs. Choose `AttachmentPanel` for content positioned in the scene, `Subwindow` for an independent companion beside the Volume, or ordinary layout for content arranged together with the model inside the window. These approaches can be combined.
 
 ```text
 Volume window
@@ -142,7 +85,9 @@ Volume window
 
 For equipment inspection, parameters can sit directly beside the model region in ordinary layout, or in a separate Subwindow. A temperature label placed above a sensor in the scene uses AttachmentPanel with an explicit spatial position or entity relationship. SpatialView hosts that scene; it is not necessarily a visible frame. An attachment need not rotate with the model: specify which group or part owns it and which transforms it follows.
 
-AttachmentPanel is transparent by default. For an information or operation panel, explicitly add a Regular glass backing; short readable object labels may stay transparent. Preserve that choice in Preview and handoff. See [AttachmentPanel](design-reference/components/AttachmentPanel/README.md) and [Subwindow](design-reference/components/Subwindow/README.md#beside-a-volume-window).
+Record the chosen host and any established visual requirements for each group. Plan carries those
+decisions into Preview and applies the [Volume 2D background rules](design-reference/general-rules.md#backgrounds-for-volume-2d-content).
+For scene attachments, use the [AttachmentPanel appearance guidance](design-reference/components/AttachmentPanel/README.md#transparent-default-and-recommended-background).
 
 Similar-looking arrangements can use different hosting approaches:
 
@@ -193,25 +138,17 @@ Use `layout-2d.md` for the attachment's internal lists, groups, and controls.
 
 ### Allocate Space According to the Hosting Approach
 
-- Models, 2D attachments, and panels inside Volume share its available space.
-- An attachment placed beside a model should not automatically be treated as content outside the window.
-- Arrange interfaces outside the main window separately, with their own dimensions and positions.
-- An embedded model region must accommodate both the model and its internal attachments.
-- These window-boundary rules still apply to independent Planar and Volume windows used within Stage. For content placed directly in Stage, allocate room for the objects, attachments, separation, and required operations without imposing a Volume box around them.
-
-Consider placement, orientation, and required operations as well as dimensions. If the model already fills a Volume, adding a panel beside it requires revisiting the allocation, presentation scale, or container dimensions.
-
-Explore specifies reserved space and boundary requirements. After assets, panels, and interactions are implemented, Compose App verifies native clipping, occlusion, and usability; Plan checks only what its Preview actually simulates.
+Apply the [host container boundaries](sizing-3d-model.md#52-host-container-boundaries) to the chosen model and panel arrangement.
 
 ## 5. Examples and Required Outputs
 
-The following examples illustrate the structure of a design record. Their dimensions and content serve their particular scenarios and are not universal requirements.
+The following examples illustrate layout and the structure of a design record. Use the sizing guides for dimensions and numerical examples.
 
 ### Example A: A Furniture Detail Page in Planar
 
 ```text
 Container
-└─ Planar, 1280 × 720 dp
+└─ Planar, using the selected 2D window dimensions
 
 Page layout
 ├─ Top: Back control and product title
@@ -222,7 +159,7 @@ Page layout
 └─ Model preview region on the right
    ├─ Displays the current product
    ├─ Receives the main preview allocation
-   └─ Fits the model proportionally, accounting for Planar's default depth
+   └─ Uses the model fitting and depth requirements from the sizing record
 
 Presentation behavior
 ├─ Long information scrolls independently on the left
@@ -235,14 +172,16 @@ For the actual design, also specify the model region's dimensions or proportions
 
 ### Example B: A Model and Internal Parameter Panel in Volume
 
+Record the container, model region, and panel dimensions for this arrangement using the [host container boundaries](sizing-3d-model.md#52-host-container-boundaries), [Volume sizing guide](sizing-volume.md), and [Planar sizing guide](sizing-planar.md).
+
 ```text
 Container
-└─ Volume, 1.2 × 0.8 × 0.8 m
+└─ Volume, using the recorded dimensions
 
 Space allocation
-├─ Model region: reserve 0.6 × 0.6 × 0.6 m
-├─ Parameter panel on the right: target width 0.35 m, height 0.5 m
-└─ Remaining space accommodates separation and boundary clearance
+├─ Model region on the left
+├─ Parameter panel on the right
+└─ Separation and boundary clearance from the sizing budget
 
 Model
 ├─ Occupies the model region on the left
@@ -262,8 +201,6 @@ Content relationships
 └─ Reset restores the model's default pose
 ```
 
-The model region is a reserved space, not a requirement for the asset to fill that entire volume. Final fitting and interaction ranges are resolved during production.
-
 ### What Explore Delivers
 
 Record the applicable information in the existing design record. A fixed task table for every page is not required.
@@ -279,4 +216,4 @@ Record the applicable information in the existing design record. A fixed task ta
 
 Keep one shared design record. When using Stage, determine scene resources through `layout-stage.md` and add the relevant dimensions and interface relationships from this guide without duplicating the inventory.
 
-Plan composes the interface Preview and model placeholders using the shared dimensions, placement and identifiers. Record pending 3D objects, attachment locations and capabilities for Write Spec. Compose App invokes Editor to produce missing resources and verifies the integrated presentation.
+Plan composes the interface Preview and model placeholders using the shared dimensions, placement and identifiers. Record pending 3D objects, attachment locations and capabilities in the Preview scene notes and functional handoff. Compose App invokes Editor to produce missing resources and verifies the integrated presentation.

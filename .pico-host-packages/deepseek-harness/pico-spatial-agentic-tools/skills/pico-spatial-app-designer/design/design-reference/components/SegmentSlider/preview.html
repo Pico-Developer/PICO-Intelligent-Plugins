@@ -1,0 +1,69 @@
+<!-- @dsCard group="Selection" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SegmentSlider · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .basic-examples{display:flex;flex-wrap:wrap;gap:32px}
+    .basic-examples article{width:320px;max-width:100%;display:grid;align-content:start;gap:10px}
+    .heading,.labels{display:flex;align-items:center;justify-content:space-between}
+    .labels{margin-inline:16px;font-size:13px}
+    .labels span{width:0;display:flex;justify-content:center;white-space:nowrap}
+    .reader{box-sizing:border-box;width:380px;max-width:100%;padding:24px;background:#F7EEDD;color:#372C26;border-radius:16px}
+    .reader h3{font:600 24px/1.2 Georgia,serif;margin:0 0 12px}
+    .passage{font:18px/1.45 Georgia,serif;margin:0 0 20px}
+    .settings{display:grid;gap:10px;border-top:1px solid #CFBFA6;padding-top:14px}
+    .settings output{color:#85422F}
+  </style>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>SegmentSlider</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>SegmentSlider</h1></header>
+  <section class="example">
+    <h2>Basic usage</h2>
+    <div class="basic-examples">
+      <article>
+        <div class="heading"><strong>4 segments · 5 positions</strong><output id="position-value" for="positions">Step 2</output></div>
+        <sui-segment-slider id="positions" initial-step="2" segment-count="4" action="showPosition" semantic-label="Position"></sui-segment-slider>
+        <div class="labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      </article>
+      <article>
+        <strong>Disabled</strong>
+        <sui-segment-slider id="disabled-position" initial-step="2" segment-count="4" disabled semantic-label="Unavailable position"></sui-segment-slider>
+        <div class="labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      </article>
+    </div>
+  </section>
+  <section class="example">
+    <h2>Style adaptation · Reader</h2>
+    <article class="reader">
+      <h3>The tide book</h3>
+      <p class="passage" id="passage">By morning the tide had erased our footprints. A line of shells marked the way back to the dunes.</p>
+      <div class="settings">
+        <div class="heading"><strong>Text size</strong><output id="size-name" for="reader-size">Standard</output></div>
+        <sui-segment-slider id="reader-size" initial-step="1" segment-count="3" action="setTextSize" style="width:100%"
+          track-color="#DFCEB5" segment-dot-color="#786047" thumb-color="#934C32" thumb-high-color="#6E3424" semantic-label="Text size"></sui-segment-slider>
+        <div class="labels" id="size-labels"><span>Small</span><span>Standard</span><span>Large</span><span>XL</span></div>
+      </div>
+    </article>
+  </section>
+  <script>
+    function showPosition(event) {
+      document.getElementById('position-value').textContent = 'Step ' + event.detail.step;
+    }
+    function setTextSize(event) {
+      const step = event.detail.step;
+      const sizes = [15, 18, 22, 28];
+      document.getElementById('passage').style.fontSize = sizes[step] + 'px';
+      document.getElementById('size-name').textContent = document.getElementById('size-labels').children[step].textContent;
+    }
+    document.getElementById('positions').addEventListener('step-change', showPosition);
+    document.getElementById('reader-size').addEventListener('step-change', setTextSize);
+  </script>
+</body>
+</html>

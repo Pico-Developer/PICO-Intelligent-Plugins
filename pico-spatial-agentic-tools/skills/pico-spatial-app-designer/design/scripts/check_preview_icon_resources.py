@@ -168,7 +168,7 @@ def check_preview(preview):
                     add(node, slot + "-icon")
         if tag in {"sui-circular-progress", "sui-symbolic-circular-progress"}:
             add(node, "symbol")
-        if tag in {"sui-segment-control", "sui-side-navigation", "sui-tab-bar"}:
+        if tag in {"sui-segment-control", "sui-side-navigation"}:
             for name in (attrs.get("icons") or "").split(","):
                 if name.strip():
                     refs.append((node, "icons", name.strip(), "name"))

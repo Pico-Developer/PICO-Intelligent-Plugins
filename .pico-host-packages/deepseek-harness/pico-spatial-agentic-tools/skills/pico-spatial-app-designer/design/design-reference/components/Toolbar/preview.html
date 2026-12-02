@@ -1,0 +1,491 @@
+<!-- @dsCard group="Navigation" height=600 subtitle="Task controls and shared backgrounds" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toolbar · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    body{background:#f4f2ef;color:#20201f;padding-bottom:24px}
+    .preview-nav{background:#faf9f7;border-color:#dedbd7}
+    .preview-intro{max-width:1040px;margin:auto;padding:24px 32px 16px}
+    .preview-intro h1{font-size:30px}
+    .example-index{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:14px}
+    .example-index a{color:#4a4037;text-decoration:underline;text-underline-offset:4px}
+    .example-section{max-width:1040px;margin:36px auto 0;padding:0 24px}
+    .example-section>h2{margin:0 0 14px;font-size:22px;letter-spacing:-.02em}
+    .example-section>h3{margin:24px 0 10px;font-size:16px}
+    .example-section>.scene{margin:0}
+    .default-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+    .default-sample{margin:0;min-width:0;padding:14px 16px 22px;background:#e6e3de;border:1px solid #d6d1ca;border-radius:14px}
+    .default-sample figcaption{font-size:14px;font-weight:600;margin-bottom:12px}
+    .default-surface{display:flex;justify-content:center;padding:4px 0}
+    .default-track{margin:8px 0 0;color:#605b55;text-align:center;font-size:12px}
+    .scene{position:relative;max-width:1040px;margin:auto;overflow:auto;border-radius:24px;background:radial-gradient(ellipse at 15% 10%,#e4ddd4 0,transparent 50%),linear-gradient(120deg,#bbb6af,#c8beb1 58%,#aaa7a1);padding:32px 48px 76px;min-height:482px}
+    .scene[hidden], [hidden]{display:none!important}
+    .scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(95deg,transparent 15%,#ffffff22 15.3%,transparent 16%,transparent 78%,#6b635012 78.3%,transparent 79%)}
+    .window{position:relative;width:100%;min-width:760px;height:360px;border-radius:32px;background:rgba(215,212,208,.72);box-shadow:inset 0 0 0 1px #ffffff57;backdrop-filter:blur(24px);overflow:hidden}
+    .window-head{display:flex;justify-content:space-between;align-items:center;padding:22px 28px 14px;gap:16px}
+    .window-head h2{font-size:19px;line-height:26px;margin:0}
+    .window-head p{font-size:12px;color:#5d5955;margin:3px 0 0}
+    .live{display:flex;gap:7px;align-items:center;font-size:12px;color:#494e44}
+    .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#4d7740}
+    .members{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 28px}
+    .member{height:220px;border-radius:22px;background:#9eae9f55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+    .member:nth-child(2){background:#b4a2b155}.member:nth-child(3){background:#a1acbc55}
+    .avatar{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:#e4eadb;color:#405c47;font-size:34px;font-weight:600;box-shadow:0 16px 28px #354a3a12}
+    .member:nth-child(2) .avatar{background:#e5dbe7;color:#68566e}.member:nth-child(3) .avatar{background:#dae3eb;color:#435f76}
+    .member-label{display:flex;align-items:center;gap:6px;font-size:13px}
+    .controls,.mic-group,.now-playing{display:flex;align-items:center;gap:4px}
+    .mic-group{gap:0;background:rgba(61,61,61,.08);border-radius:30px}
+    .divider{width:1px;height:24px;background:#0000001f;margin:0 8px}
+    .scene sui-toolbar{--material-regular:rgba(210,207,204,.84)}
+    .session-details{padding:12px 28px;font-size:14px}
+    .session-details dl{display:grid;grid-template-columns:160px 1fr;gap:12px;margin:20px 0}
+    .session-details dt{color:#625e58}.session-details dd{margin:0}
+    .queue-body{width:min(272px,calc(100vw - 16px));box-sizing:border-box;padding:16px;background:#FFF8EC;color:#492F23;display:flex;flex-direction:column;gap:8px}
+    .queue-body h3{margin:0;font-size:18px}
+    .queue-body p{margin:0 0 8px;color:#625e58;font-size:12px}
+    .queue-body sui-button{display:block;width:100%}
+    .queue-body sui-button::part(root){width:100%;justify-content:flex-start;box-sizing:border-box}
+    .ended{height:270px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px}
+    #music-scene{background:#E6D4BE}
+    #music-host{background:#FFF8EC;color:#492F23}
+    .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:0 28px}
+    .album{margin:0;min-width:0}
+    .cover{position:relative;overflow:hidden;border-radius:18px;height:170px;background:linear-gradient(150deg,#ecb65d,#b25741 48%,#6d5369)}
+    .cover::after{content:"";position:absolute;width:150%;height:100%;left:-20%;top:52%;background:#3e45524d;border-radius:50%;transform:rotate(-18deg);box-shadow:0 -24px 0 #f5d9b34d,0 -47px 0 #eabf6e55}
+    .cover[data-track="1"]{background:linear-gradient(140deg,#c7d9bd,#688c85 52%,#3e5b6a)}
+    .cover[data-track="2"]{background:linear-gradient(140deg,#dfc8cd,#a483a7 50%,#4f5c88)}
+    .album figcaption{margin-top:12px;font-size:13px}.album figcaption span{display:block;color:#625e58;font-size:12px;margin-top:3px}
+    .now-playing{gap:12px;margin-right:20px;min-width:260px}
+    .now-playing .cover{width:64px;height:44px;border-radius:24px;flex:none}
+    .now-playing strong{font-size:15px;white-space:nowrap}
+    .film-stage{border-radius:20px;background:#323236;padding:20px 20px 54px}
+    .film-window{overflow:hidden;border:1px solid #575458;border-radius:18px;background:#181719;color:#f5eee2}
+    .film-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px}
+    .film-heading h3{margin:0;font-size:16px;font-weight:600}
+    .film-heading p{margin:0;color:#c8bdb0;font-size:12px}
+    .film-screen{position:relative;background:#0e0d0e;border-block:1px solid #3a3739;padding:0 12%}
+    .film-still{background:url("film-review-stills.webp") no-repeat;background-size:200% 200%}
+    .film-still[data-frame="0"]{background-position:0 0}
+    .film-still[data-frame="1"]{background-position:100% 0}
+    .film-still[data-frame="2"]{background-position:0 100%}
+    .film-still[data-frame="3"]{background-position:100% 100%}
+    .film-screen .film-still{width:100%;aspect-ratio:16/9}
+    .film-playhead{display:block;width:100%;height:4px;border:0;appearance:none;background:#403b3c}
+    .film-playhead::-webkit-progress-bar{background:#403b3c}
+    .film-playhead::-webkit-progress-value{background:#e8a863}
+    .film-playhead::-moz-progress-bar{background:#e8a863}
+    .film-window footer{display:flex;justify-content:space-between;gap:12px;padding:10px 18px 48px;color:#c8bdb0;font-size:12px}
+    .film-time{font:600 12px/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+    #film-toolbar{color:#f5eee2}
+    .film-panel{
+      --cut:10px;
+      position:relative;isolation:isolate;display:flex;align-items:center;min-width:0;height:64px;padding:5px 7px;
+      background:#716258;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))
+    }
+    .film-panel::before{content:"";position:absolute;z-index:-1;inset:1px;clip-path:inherit;background:#212023}
+    .film-strip{display:flex;gap:3px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#716258 transparent;width:min(582px,calc(100vw - 252px));min-width:0}
+    .film-clip{display:flex;flex:none;align-items:center;gap:7px;height:48px;width:138px;padding:5px;border:1px solid transparent;background:#2b292c;color:inherit;text-align:left;font:inherit}
+    .film-clip .film-still{flex:none;width:48px;aspect-ratio:16/9}
+    .film-clip>span:last-child{min-width:0}
+    .film-clip strong,.film-clip small{display:block;white-space:nowrap}
+    .film-clip strong{overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600}
+    .film-clip small{color:#c8bdb0;margin-top:1px}
+    .film-clip:hover{background:#3c3534}
+    .film-clip[aria-pressed="true"]{border-color:#e8a863;background:#453629}
+    .film-clip:focus-visible{outline:2px solid #f0bd83;outline-offset:-3px}
+    .film-transport{gap:1px}
+    .film-transport .film-time{padding:0 8px;color:#f0bd83}
+    .film-caption{color:#625e58;font-size:13px;margin:10px 0 0}
+    @media(max-width:560px){
+      .example-section{padding:0 16px}
+      .film-stage{padding:12px 8px 46px}
+      .film-screen{padding:0}
+      .film-transport .film-time{padding:0 3px}
+      .film-clip{width:clamp(58px,calc(100vw - 266px),124px);gap:5px}
+      .film-clip .film-still{width:28px}
+    }
+    @media(max-width:350px){.film-clip .film-still{display:none}}
+    @media(max-width:850px){.now-playing{min-width:0;width:160px;margin-right:8px;gap:8px}.now-playing .cover{width:48px}.now-playing strong{overflow:hidden;text-overflow:ellipsis;font-size:13px}.scene{margin:0 16px;padding:24px 20px 76px}.preview-intro{padding-left:24px}.note{margin-left:8px;margin-right:8px}}
+    @media(max-width:640px){.now-playing{width:96px}.now-playing .cover{display:none}}
+  </style>
+<script type="application/json" id="preview-resources">{"icons": {"ic_arrow_down": "../../assets/icons/svg/arrows/ic_arrow_down.svg", "ic_check": "../../assets/icons/svg/editing/ic_check.svg", "ic_cube_fill": "../../assets/icons/svg/media/ic_cube_fill.svg", "ic_ellipsis": "../../assets/icons/svg/interaction/ic_ellipsis.svg", "ic_heart_fill": "../../assets/icons/svg/interaction/ic_heart_fill.svg", "ic_microphone": "../../assets/icons/svg/media/ic_microphone.svg", "ic_microphone_off": "../../assets/icons/svg/media/ic_microphone_off.svg", "ic_player_music": "../../assets/icons/svg/media/ic_player_music.svg", "ic_player_next": "../../assets/icons/svg/media/ic_player_next.svg", "ic_player_pause": "../../assets/icons/svg/media/ic_player_pause.svg", "ic_player_play": "../../assets/icons/svg/media/ic_player_play.svg", "ic_player_previous": "../../assets/icons/svg/media/ic_player_previous.svg", "ic_repeat": "../../assets/icons/svg/media/ic_repeat.svg", "ic_share_screen": "../../assets/icons/svg/media/ic_share_screen.svg", "ic_telephone_3": "../../assets/icons/svg/devices/ic_telephone_3.svg", "ic_volume_loud": "../../assets/icons/svg/media/ic_volume_loud.svg", "ic_volume_slash": "../../assets/icons/svg/media/ic_volume_slash.svg"}}</script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Toolbar</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro">
+    <h1>Toolbar</h1>
+    <nav class="example-index" aria-label="Preview sections">
+      <a href="#default-and-usage">Standard usage</a>
+      <a href="#session-tools">Meeting controls</a>
+      <a href="#music-playback">Music player</a>
+      <a href="#advanced">Advanced customization</a>
+    </nav>
+  </header>
+  <section class="example-section" id="default-and-usage">
+  <h2>Basic usage · Segmented Toolbar</h2>
+  <div class="default-pair">
+    <figure class="default-sample">
+      <figcaption>Single segment</figcaption>
+      <div class="default-surface">
+        <sui-toolbar segmented semantic-label="Single segment playback">
+          <sui-icon-button data-track-offset="-1" size="regular" icon="ic_player_previous" container-color="transparent" content-color="var(--label-primary)" semantic-label="Previous"></sui-icon-button>
+          <sui-toggle-icon-button data-default-play size="regular" icon="ic_player_play" container-color="transparent" content-color="var(--label-primary)" checked-container-color="transparent" semantic-label="Play"></sui-toggle-icon-button>
+          <sui-icon-button data-track-offset="1" size="regular" icon="ic_player_next" container-color="transparent" content-color="var(--label-primary)" semantic-label="Next"></sui-icon-button>
+        </sui-toolbar>
+      </div>
+      <p class="default-track" role="status">Track 1 of 3 · Paused</p>
+    </figure>
+    <figure class="default-sample">
+      <figcaption>Two segments</figcaption>
+      <div class="default-surface">
+        <sui-toolbar segmented semantic-label="Two segment playback">
+          <sui-icon-button data-track-offset="-1" size="regular" icon="ic_player_previous" container-color="transparent" content-color="var(--label-primary)" semantic-label="Previous"></sui-icon-button>
+          <sui-toggle-icon-button data-default-play size="regular" icon="ic_player_play" container-color="transparent" content-color="var(--label-primary)" checked-container-color="transparent" semantic-label="Play"></sui-toggle-icon-button>
+          <sui-icon-button data-track-offset="1" size="regular" icon="ic_player_next" container-color="transparent" content-color="var(--label-primary)" semantic-label="Next"></sui-icon-button>
+          <sui-toggle-icon-button slot="supporting" data-default-mute size="regular" icon="ic_volume_loud" container-color="transparent" content-color="var(--label-primary)" checked-container-color="transparent" semantic-label="Mute"></sui-toggle-icon-button>
+        </sui-toolbar>
+      </div>
+      <p class="default-track" role="status">Track 1 of 3 · Paused</p>
+    </figure>
+  </div>
+  </section>
+  <section id="session-tools" class="example-section">
+  <h2>Scenario · Meeting controls</h2>
+
+  <section class="scene" id="meeting-scene" aria-label="Meeting example">
+    <div class="window" id="meeting-host">
+      <div class="window-head"><div><h2>Design catch-up</h2><p id="meeting-status" role="status">3 participants · Microphone on</p></div><span class="live" id="meeting-live">In session</span></div>
+      <div class="members" id="meeting-members">
+        <div class="member"><div class="avatar">AL</div><div class="member-label"><sui-icon name="ic_microphone" size="14"></sui-icon>Alex · You</div></div>
+        <div class="member"><div class="avatar">JO</div><div class="member-label">Jordan</div></div>
+        <div class="member"><div class="avatar">SA</div><div class="member-label">Sam</div></div>
+      </div>
+      <div class="session-details" id="session-details" hidden><strong>Session details</strong><dl>
+        <dt>Participants</dt><dd>Alex, Jordan and Sam</dd>
+        <dt>Microphone input</dt><dd id="session-input">Built-in microphone</dd>
+        <dt>View</dt><dd id="session-view">Standard</dd>
+        <dt>Screen sharing</dt><dd id="session-share">Off</dd>
+      </dl></div>
+      <div class="ended" id="meeting-ended" hidden><strong>Session ended</strong><sui-button id="meeting-rejoin" size="small"><sui-text text="Rejoin meeting"></sui-text></sui-button></div>
+    </div>
+    <sui-toolbar id="meeting-tools" for="meeting-host" segmented supporting-container-color="var(--semantic-error)" semantic-label="Meeting controls">
+      <div class="mic-group">
+        <sui-toggle-icon-button id="microphone" checked size="regular" icon="ic_microphone" container-color="transparent" content-color="var(--label-primary)" checked-container-color="rgba(255,255,255,.48)" checked-content-color="var(--label-primary)" semantic-label="Microphone"></sui-toggle-icon-button>
+        <sui-icon-button id="meeting-details" size="regular" icon="ic_arrow_down" container-color="transparent" content-color="var(--label-primary)" semantic-label="Microphone input"></sui-icon-button>
+      </div>
+      <sui-toggle-icon-button id="meeting-spatial" size="regular" icon="ic_cube_fill" container-color="transparent" content-color="var(--label-primary)" checked-container-color="rgba(255,255,255,.48)" checked-content-color="var(--label-primary)" semantic-label="Spatial view"></sui-toggle-icon-button>
+      <span class="divider" aria-hidden="true"></span>
+      <sui-toggle-icon-button id="meeting-share" size="regular" icon="ic_share_screen" container-color="transparent" content-color="var(--label-primary)" checked-container-color="rgba(255,255,255,.48)" checked-content-color="var(--label-primary)" semantic-label="Share screen"></sui-toggle-icon-button>
+      <sui-icon-button id="meeting-more" size="regular" icon="ic_ellipsis" container-color="transparent" content-color="var(--label-primary)" semantic-label="More session actions"></sui-icon-button>
+      <sui-icon-button id="meeting-end" slot="supporting" size="regular" icon="ic_telephone_3" container-color="transparent" content-color="var(--label-primary-light)" semantic-label="End session"></sui-icon-button>
+    </sui-toolbar>
+  </section>
+
+  </section>
+
+  <section id="music-playback" class="example-section">
+  <h2>Style adaptation · Music player</h2>
+  <section class="scene" id="music-scene" aria-label="Music example">
+    <div class="window" id="music-host">
+      <div class="window-head"><div><h2>Evening collection</h2><p id="music-status" role="status">Paused · Repeat off</p></div><div class="now-playing"><div class="cover" id="current-cover" data-track="0" aria-hidden="true"></div><strong id="current-track">Shadows wander</strong></div></div>
+      <div class="album-grid">
+        <figure class="album"><div class="cover" data-track="0"></div><figcaption>Shadows wander<span>Amber skies</span></figcaption></figure>
+        <figure class="album"><div class="cover" data-track="1"></div><figcaption>A quieter place<span>Still water</span></figcaption></figure>
+        <figure class="album"><div class="cover" data-track="2"></div><figcaption>Evening walk<span>After hours</span></figcaption></figure>
+      </div>
+    </div>
+    <sui-toolbar id="music-tools" for="music-host" segmented container-color="#F3D2A5" supporting-container-color="#59382B" semantic-label="Playback controls">
+      <sui-icon-button id="track-prev" size="regular" icon="ic_player_previous" container-color="transparent" content-color="#492F23" semantic-label="Previous track"></sui-icon-button>
+      <sui-icon-button id="track-play" size="regular" icon="ic_player_play" container-color="transparent" content-color="#492F23" semantic-label="Play"></sui-icon-button>
+      <sui-icon-button id="track-next" size="regular" icon="ic_player_next" container-color="transparent" content-color="#492F23" semantic-label="Next track"></sui-icon-button>
+      <div slot="supporting" class="controls">
+        <sui-toggle-icon-button id="track-repeat" size="regular" icon="ic_repeat" container-color="transparent" content-color="#FFFFFF" checked-container-color="#F3D2A5" checked-content-color="#492F23" semantic-label="Repeat"></sui-toggle-icon-button>
+        <sui-toggle-icon-button id="track-queue" size="regular" icon="ic_player_music" container-color="transparent" content-color="#FFFFFF" checked-container-color="#F3D2A5" checked-content-color="#492F23" semantic-label="Playback queue" title="Playback queue"></sui-toggle-icon-button>
+        <sui-toggle-icon-button id="track-favorite" checked size="regular" icon="ic_heart_fill" container-color="transparent" content-color="#FFFFFF" checked-container-color="#F3D2A5" checked-content-color="#492F23" semantic-label="Favorite current track"></sui-toggle-icon-button>
+      </div>
+    </sui-toolbar>
+  </section>
+
+  <!-- Keep anchored surfaces outside the clipped/material scene and window containers. -->
+  <sui-menu id="microphone-options" for="meeting-details" semantic-label="Microphone input" hidden>
+    <sui-menu-item id="input-built-in" action="selectBuiltIn" title="Built-in microphone" subtitle="Selected" trailing-icon="ic_check"></sui-menu-item>
+    <sui-menu-item id="input-headset" action="selectHeadset" title="Headset microphone"></sui-menu-item>
+  </sui-menu>
+  <sui-menu id="meeting-options" for="meeting-more" semantic-label="More session actions" hidden>
+    <sui-menu-item id="show-participants" action="showParticipants" title="Show participants"></sui-menu-item>
+    <sui-menu-item id="show-session-details" action="showSessionDetails" title="Show session details"></sui-menu-item>
+  </sui-menu>
+  <sui-spatial-popup id="music-queue" for="track-queue" horizontal-placement="center" vertical-placement="above" offset-y="-16" default-min-width="0" default-min-height="0" corner-radius="16" disable-material-background semantic-label="Playback queue" hidden>
+    <div slot="content" class="queue-body"><h3>Playback queue</h3><p id="queue-status" role="status">Select a track to play.</p><div id="queue-items"></div></div>
+  </sui-spatial-popup>
+
+  </section>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const byId = id => document.getElementById(id);
+      const surfaces = [
+        ['meeting-details', 'microphone-options'],
+        ['meeting-more', 'meeting-options'],
+        ['track-queue', 'music-queue'],
+      ].map(([trigger, surface]) => [byId(trigger), byId(surface)]);
+      const closeSurfaces = () => surfaces.forEach(([, surface]) => { surface.hidden = true; });
+      const openSurface = (surface, open) => {
+        surfaces.forEach(([, other]) => { other.hidden = other !== surface || !open; });
+      };
+      surfaces.forEach(([trigger, surface]) => {
+        trigger.setAttribute('aria-controls', surface.id);
+        trigger.setAttribute('aria-haspopup', surface.localName === 'sui-menu' ? 'menu' : 'dialog');
+        const syncExpanded = () => {
+          const open = !surface.hidden;
+          trigger.setAttribute('aria-expanded', String(open));
+          if (trigger.id === 'track-queue') trigger.toggleAttribute('checked', open);
+          else trigger.setAttribute('container-color', open ? 'rgba(255,255,255,.48)' : 'transparent');
+        };
+        new MutationObserver(syncExpanded).observe(surface, {attributes:true, attributeFilter:['hidden']});
+        syncExpanded();
+        if (trigger.id !== 'track-queue') trigger.addEventListener('click-action', () => openSurface(surface, surface.hidden));
+        if (surface.localName === 'sui-menu') surface.addEventListener('select', () => {
+          surface.hidden = true;
+          trigger.shadowRoot.querySelector('[part="root"]').focus();
+        });
+        surface.addEventListener('dismiss-request', event => {
+          surface.hidden = true;
+          if (event.detail.reason === 'escape' || event.detail.reason === 'select') trigger.shadowRoot.querySelector('[part="root"]').focus();
+        });
+      });
+      let microphoneInput = 'Built-in microphone';
+      let meetingContent = 'participants';
+      const meetingStatus = () => {
+        const microphone = byId('microphone').hasAttribute('checked');
+        byId('microphone').setAttribute('icon', microphone ? 'ic_microphone' : 'ic_microphone_off');
+        byId('meeting-status').textContent = '3 participants · ' + microphoneInput + ' · ' + (microphone ? 'On' : 'Muted');
+        byId('session-input').textContent = microphoneInput;
+        byId('session-view').textContent = byId('meeting-spatial').hasAttribute('checked') ? 'Spatial' : 'Standard';
+        byId('session-share').textContent = byId('meeting-share').hasAttribute('checked') ? 'On' : 'Off';
+      };
+      ['microphone', 'meeting-spatial', 'meeting-share'].forEach(id => byId(id).addEventListener('checked-change', meetingStatus));
+      const inputItems = [byId('input-built-in'), byId('input-headset')];
+      inputItems.forEach(item => item.addEventListener('select', () => {
+        microphoneInput = item.getAttribute('title');
+        inputItems.forEach(other => {
+          if (other === item) { other.setAttribute('subtitle', 'Selected'); other.setAttribute('trailing-icon', 'sheet_selected'); }
+          else { other.removeAttribute('subtitle'); other.removeAttribute('trailing-icon'); }
+        });
+        meetingStatus();
+      }));
+      const showMeetingContent = content => {
+        meetingContent = content;
+        byId('meeting-members').hidden = content !== 'participants';
+        byId('session-details').hidden = content !== 'details';
+      };
+      byId('show-participants').addEventListener('select', () => showMeetingContent('participants'));
+      byId('show-session-details').addEventListener('select', () => showMeetingContent('details'));
+      meetingStatus();
+      const endMeeting = ended => {
+        byId('meeting-tools').toggleAttribute('hidden', ended);
+        byId('meeting-members').hidden = ended || meetingContent !== 'participants';
+        byId('session-details').hidden = ended || meetingContent !== 'details';
+        byId('meeting-live').hidden = ended;
+        byId('meeting-ended').hidden = !ended;
+        closeSurfaces();
+        if (ended) byId('meeting-status').textContent = 'You left the session';
+        else meetingStatus();
+      };
+      byId('meeting-end').addEventListener('click-action', () => endMeeting(true));
+      byId('meeting-rejoin').addEventListener('click-action', () => endMeeting(false));
+      let track = 0, playing = false;
+      const tracks = ['Shadows wander', 'A quieter place', 'Evening walk'];
+      const favorites = [true, false, false];
+      const queueButtons = tracks.map((title, index) => {
+        const button = document.createElement('sui-button');
+        const label = document.createElement('sui-text');
+        label.setAttribute('text', title);
+        const icon = document.createElement('sui-icon');
+        icon.slot = 'leading-icon';
+        icon.setAttribute('size', '18');
+        button.append(icon, label);
+        button.setAttribute('content-color', '#492F23');
+        button.setAttribute('size', 'small');
+        button.setAttribute('corner-radius', '8');
+        button.addEventListener('click-action', () => { playing = index === track ? !playing : true; track = index; updateMusic(); });
+        byId('queue-items').append(button);
+        return button;
+      });
+      const updateMusic = () => {
+        byId('current-track').textContent = tracks[track];
+        byId('current-cover').dataset.track = String(track);
+        byId('track-play').setAttribute('icon', playing ? 'ic_player_pause' : 'ic_player_play');
+        byId('track-play').setAttribute('semantic-label', playing ? 'Pause' : 'Play');
+        byId('track-favorite').toggleAttribute('checked', favorites[track]);
+        byId('track-favorite').setAttribute('icon', favorites[track] ? 'ic_heart_fill' : 'ic_heart');
+        byId('music-status').textContent = (playing ? 'Playing' : 'Paused') + ' · Repeat ' + (byId('track-repeat').hasAttribute('checked') ? 'on' : 'off');
+        byId('queue-status').textContent = (playing ? 'Playing: ' : 'Paused: ') + tracks[track];
+        queueButtons.forEach((button, index) => {
+          button.setAttribute('container-color', index === track ? '#F3D2A5' : 'transparent');
+          button.querySelector('sui-icon').setAttribute('name', index === track && playing ? 'ic_player_pause' : 'ic_player_play');
+          button.setAttribute('semantic-label', (index === track && playing ? 'Pause ' : 'Play ') + tracks[index]);
+          button.setAttribute('aria-current', String(index === track));
+        });
+      };
+      byId('track-prev').addEventListener('click-action', () => { track = (track + 2) % 3; updateMusic(); });
+      byId('track-next').addEventListener('click-action', () => { track = (track + 1) % 3; updateMusic(); });
+      byId('track-play').addEventListener('click-action', () => { playing = !playing; updateMusic(); });
+      byId('track-repeat').addEventListener('checked-change', updateMusic);
+      byId('track-favorite').addEventListener('checked-change', event => { favorites[track] = event.detail.checked; updateMusic(); });
+      byId('track-queue').addEventListener('checked-change', event => { openSurface(byId('music-queue'), event.detail.checked); });
+      updateMusic();
+    });
+  </script>
+
+  <section id="advanced" class="example-section">
+    <h2>Advanced customization</h2>
+    <div class="film-stage">
+      <div class="film-window" id="film-window">
+        <header class="film-heading">
+          <h3>Film review</h3>
+          <p id="film-clip-title">River crossing</p>
+        </header>
+        <div class="film-screen">
+          <div class="film-still" id="film-frame" data-frame="0" role="img" aria-label="River crossing"></div>
+        </div>
+        <progress class="film-playhead" id="film-playhead" value="0" max="12" aria-label="Clip playhead"></progress>
+        <footer><span id="film-state" role="status">Paused</span><span class="film-time" id="film-duration">12 sec</span></footer>
+      </div>
+      <sui-toolbar id="film-toolbar" for="film-window" segmented semantic-label="Film review controls"
+        disable-material-background corner-radius="0" item-padding="0"
+        supporting-disable-material-background supporting-corner-radius="0" supporting-item-padding="0">
+        <div class="film-panel film-strip" role="group" aria-label="Clips">
+          <button class="film-clip" type="button" data-duration="12" aria-pressed="true">
+            <span class="film-still" data-frame="0" aria-hidden="true"></span><span><strong>River crossing</strong><small>0:12</small></span>
+          </button>
+          <button class="film-clip" type="button" data-duration="18" aria-pressed="false">
+            <span class="film-still" data-frame="1" aria-hidden="true"></span><span><strong>Last platform</strong><small>0:18</small></span>
+          </button>
+          <button class="film-clip" type="button" data-duration="15" aria-pressed="false">
+            <span class="film-still" data-frame="2" aria-hidden="true"></span><span><strong>Breakwater</strong><small>0:15</small></span>
+          </button>
+          <button class="film-clip" type="button" data-duration="21" aria-pressed="false">
+            <span class="film-still" data-frame="3" aria-hidden="true"></span><span><strong>Fog line</strong><small>0:21</small></span>
+          </button>
+        </div>
+        <div class="film-panel film-transport" slot="supporting">
+          <time class="film-time" id="film-timecode" aria-label="Elapsed time">00:00</time>
+          <sui-icon-button id="film-previous" size="min" icon="ic_player_previous" container-color="transparent" content-color="#f5eee2" semantic-label="Previous clip"></sui-icon-button>
+          <sui-icon-button id="film-play" size="min" icon="ic_player_play" container-color="transparent" content-color="#f0bd83" semantic-label="Play clip"></sui-icon-button>
+          <sui-icon-button id="film-next" size="min" icon="ic_player_next" container-color="transparent" content-color="#f5eee2" semantic-label="Next clip"></sui-icon-button>
+        </div>
+      </sui-toolbar>
+    </div>
+    <p class="film-caption">Clip cards and transport share a cut-corner outline and a 64px height. Each slot supplies its own surface.</p>
+  </section>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const byId = id => document.getElementById(id);
+      const attachedToolbars = Array.from(document.querySelectorAll('sui-toolbar[for]'), toolbar => ({
+        toolbar, owner: byId(toolbar.getAttribute('for')),
+      }));
+      function syncToolbarVisibility() {
+        for (const {toolbar, owner} of attachedToolbars) {
+          const edge = owner.getBoundingClientRect().bottom;
+          const margin = toolbar.offsetHeight / 2 + 8;
+          toolbar.style.visibility = edge >= margin && edge <= innerHeight - margin ? '' : 'hidden';
+        }
+      }
+      document.addEventListener('scroll', syncToolbarVisibility, {capture:true, passive:true});
+      window.addEventListener('resize', syncToolbarVisibility);
+      requestAnimationFrame(syncToolbarVisibility);
+
+      document.querySelectorAll('.default-sample').forEach(sample => {
+        const play = sample.querySelector('[data-default-play]');
+        const trackStatus = sample.querySelector('.default-track');
+        let track = 0;
+        function updateTrack() {
+          const playing = play.hasAttribute('checked');
+          play.setAttribute('icon', playing ? 'ic_player_pause' : 'ic_player_play');
+          play.setAttribute('semantic-label', playing ? 'Pause' : 'Play');
+          trackStatus.textContent = 'Track ' + (track + 1) + ' of 3 · ' + (playing ? 'Playing' : 'Paused');
+        }
+        play.addEventListener('checked-change', updateTrack);
+        sample.querySelectorAll('[data-track-offset]').forEach(action => {
+          action.addEventListener('click-action', () => {
+            track = (track + Number(action.dataset.trackOffset) + 3) % 3;
+            updateTrack();
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-default-mute]').forEach(mute => mute.addEventListener('checked-change', event => {
+        const muted = event.detail.checked;
+        mute.setAttribute('icon', muted ? 'ic_volume_slash' : 'ic_volume_loud');
+        mute.setAttribute('semantic-label', muted ? 'Unmute' : 'Mute');
+      }));
+      const filmToolbar = byId('film-toolbar');
+      const clipStrip = filmToolbar.querySelector('.film-strip');
+      const clips = Array.from(filmToolbar.querySelectorAll('.film-clip'));
+      const filmFrame = byId('film-frame');
+      const playhead = byId('film-playhead');
+      const playButton = byId('film-play');
+      let selectedClip = 0;
+      let elapsed = 0;
+      let playbackTimer = null;
+
+      function updatePlayhead() {
+        playhead.value = elapsed;
+        byId('film-timecode').textContent = '00:' + String(elapsed).padStart(2, '0');
+      }
+      function revealSelectedClip() {
+        const stripBox = clipStrip.getBoundingClientRect();
+        const clipBox = clips[selectedClip].getBoundingClientRect();
+        if (clipBox.left < stripBox.left + 7) {
+          clipStrip.scrollLeft += clipBox.left - stripBox.left - 7;
+        } else if (clipBox.right > stripBox.right - 7) {
+          clipStrip.scrollLeft += clipBox.right - stripBox.right + 7;
+        }
+      }
+      function selectClip(index) {
+        selectedClip = (index + clips.length) % clips.length;
+        elapsed = 0;
+        const selected = clips[selectedClip];
+        const title = selected.querySelector('strong').textContent;
+        clips.forEach(clip => clip.setAttribute('aria-pressed', String(clip === selected)));
+        revealSelectedClip();
+        filmFrame.dataset.frame = selectedClip;
+        filmFrame.setAttribute('aria-label', title);
+        byId('film-clip-title').textContent = title;
+        playhead.max = Number(selected.dataset.duration);
+        byId('film-duration').textContent = playhead.max + ' sec';
+        updatePlayhead();
+      }
+      function setPlaying(playing) {
+        clearInterval(playbackTimer);
+        playbackTimer = null;
+        if (playing) {
+          if (elapsed >= playhead.max) elapsed = 0;
+          updatePlayhead();
+          playbackTimer = setInterval(() => {
+            elapsed += 1;
+            updatePlayhead();
+            if (elapsed >= playhead.max) setPlaying(false);
+          }, 1000);
+        }
+        playButton.setAttribute('icon', playing ? 'ic_player_pause' : 'ic_player_play');
+        playButton.setAttribute('semantic-label', playing ? 'Pause clip' : 'Play clip');
+        byId('film-state').textContent = playing ? 'Playing' : 'Paused';
+      }
+      clips.forEach((clip, index) => clip.addEventListener('click', () => selectClip(index)));
+      byId('film-previous').addEventListener('click-action', () => selectClip(selectedClip - 1));
+      byId('film-next').addEventListener('click-action', () => selectClip(selectedClip + 1));
+      playButton.addEventListener('click-action', () => setPlaying(playbackTimer === null));
+      window.addEventListener('resize', revealSelectedClip);
+    });
+  </script>
+</body>
+</html>

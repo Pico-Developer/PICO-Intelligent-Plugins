@@ -1,0 +1,73 @@
+<!-- @dsCard group="Actions" height=220 subtitle="SDK-aligned" -->
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Link · Design reference</title><link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css"><script src="../../runtime/components.js" defer></script><meta charset="utf-8"><script type="application/json" id="preview-resources">{"icons":{"ic_arrow_right":"../../assets/icons/svg/arrows/ic_arrow_right.svg"}}</script><style>
+    .scenes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:16px }
+    .scene { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:20px; border-radius:12px }
+    .link-note { max-width:min(320px,80vw); padding:20px; border:0; border-radius:12px }
+  </style></head><body><nav class="preview-nav"><a href="../../index.html">All components</a><span>Link</span><a href="README.md">Guidelines</a></nav><header class="preview-intro"><h1>Link</h1></header>
+<main class="sui-stage">
+  <h2>Basic usage</h2>
+  <div class="sui-row">
+    <sui-link id="link-regular" action="openGuide">
+        <sui-text slot="content" text="Guide"></sui-text>
+      </sui-link>
+    <sui-link id="link-max" action="openGuide" size="Max">
+        <sui-text slot="content" text="Guide"></sui-text>
+      </sui-link>
+    <sui-link id="link-arrow" action="openGuide">
+        <sui-text slot="content" text="Read guide"></sui-text>
+        <sui-icon slot="trailing-icon" name="ic_arrow_right" size="16"></sui-icon>
+      </sui-link>
+    <sui-link id="link-disabled" action="openGuide" disabled>
+        <sui-text slot="content" text="Unavailable"></sui-text>
+      </sui-link>
+  </div>
+  <h2>Style adaptation</h2>
+  <div class="scenes">
+    <section>
+      <h3>Walking guide</h3>
+      <div class="scene" style="background:#203C35">
+        <sui-text text="River walk" text-style="titleMedium" color="#EFF8ED"></sui-text>
+        <sui-link id="trail-link" action="openTrailNotes" content-color="#B2EED1">
+        <sui-text slot="content" text="Trail notes"></sui-text>
+        <sui-icon slot="trailing-icon" name="ic_arrow_right" size="16"></sui-icon>
+      </sui-link>
+      </div>
+    </section>
+    <section>
+      <h3>Print studio</h3>
+      <div class="scene" style="background:#F6E4D4">
+        <sui-text text="Letterpress proof" text-style="titleMedium" color="#3F261D"></sui-text>
+        <sui-link id="proof-link" action="openPaperDetails" content-color="#883417">
+          <sui-text slot="content" text="View paper details"></sui-text>
+          <sui-icon slot="trailing-icon" name="ic_arrow_right" size="16"></sui-icon>
+        </sui-link>
+      </div>
+    </section>
+    <section>
+      <h3>Listening room</h3>
+      <div class="scene" style="background:#31283F">
+        <sui-text text="After hours" text-style="titleMedium" color="#FCF1FF"></sui-text>
+        <sui-link id="credits-link" action="openSessionCredits" content-color="#F1BAEF">
+        <sui-text slot="content" text="Session credits"></sui-text>
+        <sui-icon slot="trailing-icon" name="ic_arrow_right" size="16"></sui-icon>
+      </sui-link>
+      </div>
+    </section>
+  </div>
+  <div class="link-note" popover id="openGuide"><sui-text text="Choose a route in the walking guide."></sui-text></div>
+  <div class="link-note" popover id="openTrailNotes"><sui-text text="Follow the river to the east entrance."></sui-text></div>
+  <div class="link-note" popover id="openPaperDetails"><sui-text text="Warm white cotton stock, 300 gsm."></sui-text></div>
+  <div class="link-note" popover id="openSessionCredits"><sui-text text="Piano and bass recorded live in Studio B."></sui-text></div>
+</main>
+<script>
+  function showNote(id) { document.getElementById(id).showPopover(); }
+  const actions = {
+    openGuide() { showNote("openGuide"); },
+    openTrailNotes() { showNote("openTrailNotes"); },
+    openPaperDetails() { showNote("openPaperDetails"); },
+    openSessionCredits() { showNote("openSessionCredits"); },
+  };
+  for (const link of document.querySelectorAll("sui-link[action]")) {
+    link.addEventListener("click-action", actions[link.getAttribute("action")]);
+  }
+</script></body></html>

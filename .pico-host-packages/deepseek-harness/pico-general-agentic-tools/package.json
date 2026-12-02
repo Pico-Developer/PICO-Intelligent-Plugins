@@ -1,0 +1,33 @@
+{
+  "name": "pico-general-agentic-tools",
+  "version": "1.0.0",
+  "description": "Entry plugin for PICO development, installed once per user. Configures the PICO Spatial or Unity platform plugin into each project, and provides the PICO development knowledge MCP, knowledge-graph querying, and PICO CLI usage guidance.",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "PICO Immersive Pte. Ltd."
+  },
+  "homepage": "https://developer.picoxr.com/",
+  "type": "module",
+  "main": "./index.mjs",
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "files": [
+    "index.mjs",
+    "cordis.patch.yml",
+    "skills",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE",
+    ".mcp.json"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/dsh-skill-filesystem": ">=0.2.2-rc.1 <0.3.0",
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

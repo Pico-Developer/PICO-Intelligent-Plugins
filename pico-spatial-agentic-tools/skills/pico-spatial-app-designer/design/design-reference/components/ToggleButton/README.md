@@ -17,14 +17,29 @@ A `Button` that keeps a checked state. Checked uses `fillSecondary`, unchecked `
 - **Do:** keep labels short; show the checked state through the fill, not only the label.
 - **Don't:** use the dark `Button` fill for a toggle; mix toggle buttons and action buttons in one group.
 
-## Web API
-- `<sui-toggle-button>` attributes: `text`, `checked`, `size`, `disabled`, `leading-icon`, `trailing-icon`, `checked-container-color`, `container-color`, `content-color`.
-- Events: `checked-change` (`detail.checked`), `click-action`.
+## SDK parameters
 
-## Preview and shared rules
+| SDK parameter | Type | Default | Web and restoration |
+| --- | --- | --- | --- |
+| `checked` | Boolean | Required | `checked` supplies the initial state. The native caller owns the current state. |
+| `onCheckedChange` | (Boolean) -> Unit | Required | `action` names the handler for `checked-change.detail.checked`. Use the supplied next value. |
+| `enabled` | Boolean | true | `disabled` maps to `enabled = false`. |
+| `colors` | ToggleButtonColors | ToggleButtonDefaults.toggleButtonColors() | `checked-container-color`, `checked-content-color`, `unchecked-container-color`, `unchecked-content-color` map to the corresponding four color arguments. |
+| `size` | ButtonSize | Min | Regular aliases Min. Small and Max use their respective Button sizes. |
+| `shape` | Shape | ButtonDefaults.shapeForButtonSize(size) | Read the shared `corner-radius` or `shape-polygon` mapping. |
+| `content` | Composable RowScope.() -> Unit | Required | Default slot holds the label. |
+| `modifier`, `interactionSource` | Modifier, MutableInteractionSource | Modifier, remembered source | Apply shared layout rules. The SDK owns ordinary press feedback. |
+| `leadingIcon`, `trailingIcon` | Nullable composable slots | null | `slot="leading-icon"` and `slot="trailing-icon"`. |
+| `contentPadding`, `gap` | PaddingValues, Dp | Button size and icon presence | Read `content-padding`, per-edge padding and `gap` on the button. |
 
-[Open this family’s preview](preview.html). The five examples retain the original sizes and initial checked states. Both default-size buttons are labelled Bold, starting unchecked and checked respectively. Small and Max also use Bold, with size captions outside the buttons. The icon example uses Mute with `ic_volume_slash`.
+## Examples
 
-Button labels name the function and remain unchanged when toggled; fill and `aria-pressed` reflect the current state. External captions explicitly describe initial states rather than a live state. Each example toggles independently by click or Enter/Space. No editor or audio simulation is added. If a composition uses live On/Off text instead of a stable function name, update that text from `checked-change` so it agrees with `checked`.
+The Bold examples use explicit slate fills for visibility. Bold uses the default shape for its size. Mixer mute uses 6dp cut corners and Reader highlight uses 8dp rounded corners in both states. Disabling Bold changes its opacity. Muting the microphone switches its fill from green to burgundy.
 
-See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+The size row starts with all three buttons off. The state row shows two independently editable values and a disabled button. Regular shares the 32dp Min size.
+
+Mixer mute uses the same checked value for the button colors, microphone status and leading icon: `ic_microphone` when live, `ic_microphone_off` when muted. Reader highlight uses its checked value to mark or clear the passage. Both labels stay fixed. Handle `checked-change` once, passing its Boolean to the named action.
+
+[Open the preview](preview.html).
+
+Compare the enabled off state with the disabled state on the actual card background. See the shared [button background guidance](../../general-rules.md#button-backgrounds-on-the-actual-surface).

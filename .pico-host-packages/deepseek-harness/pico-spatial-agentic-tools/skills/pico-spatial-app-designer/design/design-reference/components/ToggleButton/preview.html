@@ -1,0 +1,76 @@
+<!-- @dsCard group="Actions" height=480 subtitle="Stable labels and toggle states" -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ToggleButton · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .toggle-gallery{width:560px;max-width:calc(100% - 56px);min-height:0;margin:0 28px;padding:24px;display:grid;gap:24px}
+    .section-title{margin:0 0 12px;font-size:14px;line-height:20px;font-weight:600}
+    .toggle-examples{display:flex;align-items:flex-start;flex-wrap:wrap;gap:24px}
+    .toggle-example{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+    .example-caption{color:var(--label-semidark-alpha);font-size:12px;line-height:16px}
+    @media(max-width:600px){.toggle-gallery{max-width:calc(100% - 32px);margin:0 16px;padding:16px}}
+    .reader{padding:16px;border-radius:12px;background:#F7F2E6;color:#302B22}
+    .reader p{margin:16px 0 0;font-family:Georgia,serif}
+    #passage.highlighted{background:#F3CF56}
+  </style>
+<script type="application/json" id="preview-resources">{"icons": {"ic_microphone": "../../assets/icons/svg/media/ic_microphone.svg", "ic_microphone_off": "../../assets/icons/svg/media/ic_microphone_off.svg"}}</script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>ToggleButton</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>ToggleButton</h1><p>Function labels stay the same when toggled</p></header>
+  <div class="sui-stage toggle-gallery">
+    <section aria-labelledby="sizes-title">
+      <h2 id="sizes-title" class="section-title">Basic usage · Sizes</h2>
+      <div class="toggle-examples">
+        <div class="toggle-example"><sui-toggle-button id="bold-min" unchecked-container-color="#52667A" unchecked-content-color="#FFFFFF" checked-container-color="#23354D" checked-content-color="#FFFFFF"><sui-text text="Bold"></sui-text></sui-toggle-button><span class="example-caption">Default · 32dp</span></div>
+        <div class="toggle-example"><sui-toggle-button id="bold-small" unchecked-container-color="#52667A" unchecked-content-color="#FFFFFF" checked-container-color="#23354D" checked-content-color="#FFFFFF" size="small"><sui-text text="Bold"></sui-text></sui-toggle-button><span class="example-caption">Small · 40dp</span></div>
+        <div class="toggle-example"><sui-toggle-button id="bold-max" unchecked-container-color="#52667A" unchecked-content-color="#FFFFFF" checked-container-color="#23354D" checked-content-color="#FFFFFF" size="max"><sui-text text="Bold"></sui-text></sui-toggle-button><span class="example-caption">Max · 56dp</span></div>
+      </div>
+    </section>
+    <section aria-labelledby="states-title">
+      <h2 id="states-title" class="section-title">Basic usage · Initial states (Min)</h2>
+      <div class="toggle-examples">
+        <div class="toggle-example"><sui-toggle-button id="bold-off" unchecked-container-color="#52667A" unchecked-content-color="#FFFFFF" checked-container-color="#23354D" checked-content-color="#FFFFFF"><sui-text text="Bold"></sui-text></sui-toggle-button><span class="example-caption">Initially off</span></div>
+        <div class="toggle-example"><sui-toggle-button id="bold-on" unchecked-container-color="#52667A" unchecked-content-color="#FFFFFF" checked-container-color="#23354D" checked-content-color="#FFFFFF" checked><sui-text text="Bold"></sui-text></sui-toggle-button><span class="example-caption">Initially on</span></div>
+        <div class="toggle-example"><sui-toggle-button id="bold-disabled" unchecked-container-color="#52667A" unchecked-content-color="#FFFFFF" checked-container-color="#23354D" checked-content-color="#FFFFFF" disabled><sui-text text="Bold"></sui-text></sui-toggle-button><span class="example-caption">Disabled</span></div>
+      </div>
+    </section>
+    <section aria-labelledby="icon-title">
+      <h2 id="icon-title" class="section-title">Style adaptation · Mixer mute</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px;background:#F2E7E9;color:#452C32;border-radius:12px"><output id="mixer-status" aria-live="polite">Microphone live</output>
+      <sui-toggle-button id="mute-toggle" shape-kind="cut" corner-radius="6" gap="6" unchecked-container-color="#365D52" unchecked-content-color="#FFFFFF"
+        checked-container-color="#753843" checked-content-color="#FFF2ED" action="setMixerMuted">
+        <sui-icon slot="leading-icon" name="ic_microphone" size="16"></sui-icon>
+        <sui-text text="Mute"></sui-text>
+      </sui-toggle-button>
+      </div>
+    </section>
+    <section aria-labelledby="reader-title">
+      <h2 id="reader-title" class="section-title">Style adaptation · Reader</h2>
+      <div class="reader">
+        <sui-toggle-button id="highlight-toggle" corner-radius="8" action="setHighlight"
+          unchecked-container-color="#FFFFFF" unchecked-content-color="#302B22"
+          checked-container-color="#F3CF56" checked-content-color="#302B22"><sui-text text="Highlight"></sui-text></sui-toggle-button>
+        <p><span id="passage">The last light caught the edge of the page.</span></p>
+      </div>
+    </section>
+  </div>
+  <script>
+    function setMixerMuted(checked) {
+      document.querySelector('#mute-toggle sui-icon').setAttribute('name', checked ? 'ic_microphone_off' : 'ic_microphone');
+      document.getElementById('mixer-status').textContent = checked ? 'Microphone muted' : 'Microphone live';
+    }
+    document.getElementById('mute-toggle').addEventListener('checked-change', event => setMixerMuted(event.detail.checked));
+    function setHighlight(checked) {
+      document.getElementById('passage').classList.toggle('highlighted', checked);
+    }
+    document.getElementById('highlight-toggle').addEventListener('checked-change', event => setHighlight(event.detail.checked));
+  </script>
+</body>
+</html>

@@ -72,5 +72,5 @@ the IDs are separate. A wait timeout does not establish completion; continue obs
 Read the terminal result, native response, and registered artifacts before reporting analysis
 or verification success.
 
-To cancel, use `pico-cli workflow cancel <craft-run-id>`; the adapter stops the native Session
+To cancel, use `pico-cli workflow cancel <craft-run-id> --yes`; the adapter stops the native Session
 and waits for native cancellation. This adapter does not support Craft resume.

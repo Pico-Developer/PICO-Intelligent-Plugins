@@ -25,10 +25,11 @@ Each analysis run MUST write into its own timestamped session directory so that 
 ```text
 session-output-<timestamp>/
 ├── performance-data/            # all collected intermediate performance data
-│   ├── trace-perf.perfetto-trace
-│   ├── fast-perf.json
-│   ├── simple-perf.data               # optional
-│   ├── collector-summary.json         # produced by capture_perf_data.py
+│   ├── spatial-trace-<timestamp>/
+│   │   ├── spatial-perf-trace.json
+│   │   └── channels/
+│   │       ├── perfetto/trace.perfetto-trace
+│   │       └── fast-perf/fast-perf.json
 │   ├── trace-probe.json               # produced by spatial_probe.py
 │   ├── trace-probe-detail.json        # produced by spatial_probe.py --detail
 │   └── report-data.json
@@ -43,7 +44,7 @@ session-output-<timestamp>/
 
 Rules:
 - Create the session directory as the very first side effect of a run. Only one timestamped root may exist per run.
-- Prefer writing capture tool outputs into `performance-data/<timestamped-dir>/` under this root (`capture_perf_data.py` uses that layout) and keep paths relative to the session root in every downstream reference.
+- Prefer writing capture tool outputs into `performance-data/<timestamped-dir>/` under this root. Use `spatial-perf-trace.json` as the source for Perfetto and FastPerf paths, and keep paths relative to the session root in every downstream reference.
 - When documenting file paths in `references/`, examples, or user-facing output, always include the `session-output-<timestamp>/` prefix. Do not use the legacy `session-output/` without a timestamp.
 - Downstream tools (`generate_report.py`, final summary, HTML report) MUST resolve inputs from the same session root to prevent cross-run contamination.
 - Topic sidecar files and final summary sidecar files MUST be real files written to disk. `generate_report.py` reads them from the session directory, not from the conversation.
@@ -89,8 +90,9 @@ The sidecar JSON is the single source of truth for machine fields; `final-summar
   "device_type": "real",
   "device_model": "PICO 4 Ultra",
   "os_version": "6.1.0",
-  "trace_file": "trace-perf.perfetto-trace",
-  "fast_perf_file": "fast-perf.json",
+  "spatial_trace_manifest": "performance-data/spatial-trace-<timestamp>/spatial-perf-trace.json",
+  "trace_file": "performance-data/spatial-trace-<timestamp>/channels/perfetto/trace.perfetto-trace",
+  "fast_perf_file": "performance-data/spatial-trace-<timestamp>/channels/fast-perf/fast-perf.json",
   "simple_perf_file": "",
   "summary": "One-line report summary shown in the top banner."
 }
@@ -168,8 +170,9 @@ python3 scripts/generate_report.py \
     "device_type": "real",
     "device_model": "PICO 4 Ultra",
     "os_version": "6.1.0",
-    "trace_file": "trace-perf.perfetto-trace",
-    "fast_perf_file": "fast-perf.json",
+    "spatial_trace_manifest": "performance-data/spatial-trace-<timestamp>/spatial-perf-trace.json",
+    "trace_file": "performance-data/spatial-trace-<timestamp>/channels/perfetto/trace.perfetto-trace",
+    "fast_perf_file": "performance-data/spatial-trace-<timestamp>/channels/fast-perf/fast-perf.json",
     "simple_perf_file": "",
     "summary": "A short report summary shown in the top banner."
   },

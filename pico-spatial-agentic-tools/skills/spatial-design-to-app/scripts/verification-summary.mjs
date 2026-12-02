@@ -7,19 +7,17 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { verifyPreviewIndex } from '../../pico-spatial-app-designer/design/scripts/preview-regions.mjs';
+import { resolveGradleRoot } from './gradle-root.mjs';
 
-const SCHEMA_VERSION = 'spatialcraft.compose-verification/v1';
+const SCHEMA_VERSION = 'spatialcraft.compose-verification/v2';
 export const REQUIRED_CHECKS = Object.freeze([
-  'handoff_receipts',
-  'implementation_scan',
+  'implementation',
   'experimental_api',
-  'design_fidelity',
-  'gradle_sync',
-  'smoke_build',
-  'runtime_launch',
   'architecture',
-  'unit_tests',
   'design_style',
+  'gradle_validation',
+  'runtime_launch',
 ]);
 // All project files are inputs except generated outputs/caches at project or Gradle module roots.
 // Same-named directories inside source/assets remain inputs.
@@ -41,34 +39,26 @@ const sameInputs = (left, right) =>
   left?.designDigest === right?.designDigest;
 const scratchPath = (target, name) => path.join(target, '.scratch', name);
 
-// Shared by validation and every Gradle launcher: the nearest ancestor wrapper
-// owns both the build invocation and its input tree (including sibling projects).
-async function resolveGradleRoot(target, signal) {
-  let directory = await fs.realpath(target);
-  for (;;) {
-    signal?.throwIfAborted();
-    try {
-      if ((await fs.stat(path.join(directory, 'gradlew'))).isFile()) return directory;
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-    }
-    const parent = path.dirname(directory);
-    if (parent === directory) return null;
-    directory = parent;
-  }
-}
-
-export async function captureValidationInputs(target, signal, designText) {
+export async function captureValidationInputs(target, signal, indexText) {
   signal?.throwIfAborted();
   const realTarget = await fs.realpath(target);
   const gradleRoot = await resolveGradleRoot(realTarget, signal);
   const hash = createHash('sha256').update('pico-compose-validation-inputs/v2\0');
   hash.update(JSON.stringify(['gradle-root', gradleRoot]));
   await visit(gradleRoot ?? realTarget, '', new Set());
-  let design = designText;
+  let design = indexText;
   if (design === undefined) {
     try {
-      design = await fs.readFile(scratchPath(realTarget, 'design-spec.json'));
+      design = await fs.readFile(scratchPath(realTarget, 'preview-regions.json'));
+      const index = JSON.parse(design.toString('utf8'));
+      if (index?.handoff !== '.scratch/design-doc.md')
+        throw new Error('Preview index must bind the reviewed design document.');
+      await verifyPreviewIndex({
+        projectRoot: realTarget,
+        preview: '.scratch/preview.html',
+        index,
+        signal,
+      });
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
       design = null;
@@ -143,16 +133,24 @@ export async function completeVerification(target) {
   );
   const current = await captureValidationInputs(target);
   const changed = !sameInputs(current, invocation.inputs);
+  const passes = new Set(
+    Array.isArray(summary.checks)
+      ? summary.checks.filter((check) => check?.passed === true).map((check) => check.name)
+      : [],
+  );
   const skips = summary.skips ?? [];
   const result = {
     ...summary,
     schemaVersion: SCHEMA_VERSION,
     ...invocation,
     checks: Object.fromEntries(
-      REQUIRED_CHECKS.map((check) => [check, skips.includes(check) ? 'skipped' : 'passed']),
+      REQUIRED_CHECKS.map((check) => [
+        check,
+        skips.includes(check) || !passes.has(check) ? 'skipped' : 'passed',
+      ]),
     ),
   };
-  if (changed) {
+  if (changed || REQUIRED_CHECKS.some((check) => !passes.has(check))) {
     Object.assign(result, {
       passed: false,
       clean: false,
@@ -162,14 +160,16 @@ export async function completeVerification(target) {
     });
     result.warnings = [
       ...(summary.warnings ?? []),
-      'Validation inputs changed while checks were running.',
+      changed
+        ? 'Validation inputs changed while checks were running.'
+        : 'Required runtime checks are missing.',
     ];
   }
   await writeJson(scratchPath(target, 'verification_summary.json'), result);
   return result;
 }
 
-export async function verifyCurrentVerification(summary, target, signal, designText) {
+export async function verifyCurrentVerification(summary, target, signal, indexText) {
   signal?.throwIfAborted();
   if (
     !summary ||
@@ -200,7 +200,7 @@ export async function verifyCurrentVerification(summary, target, signal, designT
   ) {
     throw new Error('Verification summary does not contain the required passed check set.');
   }
-  const current = await captureValidationInputs(target, signal, designText);
+  const current = await captureValidationInputs(target, signal, indexText);
   if (!sameInputs(current, summary.inputs)) {
     throw new Error('Verification summary is stale for the current source or accepted design.');
   }
@@ -213,7 +213,7 @@ if (process.argv[1] && (await fs.realpath(process.argv[1])) === fileURLToPath(im
       throw new Error('Usage: verification-summary.mjs <begin|complete> <target>');
     if (command === 'gradle-root') console.log((await resolveGradleRoot(target)) ?? '');
     else if (command === 'begin') await beginVerification(target);
-    else await completeVerification(target);
+    else if (!(await completeVerification(target)).clean) process.exitCode = 1;
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

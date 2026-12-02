@@ -1,0 +1,69 @@
+<!-- @dsCard group="Display" height=220 subtitle="Status labels and counts" -->
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badge · Design reference</title>
+<link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+<script defer src="../../runtime/components.js"></script>
+<style>
+main{max-width:780px;margin:auto;padding:24px}
+section{margin-block:32px}
+.profile{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);max-width:660px;overflow:hidden;border-radius:16px;background:#18352e}
+.profile img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover}
+.profile-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;padding:28px}
+.profile-copy sui-badge{margin-bottom:auto}
+@media(max-width:540px){.profile{grid-template-columns:1fr}.profile img{height:146px;min-height:0}.profile-copy{padding:20px}.profile-copy sui-badge{margin-bottom:8px}}
+.samples{display:flex;align-items:end;flex-wrap:wrap;gap:16px 28px}
+.samples figure{margin:0;display:grid;justify-items:start;gap:8px}
+.samples figcaption{font-size:14px}
+.observations{display:inline-flex;align-items:center;gap:12px;background:#BCD4C2;padding:12px 16px;border-radius:8px}
+</style></head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>Badge</span><a href="README.md">Guidelines</a></nav>
+<main><h1>Badge</h1>
+<section id="basic"><h2>Basic usage</h2>
+<div class="samples">
+  <figure><sui-badge badge-size="ExtraSmall"><sui-text slot="content" text="New"></sui-text></sui-badge><figcaption>ExtraSmall</figcaption></figure>
+  <figure><sui-badge id="new-label"><sui-text slot="content" text="New"></sui-text></sui-badge><figcaption>Small (default)</figcaption></figure>
+  <figure><sui-badge badge-size="Regular"><sui-text slot="content" text="New"></sui-text></sui-badge><figcaption>Regular</figcaption></figure>
+</div>
+<p>ExtraSmall sets a minimum height of 12dp. The default bodySmall text can make it taller.</p>
+</section>
+<section id="advanced"><h2>Scene style adaptation · Wetland guide</h2>
+<p>For this wetland profile, the badge uses a pale leaf-green fill to stand out on the dark green card. Deep green keeps the checkmark and label readable against the fill.</p>
+<article class="profile" aria-label="Wetland guide profile">
+  <img src="../AttachmentPanel/boardwalk.webp" alt="Boardwalk through the wetland reserve">
+  <div class="profile-copy">
+  <sui-badge id="verified-label" badge-size="Regular" radius="6" background-color="#DFF5A0" content-color="#193828">
+    <sui-icon slot="content" name="ic_check_circle" size="12" aria-hidden="true"></sui-icon>
+    <span slot="content" style="width: 4px; flex: none" aria-hidden="true"></span>
+    <sui-text slot="content" text="Verified guide"></sui-text>
+  </sui-badge>
+    <sui-text text="Mara Reed" text-style="headlineLarge" font-family="serif" font-size="34" line-height="40" color="#FFFAE9"></sui-text>
+    <sui-text text="Dawn bird walks · Reedbank Wetlands" text-style="bodyMedium" color="#DBE8D8"></sui-text>
+  </div>
+</article></section>
+<section id="number-badge"><h2>NumberBadge</h2>
+<h3>Size</h3>
+<div class="samples">
+  <figure><sui-number-badge number="8"></sui-number-badge><figcaption>Small (default)</figcaption></figure>
+  <figure><sui-number-badge number="8" badge-size="NumberRegular"></sui-number-badge><figcaption>Regular</figcaption></figure>
+</div>
+<h3>Overflow</h3>
+<p>Both badges use Small and a count of 120. The threshold is 99.</p>
+<div class="samples">
+  <figure><sui-number-badge number="120" overflow="plus"></sui-number-badge><figcaption>Plus</figcaption></figure>
+  <figure><sui-number-badge number="120" overflow="ellipsis"></sui-number-badge><figcaption>Ellipsis</figcaption></figure>
+</div>
+<h3>Scene style adaptation · Field notebook</h3>
+<div class="observations">
+  <sui-text text="Unread observations" color="#162F28" text-style="titleSmall"></sui-text>
+  <sui-number-badge number="8" background-color="#254D46" content-color="#F2FAF5"></sui-number-badge>
+</div>
+</section>
+<section id="dot-badge"><h2>DotBadge</h2>
+<div class="samples">
+  <figure><sui-dot-badge></sui-dot-badge><figcaption>Default</figcaption></figure>
+  <figure><sui-dot-badge color="#26785C"></sui-dot-badge><figcaption>Custom color</figcaption></figure>
+</div>
+</section>
+</main></body></html>

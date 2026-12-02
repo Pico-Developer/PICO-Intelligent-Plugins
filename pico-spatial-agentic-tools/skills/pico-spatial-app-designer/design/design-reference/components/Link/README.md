@@ -1,6 +1,6 @@
 # Link
 
-A text-style button: transparent container, `interaction` blue text, radius 4. Only the text style changes with size.
+A text-style button: transparent container, `interaction` blue text, radius 4.
 
 ## Sizes
 - Regular: min height 24, horizontal padding 4, `bodyMedium` (14/18, 500). Default.
@@ -18,10 +18,15 @@ A text-style button: transparent container, `interaction` blue text, radius 4. O
 - **Don't:** underline it (the blue is the cue) or set long sentences as a link.
 
 ## Web API
-- `href` optionally renders a real browser link, with normal keyboard navigation and middle-click behavior. This is a Web extension; the Compose Link uses its click callback. Disabled links do not navigate.
-- `<sui-link>` attributes: `text`, `size` (`regular`, `max`), `disabled`, `trailing-icon`, `color`.
-- Events: `click-action`.
 
-## Preview and shared rules
+| Preview | SDK |
+| --- | --- |
+| `slot="content"`, usually `sui-text` | `content` in a BoxScope. Children share a Box. Text inherits the size tier and foreground. |
+| `slot="trailing-icon"` | Optional `trailingIcon`. Place an Icon in this slot to use the icon-specific end padding. |
+| `size="Regular"` or `Max`, `disabled` | `size` and `enabled = !disabled`. |
+| `container-color`, `content-color` | `colors`, transparent fill and theme interaction color by default. |
+| `corner-radius`, `shape-polygon`, `content-padding` | `shape` and `contentPadding`. Numeric padding applies to every edge. |
+| `semantic-label` | `semanticsContent` on spatial devices. |
+| `href` or a page handler for `click-action` | Navigate or invoke the caller's `onClick`. A named handler can be identified with `action`. |
 
-[Open this family’s preview](preview.html). The first section preserves the reference examples. Any added section is labelled as a Plan recommendation and sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+The [preview](preview.html) shows both sizes, a trailing icon and a disabled action. Walking guide, print studio and listening room pair transparent Links with scene-specific foregrounds. Each action opens its own detail.

@@ -79,13 +79,44 @@ bundle.preloadModel(sceneKey)
 
 ### Load materials from a bundle
 
-- Materials live under scene paths (example structure):
-  - `"SceneName/Root/MyMaterials/pbrMaterial"`
+For an existing `.scenes.json` handoff, inspect it with `spatial-bundle-scene-reader`.
+Use the selected entity's `resources.materials[].path` unchanged with the paired bundle's
+`loadMaterial(path)`. Preserve case and every path segment; do not construct this key from the
+entity path, material display name or `runtimeSceneKey`.
+
+Each material summary also exports `type`. The current mapping is:
+
+| Exported `type`    | Expected SDK class              |
+| ------------------ | ------------------------------- |
+| `UNLIT`            | `UnlitMaterial`                 |
+| `PHYSICALLY_BASED` | `PhysicallyBasedMaterial`       |
+| `SHADER_GRAPH`     | `ShaderGraphMaterial`           |
+| `CLOTH`            | No documented SDK class mapping |
+
+These classes are in `com.pico.spatial.core.ecs.resource`. `AssetBundle.loadMaterial(path)`
+returns `Material`; the manifest type is an expectation, so check the loaded object's actual
+class before accessing subclass properties. Verify class/API availability against the app's
+exact SDK BOM. For `CLOTH`, unknown values or missing legacy summaries, report the missing
+mapping and obtain runtime/SDK evidence before type-specific operations; do not substitute PBR
+or invent a `ClothMaterial`.
+
+For an entry with `type == "PHYSICALLY_BASED"`, a minimal loading pattern is:
 
 ```kotlin
-val m = bundle.loadMaterial("SceneName/Root/MyMaterials/pbrMaterial")
-val pbr = m as PhysicallyBasedMaterial
+// exportedMaterialPath is the selected summary's exact path; bundle is its paired AssetBundle.
+val material = withContext(Dispatchers.IO) {
+    bundle.loadMaterial(exportedMaterialPath)
+}
+val pbr = material as? PhysicallyBasedMaterial
+    ?: error("Loaded material does not match exported PHYSICALLY_BASED type")
+// Use pbr through verified SDK APIs; keep it alive for as long as the scene needs it.
 ```
+
+Use equivalent runtime checks for `UNLIT` and `SHADER_GRAPH`. Loading retrieves the material;
+it does not assign it to an entity. The sidecar does not export material slot mappings, Shader
+Graph parameter definitions or per-entity instance ownership. Inspect the target's runtime
+`ModelComponent` and verified SDK APIs before replacement or mutation. Close the loaded resource
+when its consumers are done, and apply the bundle-cache lifecycle below.
 
 ### Release bundle-cached data (two steps)
 

@@ -1,0 +1,159 @@
+<!-- @dsCard group="Feedback" height=480 subtitle="SDK-aligned · live scrolling" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScrollIndicator · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .scroll-demo-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:1100px;margin:0 auto; }
+    .scroll-demo { display:flex;flex-direction:column;min-width:0;padding:20px;border-radius:20px;background:#ffffff66; }
+    .scroll-demo h2 { margin:0 0 8px;font-size:18px; }
+    .scroll-demo p { margin:0 0 16px;font-size:14px;line-height:22px;color:#4c5663; }
+    .scroll-demo .description { min-height:44px; }
+    .scroll-viewport { min-width:0;width:100%;height:216px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;border-radius:12px;background:#ffffff80; }
+    .scroll-viewport::-webkit-scrollbar { display:none; }
+    .scroll-viewport:focus-visible { outline:2px solid var(--semantic-interaction,#3377ff);outline-offset:2px; }
+    .scroll-items { list-style:none;margin:0;padding:0; }
+    .scroll-items li { box-sizing:border-box;height:54px;padding:16px;border-bottom:1px solid #00000012;font-size:14px;line-height:22px; }
+    .scroll-viewport.horizontal { overflow-x:auto;overflow-y:hidden; }
+    .horizontal-items { display:flex;gap:12px;width:max-content;padding:12px; }
+    .horizontal-items li { display:flex;flex:none;flex-direction:column;justify-content:space-between;width:152px;height:192px;padding:16px;border:0;border-radius:10px;background:#d5dfe9; }
+    .horizontal-items li:nth-child(3n+2) { background:#dfdfd3; }
+    .horizontal-items li:nth-child(3n) { background:#ded8e5; }
+    .horizontal-items small { font-size:12px;color:#4c5663; }
+    .scroll-demo .status { margin:12px 0 0;min-height:44px;font-variant-numeric:tabular-nums; }
+    .scroll-demo-note { max-width:1100px;margin:20px auto 0;font-size:14px;line-height:22px;color:#4c5663; }
+    .overlay { display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate; }
+    .overlay > [role=region] { cursor:grab;user-select:none; }
+    .overlay > [role=region]:active { cursor:grabbing; }
+    .overlay > * { grid-area:1 / 1; }
+    .overlay > sui-scroll-indicator { z-index:1; }
+    .film { max-width:720px;margin:24px auto;background:#352C29;color:#FFF1D8; }
+    .film .description { color:#E4D4C2;min-height:0; }
+    .film-strip { overflow-x:auto;scrollbar-width:none;background:#29211F;border-radius:8px; }
+    .frames { display:flex;width:max-content;gap:10px;padding:12px 12px 32px; }
+    .frames img { width:210px;height:136px;object-fit:cover; }
+    @media(max-width:360px) { .scroll-demo-grid { grid-template-columns:minmax(0,1fr); } }
+  </style>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>ScrollIndicator</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro">
+    <h1>ScrollIndicator</h1>
+    <p>Scroll a list or drag its indicator to observe synchronized content and thumb movement. Scroll to reveal the indicator. It hides three seconds after scrolling stops.</p>
+  </header>
+  <main class="sui-stage">
+    <div class="scroll-demo-grid">
+      <section class="scroll-demo" aria-labelledby="vertical-title">
+        <h2 id="vertical-title">Basic usage · Vertical list</h2>
+        <p class="description">Roll the wheel or drag the list up. Its scrollbar appears on the right.</p>
+        <div class="overlay">
+          <div id="vertical-list" class="scroll-viewport" role="region" aria-label="Vertical example list" tabindex="0">
+            <ol id="vertical-items" class="scroll-items"></ol>
+          </div>
+          <sui-scroll-indicator id="list-scroll" orientation="Vertical" for="vertical-list" semantic-label="Vertical list scroll indicator"></sui-scroll-indicator>
+        </div>
+        <p id="vertical-status" class="status">12 items · scrolled 0%</p>
+      </section>
+      <section class="scroll-demo" aria-labelledby="horizontal-title">
+        <h2 id="horizontal-title">Basic usage · Horizontal list</h2>
+        <p class="description">Roll the wheel or drag the cards left. Its scrollbar appears below.</p>
+        <div class="overlay">
+          <div id="horizontal-list" class="scroll-viewport horizontal" role="region" aria-label="Horizontal example list" tabindex="0">
+            <ol id="horizontal-items" class="scroll-items horizontal-items"></ol>
+          </div>
+          <sui-scroll-indicator id="horizontal-scroll" for="horizontal-list" orientation="Horizontal" semantic-label="Horizontal list scroll indicator"></sui-scroll-indicator>
+        </div>
+        <p id="horizontal-status" class="status">10 cards · scrolled 0%</p>
+      </section>
+    </div>
+    <section class="scroll-demo film">
+      <h2>Style adaptation · Film contact sheet</h2>
+      <p class="description">Drag the prints left to reveal the ivory thumb on a warm-grey track. Hold the thumb to reveal the amber marks.</p>
+      <div class="overlay">
+        <div id="film-strip" class="film-strip" role="region" aria-label="Film prints" tabindex="0">
+          <div class="frames">
+            <img src="../Menu/print-silver.webp" alt="Silver print">
+            <img src="../Menu/print-cyan.webp" alt="Cyan print">
+            <img src="../Menu/print-selenium.webp" alt="Selenium print">
+            <img src="../AttachmentPanel/boardwalk.webp" alt="Wetland boardwalk">
+            <img src="../AttachmentPanel/creek-bank.webp" alt="Creek bank">
+          </div>
+        </div>
+        <sui-scroll-indicator id="contact-scroll" for="film-strip" orientation="Horizontal"
+          track-color="#D3C3AF" indicator-color="#FFF2D9" scroll-marks-color="#FFBD60" background-color="#493A32"></sui-scroll-indicator>
+      </div>
+    </section>
+    <p class="scroll-demo-note">The short ticks shown while holding the indicator are SDK scroll feedback; releasing it restores the regular track.</p>
+  </main>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      // Desktop preview input for the same scrollable viewports used by the indicators.
+      for (const overlay of document.querySelectorAll('.overlay')) {
+        const viewport = overlay.querySelector('[role="region"]');
+        const horizontal = overlay.querySelector('sui-scroll-indicator').getAttribute('orientation') === 'Horizontal';
+        const offset = horizontal ? 'scrollLeft' : 'scrollTop';
+        overlay.addEventListener('wheel', event => {
+          if (event.ctrlKey || event.shiftKey || !event.cancelable) return;
+          // Preserve native trackpad scrolling, vertical lists and page scroll at either end.
+          if (viewport.contains(event.target) && (!horizontal || Math.abs(event.deltaX) >= Math.abs(event.deltaY))) return;
+          const extent = horizontal ? viewport.clientWidth : viewport.clientHeight;
+          const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? extent : 1;
+          const delta = horizontal && Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+          const before = viewport[offset];
+          viewport[offset] += delta * unit;
+          if (viewport[offset] !== before) event.preventDefault();
+        }, { passive:false });
+
+        let drag;
+        const coordinate = event => horizontal ? event.clientX : event.clientY;
+        viewport.addEventListener('dragstart', event => event.preventDefault());
+        viewport.addEventListener('pointerdown', event => {
+          if (event.pointerType !== 'mouse' || event.button !== 0) return;
+          drag = { start: coordinate(event), offset: viewport[offset] };
+          viewport.setPointerCapture(event.pointerId);
+        });
+        viewport.addEventListener('pointermove', event => {
+          if (drag) viewport[offset] = drag.offset + drag.start - coordinate(event);
+        });
+        viewport.addEventListener('lostpointercapture', () => { drag = null; });
+      }
+      function fillItems(id, count, horizontal = false) {
+        const list = document.getElementById(id);
+        list.replaceChildren();
+        for (let index = 1; index <= count; index++) {
+          const item = document.createElement('li');
+          item.textContent = horizontal ? `Card ${String(index).padStart(2, '0')}` : `List item ${String(index).padStart(2, '0')}`;
+          if (horizontal) {
+            const caption = document.createElement('small');
+            caption.textContent = `${index} / ${count}`;
+            item.append(caption);
+          }
+          list.append(item);
+        }
+      }
+      fillItems('vertical-items', 12);
+      fillItems('horizontal-items', 10, true);
+
+      for (const [id, label, horizontal] of [
+        ['vertical', '12 items', false],
+        ['horizontal', '10 cards', true],
+      ]) {
+        const viewport = document.getElementById(`${id}-list`);
+        const update = () => {
+          const maximum = horizontal ? viewport.scrollWidth - viewport.clientWidth : viewport.scrollHeight - viewport.clientHeight;
+          const offset = horizontal ? viewport.scrollLeft : viewport.scrollTop;
+          const percent = maximum > 0 ? Math.round(offset / maximum * 100) : 0;
+          document.getElementById(`${id}-status`).textContent = `${label} · scrolled ${percent}%`;
+        };
+        viewport.addEventListener('scroll', update, { passive:true });
+        update();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!-- @dsCard group="Pickers" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timepicker · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .examples { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start }
+    .time-example { display: grid; gap: 16px; width: min(416px,100%); min-width: 0 }
+    .time-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 16px; text-align: center; font-size: 14px; color: var(--label-semidark-alpha) }
+    sui-timepicker { max-width: 100% }
+    .darkroom { box-sizing: border-box; width: min(456px,100%); padding: 20px; border-radius: 16px; display: grid; gap: 12px; background: #45222A; color: #F6DDCF }
+    .darkroom .time-columns { gap: 12px; color: #DEC3C4 }
+    main :is(h2,h3,p) { margin: 0 }
+  </style>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Timepicker</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>Timepicker</h1><p>Hours, minutes and seconds</p></header>
+  <main class="sui-stage stack" style="gap:40px">
+    <section class="stack" style="gap:16px">
+      <h2>Basic usage</h2>
+      <div class="examples">
+        <section class="time-example">
+          <h3>Default</h3>
+          <div class="time-columns" aria-hidden="true"><span>Hours</span><span>Minutes</span><span>Seconds</span></div>
+          <sui-timepicker id="default-time"></sui-timepicker>
+        </section>
+        <section class="time-example">
+          <h3>Reminder time</h3>
+          <div class="time-columns" aria-hidden="true"><span>Hours</span><span>Minutes</span></div>
+          <sui-timepicker id="reminder-time" fields="hour,minute" action="showReminder" hours-text="h" minutes-text="min"></sui-timepicker>
+          <output id="reminder-result" class="status"></output>
+        </section>
+      </div>
+      <div class="examples">
+        <section class="time-example">
+          <h3>5 rows · 220dp</h3>
+          <div class="time-columns" aria-hidden="true"><span>Hours</span><span>Minutes</span></div>
+          <sui-timepicker fields="hour,minute" row-number="5" hours-text="h" minutes-text="min"></sui-timepicker>
+        </section>
+        <section class="time-example">
+          <h3>3 rows · 132dp</h3>
+          <div class="time-columns" aria-hidden="true"><span>Hours</span><span>Minutes</span></div>
+          <sui-timepicker fields="hour,minute" row-number="3" hours-text="h" minutes-text="min"></sui-timepicker>
+        </section>
+      </div>
+    </section>
+    <section class="stack" style="gap:16px">
+      <h2>Style adaptation · Darkroom timer</h2>
+      <div class="darkroom">
+        <h3>Exposure time</h3>
+        <div class="time-columns" aria-hidden="true"><span>Minutes</span><span>Seconds</span></div>
+        <sui-timepicker id="countdown-duration" fields="minute,second" minutes-text="min" seconds-text="s"
+          gap="12" item-text-color="#DEC3C4" selected-text-color="#422618" selected-indicator-color="#EABD76"></sui-timepicker>
+      </div>
+    </section>
+  </main>
+  <script>
+    function showReminder({ detail }) {
+      const pad = value => String(value).padStart(2, '0');
+      document.getElementById('reminder-result').value = 'Reminder time: ' + pad(detail.hour) + ':' + pad(detail.minute);
+    }
+    document.getElementById('reminder-time').addEventListener('time-change', showReminder);
+  </script>
+</body>
+</html>

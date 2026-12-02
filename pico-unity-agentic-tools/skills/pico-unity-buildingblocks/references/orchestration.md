@@ -16,7 +16,7 @@ For ANY request "enable / configure / disable / query block B":
 ```
 A. Snapshot
    r = call pico_xr_status()
-   - If r.status != "ok": STOP and relay r.error.
+   - If neither r.success == true nor r.status == "ok": STOP and relay r.error or r.message.
 
 B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS):
 
@@ -92,18 +92,35 @@ B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
           `error` with a clear message if the prefabs are missing; relay it
           verbatim and ask the user to install/update the PICO SDK.)
        If block is `hand`:
-         Branch model dependencies by r.data.runtime BEFORE calling enable:
+         FIRST run the read-only legacy check: call `pico_xr_hand(action=status)`.
+         If it reports legacy PICO hand models, STOP and ask the developer
+         whether to migrate them to XR Hands BEFORE installing any package,
+         importing any sample, or calling enable. Declining leaves the scene,
+         package set, and lockfile unchanged. The migration result carries
+         `data.legacyHandModels` (true) and is NOT auto-recoverable. Only after
+         explicit approval call
+         pico_xr_hand(action=enable, migrate_legacy=true), then continue the
+         normal two-phase package/sample flow. Never pass `migrate_legacy=true`
+         on your own.
+         Hand models and data are runtime-independent. After that consent (or
+         when no legacy markers exist), prefer resolving package
+         `com.unity.xr.hands` with the package-manager §4.1 flow, then ensure
+         `HandVisualizer` with §4.2/§4.3. Hand enable also auto-installs the
+         package and imports the sample when they are missing, returning a
+         transitional `skipped`/`recompiling` result. Run the post-write settle
+         loop after each successful package/sample mutation. These are the
+         default hand models on both native and OpenXR. Agents must never prescribe or mount PICO HandLeft/HandRight prefabs.
+         The explicit `model_source=pico_mesh` path mounts project-owned
+         adapted copies instead.
+         Check `r.data.runtime` only for provider readiness:
            If runtime is `native`:
-             No extra package install for the MODELS. PICO HandLeft/HandRight
-             prefabs ship with the PICO SDK. The C# layer reports `error` if
-             they are missing; relay it and ask the user to verify/update the
-             PICO SDK.
+             The PICO SDK must supply the "PICO Hands" XRHandSubsystem
+             provider, and the PICO `handTracking` project setting is the
+             runtime gate. If the provider is missing, relay the error and ask
+             the user to verify/update the PICO SDK; do NOT install the SDK.
            If runtime is `openxr`:
-             Ensure package `com.unity.xr.hands` with the package-manager §4.1
-             flow. Then list its samples and ensure `HandVisualizer` is
-             imported with §4.2/§4.3. Run the post-write settle loop after each
-             successful package/sample mutation. These prefabs are the OpenXR
-             hand MODELS; never prescribe PICO HandLeft/HandRight on this path.
+             The C# layer flips the OpenXR `HandTracking` /
+             `HandInteractionProfile` features during enable. No model branch.
            If runtime is `none`:
              STOP with the provider-missing guidance from SKILL.md §3.1.
          For BOTH native and OpenXR runtimes, ensure the XRI
@@ -112,7 +129,7 @@ B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
          Once those dependencies are ready, call hand enable. The tool still has
          an idempotent on-demand import fallback, but normal orchestration must
          not rely on it.
-         After the runtime-specific models are ready, enable also wires them
+         After the XR Hands models and interactor rig are ready, enable also wires them
           into the same XRInputModalityManager the controller block uses, so a
           connected controller natively auto-hides the hand models — no extra
           step and no dependency to resolve here.
@@ -133,7 +150,7 @@ B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
           and re-binds those refs). So "add hand pick-up" alone yields hands only.
           HAND INTERACTOR FALLBACK IS TWO-PHASE (defect ② + ③ fix): a hand pinch surfacing
           as a select is only HALF of grab — something must RECEIVE that select.
-          The runtime-specific hand models are visual/tracking only and carry no interactor,
+          The XR Hands hand models are visual/tracking only and carry no interactor,
           so enable instantiates the XRI `Hands Interaction Demo` sample's
           `XR Origin Hands (XR Rig)` prefab (identified reflection-first by an
           XROrigin component + a `Camera Offset/Left Hand|Right Hand` structure,
@@ -163,6 +180,27 @@ B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
           four references — `InteractionAttachController.transformToFollow`,
           both casters' `castOrigin`, and `CurveVisualController.lineOriginTransform`
           — to the local `Aim Pose` after reparent (reflection, R3).
+         PICO HAND MESH RECOMMENDATION (developer gate):
+         After the baseline enable succeeds, present the two recommendations in
+         blocks/hand.md and wait for an explicit choice.
+         - If the developer accepts the PICO hand mesh:
+             call pico_xr_hand(action=enable, model_source=pico_mesh).
+             The first call may copy the bundled adapter templates and return
+             `status=skipped`, `data.recompiling=true`, and
+             `data.transition=hand:PicoHandAdapterTemplates`; run ONE bounded
+             settle loop on pico_xr_status, then retry the SAME call.
+             A repeated transition means no progress; stop and report.
+             On success, call pico_xr_hand(action=validate_mesh) and require
+             zero validation errors; then verify `data.handModel=pico_mesh` in
+             status and save the scene.
+         - If the developer declines the PICO hand mesh:
+             keep model_source=xr_hands, skip the weight recommendation, and
+             make no asset, scene, or Quality changes.
+         - Only when the PICO hand mesh was accepted, present the weight
+           recommendation. After a second explicit confirmation, call
+           pico_xr_hand(action=configure_weights, confirm_global_skin_weights=true).
+           Without the confirmation flag, the tool returns skipped and changes
+           nothing. Never pass the flag on your own.
        If block is `grab`:
          (Grab reuses the SAME XRI dependency as XR Origin — the
           com.unity.xr.interaction.toolkit package + `Starter Assets` sample —
@@ -218,9 +256,9 @@ C. Perform the action
                           import. Record a transition key of block + imported
                           driver/sample, run one bounded settle loop, then retry
                           the SAME action. Allow each distinct transition once.
-                          OpenXR Hand can advance through `HandVisualizer` and
-                          `Hands Interaction Demo` as separate transitions when
-                          its dependencies were not pre-resolved.
+                          Hand enable can advance through `HandVisualizer` and
+                          `Hands Interaction Demo` as separate transitions on either
+                          runtime when its dependencies were not pre-resolved.
                           TRANSITIONAL dependency: a package/sample is missing
                           while resolving dependencies for the current, already-
                           authorized enable/configure action. Follow the package-
@@ -235,9 +273,10 @@ C. Perform the action
    The complete allowlist of first-enable transition keys is:
      - `spatial_mesh:SpatialMeshManager`
      - `plane:PlaneDetectionManager`
+     - `hand:com.unity.xr.hands`
      - `hand:HandVisualizer`
      - `hand:Hands Interaction Demo`
-   Derive the key from the called tool plus the exact imported driver/sample
+   Derive the key from the called tool plus the exact imported package/sample
    named in `detail`/`warning`; do not infer it from the generic `summary`. Any
    other key is non-transitional and must stop.
 
@@ -303,8 +342,9 @@ E. Save the scene
 Enter this loop only when the result crosses the authoritative reload boundary
 in SKILL.md §4.1:
 
-- a `pico_xr_package` `add` / `remove` / `update` / `import_sample` returns
-  `status=ok`; or
+- a `pico_xr_package` `add` / `update` / `import_sample` succeeds; or
+- a successful package `remove` returns `data.changed=true`. When
+  `data.changed=false`, continue without settling; or
 - Spatial Mesh / Plane / Hand `enable` returns `status=skipped`,
   `data.recompiling=true`, and identifies one of the documented first-enable
   import transitions.
@@ -318,20 +358,12 @@ When the result does cross the boundary, wait for the Unity Editor to finish
 recompiling before issuing the next MCP call. Otherwise the bridge will be
 momentarily offline and the next call can fail.
 
-```
-poll_pico_xr_status_until_ready(max_retries=10, interval_seconds=3):
-    for i in 1..max_retries:
-        try:
-            r = call_mcp("pico_xr_status", {})
-        except (tool_not_found, timeout, network_error):
-            sleep(interval_seconds)
-            continue                       # bridge mid-reload, wait
-        if r.status == "ok":
-            return ok                      # Editor back online
-        sleep(interval_seconds)
-    return timeout                         # 30s elapsed; ask user to inspect
-                                           # Unity Console for compile errors
-```
+Use the single authoritative [post-write settle loop in
+pico-unity-package-manager](../../pico-unity-package-manager/SKILL.md#post-write-settle-loop).
+Read that section before polling. It accepts `r.success == true or r.status == "ok"`
+from `pico_xr_status`, including Host responses without `status`, and retains the
+bounded retries for `tool_not_found`, `timeout`, and `network_error`. This readiness
+predicate does not decide whether a feature or package mutation needs settling.
 
 Tuning:
 

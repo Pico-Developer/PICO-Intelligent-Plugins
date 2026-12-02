@@ -1,0 +1,161 @@
+<!-- @dsCard group="Overlay" height=620 subtitle="Contextual guidance" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coachmark · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .examples{max-width:960px;margin:auto;padding:0 28px 24px}
+    .scenario{padding:24px 0;border-top:1px solid #cbd2db}
+    .scenario-heading{display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .scenario h2{margin:0;font-size:18px;letter-spacing:-.2px}
+    .scenario h2 span{margin-left:10px;color:#687483;font-size:13px;font-weight:400;letter-spacing:0}
+    .scenario p{margin:6px 0 0;color:#596470;font-size:13px}
+    .replay{flex:none;border:0;padding:8px 0;background:none;color:#245caa;font:500 13px/20px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+    .scene{position:relative;display:flex;align-items:center;min-height:80px;padding:16px 48px}
+    .scenario.is-active .scene{min-height:180px;align-items:flex-end}
+    .scenario.is-active[data-example=rich] .scene{min-height:330px;align-items:flex-start;padding-top:16px}
+    .scenario.is-active[data-example=image] .scene{min-height:340px;align-items:center}
+    .corner-fragment{position:absolute;left:30px;top:calc(50% - 24px);width:90px;height:36px;border-right:2px solid #9ba9b8;border-bottom:2px solid #9ba9b8;border-bottom-right-radius:12px;pointer-events:none}
+    #guide-image{margin-left:52px}.scenario.is-active[data-example=image] .scene{align-items:flex-start}.corner-fragment{top:16px}
+    .status{margin:12px 0 0;font-size:13px;color:#596470;min-height:20px}
+    @media(max-width:600px){.examples{padding:0 16px 24px}.scenario-heading{gap:12px}.scenario h2 span{display:block;margin:4px 0 0}.scene{padding-left:24px}.corner-fragment{left:6px}}
+    .showcase{max-width:960px;margin:auto;padding:8px 28px 48px}
+    .stage{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:24px;margin:16px 0;color:white}
+    .stage h3{margin:0 0 18px;font-size:19px}
+    .sky{min-height:426px;background:radial-gradient(ellipse at 75% 90%,#283752,transparent 65%),#101925}
+    .studio{min-height:420px;background:#262932}
+    .track{width:min(50%,360px);height:48px;border-radius:8px;background:#43454e url("trim-waveform.svg") left 54% / 100% 180% no-repeat}
+    .sky sui-coachmark-box{margin-inline-start:clamp(0px,12%,120px)}
+    @media(max-width:600px){.showcase{padding-inline:12px}.stage{padding:16px;overflow:visible}.track{width:65%}}
+  </style>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_pin":"../../assets/icons/svg/editing/ic_pin.svg","ic_cross":"../../assets/icons/svg/editing/ic_cross.svg","ic_expand":"../../assets/icons/svg/arrows/ic_expand.svg"}}</script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Coachmark</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>Coachmark</h1><p>First-use guidance · one target, one hint, one dismissal action</p></header>
+  <main class="examples">
+    <h2>Basic usage</h2>
+    <section class="scenario" data-example="simple" aria-labelledby="simple-heading">
+      <div class="scenario-heading">
+        <div><h2 id="simple-heading">Simple<span>Discover a feature</span></h2><p>Introduce the pin control the first time it appears.</p></div>
+        <button class="replay" type="button" data-show="simple">Replay hint</button>
+      </div>
+      <div class="scene">
+        <sui-coachmark-box id="guide-simple" direction="Above">
+          <sui-icon-button slot="content" id="target-simple" icon="ic_pin" size="small" semantic-label="Show pin guidance"></sui-icon-button>
+          <sui-simple-coachmark id="hint-simple" slot="coachmark">
+            <div slot="text" style="display:flex;flex-direction:row;align-items:center;gap:12px">
+              <sui-icon style="flex:none" name="ic_pin" size="24" tint="#ffffff"></sui-icon>
+              <sui-text text="Keep this window in place." text-style="bodyLarge"></sui-text>
+            </div>
+            <sui-button slot="button" size="min" container-color="var(--fill-semilight-alpha)" content-color="var(--label-primary-light)" data-closes><sui-text text="Got it"></sui-text></sui-button>
+          </sui-simple-coachmark>
+        </sui-coachmark-box>
+      </div>
+    </section>
+    <section class="scenario" data-example="rich" aria-labelledby="rich-heading">
+      <div class="scenario-heading">
+        <div><h2 id="rich-heading">Rich<span>Explain an operation</span></h2><p>Explain two-hand resizing when the user first encounters the resize control.</p></div>
+        <button class="replay" type="button" data-show="rich">Replay hint</button>
+      </div>
+      <div class="scene">
+        <sui-coachmark-box id="guide-rich" direction="Below" show-coachmark="false">
+          <sui-icon-button slot="content" id="target-rich" icon="ic_expand" size="small" semantic-label="Show two-hand resize guidance"></sui-icon-button>
+          <sui-rich-coachmark id="hint-rich" slot="coachmark">
+            <div slot="title" style="display:flex;flex-direction:row;align-items:center;gap:12px">
+              <sui-icon style="flex:none" name="ic_expand" size="24" tint="#ffffff"></sui-icon>
+              <sui-text text="Two-hand resize" text-style="headlineMedium"></sui-text>
+            </div>
+            <sui-text slot="content" text="Pinch opposite corners with both hands. Move your hands apart to enlarge the window, or together to make it smaller." text-style="bodyMedium"></sui-text>
+            <sui-button slot="buttons" size="min" container-color="var(--fill-semilight-alpha)" content-color="var(--label-primary-light)" data-closes><sui-text text="Got it"></sui-text></sui-button>
+          </sui-rich-coachmark>
+        </sui-coachmark-box>
+      </div>
+    </section>
+    <section class="scenario" data-example="image" aria-labelledby="image-heading">
+      <div class="scenario-heading">
+        <div><h2 id="image-heading">Image<span>Demonstrate a gesture</span></h2><p>Show how to pinch and pull a window corner. Only the corner is needed for context.</p></div>
+        <button class="replay" type="button" data-show="image">Replay hint</button>
+      </div>
+      <div class="scene">
+        <div class="corner-fragment" aria-hidden="true"></div>
+        <sui-coachmark-box id="guide-image" direction="Below" show-coachmark="false">
+          <sui-icon-button slot="content" id="target-image" icon="ic_expand" size="min" semantic-label="Show window-corner gesture"></sui-icon-button>
+          <sui-image-coachmark id="hint-image" slot="coachmark" padding="0" background-color="#143470">
+            <img slot="image" src="../../assets/illustrations/window-resize.svg" alt="Pinch opposite window corners with both hands, then move your hands apart to enlarge the window.">
+            <sui-icon-button slot="button" icon="ic_cross" size="min" semantic-label="Close gesture illustration" container-color="#FFFFFF66" content-color="var(--label-primary-light)" data-closes></sui-icon-button>
+          </sui-image-coachmark>
+        </sui-coachmark-box>
+      </div>
+    </section>
+    <p class="status" id="demo-status" role="status">One hint is shown at a time. Click a target or Replay hint to explore another example.</p>
+  </main>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const variants = ['simple', 'rich', 'image'];
+      const status = document.getElementById('demo-status');
+      const hints = variants.map(v => document.getElementById('hint-' + v));
+      const scenes = variants.map(v => document.querySelector('[data-example=' + v + ']'));
+      const show = variant => {
+        variants.forEach(v => document.getElementById('guide-' + v).setAttribute('show-coachmark', String(v === variant)));
+        scenes.forEach(scene => scene.classList.toggle('is-active', scene.dataset.example === variant));
+        status.textContent = variant[0].toUpperCase() + variant.slice(1) + ' hint shown. Other hints are closed.';
+      };
+      document.querySelectorAll('[data-show]').forEach(button => button.addEventListener('click', () => show(button.dataset.show)));
+      variants.forEach(variant => document.getElementById('target-' + variant).addEventListener('click-action', () => show(variant)));
+      hints.forEach(hint => {
+        const complete = () => {
+          hint.parentElement.setAttribute('show-coachmark', 'false');
+          // Keep the scene height stable so completion does not move the remaining targets.
+          status.textContent = 'Hint closed. Click a target or Replay hint to show it again.';
+        };
+        hint.addEventListener('select', event => { if (event.detail.action === 'button') complete(); });
+        hint.addEventListener('click', event => { if (event.target.closest('[data-closes]')) complete(); });
+      });
+      show('simple');
+    });
+  </script>
+
+<section class="showcase" id="style-adaptation">
+  <h2>Style adaptation</h2>
+  <article class="stage sky">
+    <h3>Orion observatory</h3>
+    <sui-coachmark-box id="orion-guide" direction="Below">
+      <sui-button slot="content" size="small" action="showOrionHint" container-color="#F2CF89" content-color="#32281A"><sui-text text="Constellation lines"></sui-text></sui-button>
+      <sui-rich-coachmark slot="coachmark" id="orion-hint" background-color="#17283B" corner-size="12">
+        <div slot="title" style="display:flex;flex-direction:column;gap:12px">
+          <img src="orion-belt.svg" width="252" height="76" alt="Three bright stars form Orion’s belt.">
+          <sui-text text="Find Orion’s belt" text-style="headlineMedium" color="#FFF4DB"></sui-text>
+        </div>
+        <sui-text slot="content" text="Follow the three gold stars in a line." text-style="bodyMedium" color="#CBD8E7"></sui-text>
+        <sui-button slot="buttons" size="min" action="dismissOrionHint" container-color="#F2CF89" content-color="#32281A"><sui-text text="Got it"></sui-text></sui-button>
+      </sui-rich-coachmark>
+    </sui-coachmark-box>
+  </article>
+  <article class="stage studio">
+    <h3>Audio editor</h3>
+    <div class="track" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-end">
+      <sui-coachmark-box id="trim-guide" direction="Below">
+        <sui-button slot="content" size="small" action="showTrimHint" container-color="#FFAC92" content-color="#39241F"><sui-text text="Trim end"></sui-text></sui-button>
+        <sui-image-coachmark slot="coachmark" id="trim-hint" background-color="#F3EDE1" corner-size="12" padding="0">
+          <img slot="image" src="trim-waveform.svg" alt="Drag the right trim handle left to shorten the audio clip.">
+          <sui-icon-button slot="button" size="min" icon="ic_cross" action="dismissTrimHint" semantic-label="Close trim guide" container-color="#363941" content-color="#FFFFFF"></sui-icon-button>
+        </sui-image-coachmark>
+      </sui-coachmark-box>
+    </div>
+  </article>
+</section>
+<script>
+  for (const box of document.querySelectorAll('.showcase sui-coachmark-box')) {
+    const setVisible = visible => box.setAttribute('show-coachmark', String(visible));
+    box.querySelector('[slot="content"]').addEventListener('click-action', () => setVisible(true));
+    box.querySelector('[action^="dismiss"]').addEventListener('click-action', () => setVisible(false));
+  }
+</script>
+</body>
+</html>

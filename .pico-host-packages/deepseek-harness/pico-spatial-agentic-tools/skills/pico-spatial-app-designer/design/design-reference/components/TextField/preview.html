@@ -1,0 +1,132 @@
+<!-- @dsCard group="Input" height=340 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TextField · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_headset":"../../assets/icons/svg/media/ic_headset.svg"}}</script>
+  <style>
+    .field-grid{display:flex;align-items:flex-start;flex-wrap:wrap;gap:24px}
+    .field-example{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:min(100%,280px);margin-bottom:16px}
+    .field-example h3{margin:0;font-size:16px}
+    .field-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:min(100%,340px);padding:20px;border-radius:16px;background:#193449;color:#F1F6FA}
+    .field-form sui-text-field{width:100%}
+    .field-form .actions{display:flex;justify-content:flex-end}
+    .field-form .status{margin:0;color:#D7E9F8}
+    .field-form .status:empty{display:none}
+  </style>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>TextField</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro">
+    <h1>TextField</h1>
+    <p>Single-line input and validation.</p>
+  </header>
+  <section class="sui-stage" aria-labelledby="states-heading">
+    <h2 id="states-heading">Basic usage</h2>
+    <div class="field-grid">
+      <div class="field-example">
+        <h3>Default clear action</h3>
+        <sui-text-field id="field-filled" value="Studio headset" semantic-label="Device name">
+          <sui-text slot="placeholder" text="Enter a device name"></sui-text>
+        </sui-text-field>
+      </div>
+      <div class="field-example">
+        <h3>Correct an error</h3>
+        <sui-text-field id="field-error" value="North studio reference headset" action="validateLabel" is-error show-scroll-indicator semantic-label="Device label">
+          <sui-text slot="placeholder" text="Enter a label"></sui-text>
+          <sui-text slot="supporting-text" text="Use 20 characters or fewer."></sui-text>
+        </sui-text-field>
+      </div>
+    </div>
+    <h3>Leading and trailing content</h3>
+    <div class="field-grid">
+      <div class="field-example">
+        <span>Headset name</span>
+        <sui-text-field id="field-leading" value="Reference pair" semantic-label="Headset name">
+          <sui-icon slot="leading-content" name="ic_headset" size="20"></sui-icon>
+        </sui-text-field>
+      </div>
+      <div class="field-example">
+        <span>Driver diameter</span>
+        <sui-text-field id="field-unit" value="40" semantic-label="Driver diameter in millimetres">
+          <sui-text slot="trailing-content" text="mm"></sui-text>
+        </sui-text-field>
+      </div>
+    </div>
+  </section>
+  <section class="example" aria-labelledby="validation-heading">
+    <h2 id="validation-heading">Style adaptation · Headset setup</h2>
+    <form class="field-form" id="device-form" novalidate>
+      <div class="stack">
+        <span class="field-label" id="device-label">Device name (required)</span>
+        <sui-text-field id="device-name" value="" semantic-label="Device name (required)" aria-required="true" background-color="#CFDFEB" focused-color="#F0F7FC" placeholder-color="#41596C" error-color="#A13A2B" text-color="#192F42" action="updateDeviceName" data-label="device-label">
+          <sui-text slot="placeholder" text="e.g. Living room headset"></sui-text>
+          <sui-text slot="supporting-text" color="#CEDFEB" text="Required, up to 20 characters."></sui-text></sui-text-field>
+      </div>
+      <div class="actions"><sui-button id="validate-name" action="checkDeviceName" container-color="#BFDDEF" content-color="#173246"><sui-text text="Check name"></sui-text></sui-button></div>
+      <p class="status" id="validation-status" role="status"></p>
+    </form>
+  </section>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      await customElements.whenDefined('sui-text-field');
+
+      document.querySelectorAll('sui-text-field[data-label]').forEach(field => {
+        const label = document.getElementById(field.dataset.label);
+        label.addEventListener('click', () => field.focus());
+      });
+
+      const example = document.getElementById('field-error');
+      example.addEventListener('value-change', function validateLabel(event) {
+        const tooLong = Array.from(event.detail.value.trim()).length > 20;
+        example.toggleAttribute('is-error', tooLong);
+        example.querySelector('[slot=supporting-text]').setAttribute('text', tooLong ? 'Use 20 characters or fewer.' : 'Up to 20 characters.');
+      });
+
+      const field = document.getElementById('device-name');
+      const supporting = field.shadowRoot.querySelector('.sup');
+      const status = document.getElementById('validation-status');
+      let submitted = false;
+      supporting.setAttribute('aria-live', 'polite');
+
+      function validate() {
+        const name = field.value.trim();
+        const message = !name ? 'Enter a device name.'
+          : Array.from(name).length > 20 ? 'Device name cannot exceed 20 characters.' : '';
+        field.toggleAttribute('is-error', !!message);
+        const hint = field.querySelector('[slot=supporting-text]');
+        hint.setAttribute('text', message || 'Required, up to 20 characters.');
+        hint.setAttribute('color', message ? '#FFB5A6' : '#CEDFEB');
+        return !message;
+      }
+
+      function checkDeviceName(event) {
+        event.preventDefault();
+        submitted = true;
+        const valid = validate();
+        status.textContent = valid ? 'Validation passed. The device name meets the rules.' : '';
+        if (!valid) field.focus();
+      }
+
+      document.getElementById('device-form').addEventListener('submit', checkDeviceName);
+      document.getElementById('validate-name').addEventListener('click-action', checkDeviceName);
+      field.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing && event.composedPath()[0].localName === 'input') {
+          checkDeviceName(event);
+        }
+      });
+      function updateDeviceName(event) {
+        field.setAttribute('value', event.detail.value);
+        status.textContent = '';
+        if (submitted) validate();
+      }
+      field.addEventListener('value-change', updateDeviceName);
+    });
+  </script>
+</body>
+</html>

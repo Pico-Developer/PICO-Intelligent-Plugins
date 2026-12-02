@@ -1,27 +1,29 @@
 # SegmentSlider
 
-A slider that snaps to a fixed number of steps, drawn as dots on the track instead of a progress fill.
+Four intervals have five selectable positions, numbered 0 through 4. In the basic example, `initial-step="2"` starts the thumb on the middle dot. A tap or drag into another position moves the thumb to that dot and delivers its integer index to the page.
 
-## Details
-- `segment-count` counts intervals, not options. A count of 4 creates 5 selectable positions, numbered 0–4; four options require a count of 3. The selected `step` is a zero-based position in `0..segment-count`.
-- Sizes and colors as `Slider`; dots are 6dp in `fillSecondary` (`segmentDotColor`), at `startEdge + i / count * total` (`segmentCount + 1` dots).
-- Dragging snaps near a dot (hot area `min(8, spacing / 2 - 2)`); releasing and tapping choose the nearest step. The thumb glow shows only on the pressed step.
-- Dots grow 2x on hover on device (Small also whitens them). Hover is the native spatial effect on a PICO device; the web build approximates it with the non-spatial fallback.
+| SDK parameter | Type | Default | Web and restoration |
+| --- | --- | --- | --- |
+| `initialStep` | Int | Required | Declare `initial-step` in `0..segmentCount`. The SDK clamps the initial index to the range. The attribute keeps its starting value during interaction. |
+| `segmentCount` | Int | Required | Declare `segment-count` as a positive integer. With N intervals the track has N + 1 dots. |
+| `onStepChange` | (Int) → Unit | Required | Read the name in `action`. The page listens for `step-change` and passes `event.detail.step` to the named handler. |
+| `modifier` | Modifier | Modifier | Fixed CSS width maps to `Modifier.width(…)`. CSS `width: 100%` in a bounded parent maps to `Modifier.fillMaxWidth()`. |
+| `enabled` | Boolean | true | `disabled` sets `enabled = false`. |
+| `interactionSource` | MutableInteractionSource | Remembered instance | Native interaction observation. |
+| `sliderSpec` | SliderSpec | SliderDefaults.Regular | `slider-spec` accepts `Small`, `Regular` or `Max`. Omit for Regular and its preferred width of 320dp. |
+| `colors` | SliderColors | SliderDefaults.sliderColors() | Restore the declared colors with `SliderDefaults.sliderColors(…)`. |
 
-## When to use
-- **Use for:** a few named levels: quality (Low to High), text size.
-- **Don't use for:** a continuous value (use `Slider`), two or three exclusive views (use `SegmentControl`).
-- **Alternatives:** `Slider`, `SegmentControl`, `Option`.
-- **Do:** keep to about three to seven steps; label the ends outside the control.
-- Map each position to its application meaning and show the current named level. Keep endpoint names and the mapping visible beside the control rather than relying on unlabeled dots.
-- **Don't:** use it for yes/no (use `Switch`).
+| Web color | Kotlin argument | SDK default |
+| --- | --- | --- |
+| `track-color` | `trackColor` | `fillTertiary` |
+| `segment-dot-color` | `segmentDotColor` | `fillSecondary` |
+| `thumb-color` | `thumbColor` | `labelPrimaryLight` |
+| `thumb-high-color` | `thumbHighColor` | `labelPrimaryLight`, independent of the resting color |
 
-## Web API
-- `<sui-segment-slider>` attributes: `step` (current zero-based position), `segment-count` (number of intervals, at least 1), `size`, `width`, `disabled`, `track-color`, `thumb-color`, `dot-color`.
-- Events: `step-change` (`detail.step`, selected position), `value-change` (`detail.value`, fraction). During dragging, round `detail.value * segmentCount` to preview the nearest level; `step-change` reports the selected position on release, tap or keyboard selection.
+## State and examples
 
-## Preview and shared rules
+Declare both integers on every instance. The Web fallback for omitted inputs is initial position 0 and four intervals. The SDK requires both arguments. Page state records the integer from `onStepChange` for readouts and application effects. The same callback handles tap, drag and keyboard changes in the preview.
 
-[Open this family’s preview](preview.html). The first section preserves the reference examples. Any added section is labelled as a Plan recommendation and sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+The **Reader** card uses three intervals and starts at index 1. The caller maps positions 0–3 to Small, Standard, Large and XL and sets the passage to 15, 18, 22 or 28sp. The card owns the width. The slider fills its content area. The labels below it belong to the caller: center the end labels on the thumb centers (16dp from either edge for Regular), then space the remaining centers evenly.
 
-The original example labels all five positions and shows the current position without changing `step="2"` or `segment-count="4"`. The added quality example uses Regular at width 240, four intervals and initial step 2, mapping positions 0–4 to Off, Low, Medium, High and Max. Its live readout shows the nearest level while dragging and the selected level after release.
+[Open the preview](preview.html) · [Shared Modifier sizing](../../modifiers.md).

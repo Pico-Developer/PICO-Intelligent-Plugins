@@ -25,88 +25,32 @@ pico-cli perf <resource> <action> [options]
 | `pico-cli perf trace analysis`    | Run built-in trace analysis queries for frames, counters, and HTML overview reports |
 | `pico-cli perf trace decode`      | Decode session to JSON, Markdown, text, or table                                    |
 | `pico-cli perf live run`          | Generate performance inspection report based on real-time sampling                  |
+| `pico-cli perf spatial-trace`     | Capture Perfetto and FastPerf as one daemon-managed multi-channel session           |
 
 ## 1. Performance Data Capture
 
-### Recommended: One-click Capture Script capture_perf_data.py
+### Recommended: Native Spatial Trace Capture
 
-> **Invocation Method**: The agent can invoke this script by executing `python scripts/capture_perf_data.py --app <package> --duration <seconds> [-s <serial>] [--simple-perf-script <path>] [--output-root <dir>]` via `bash`.
-
-`capture_perf_data.py` is used to start and stop multi-path performance capture at once, reducing time window inconsistency issues caused by manually executing commands separately. The script captures the following three types of data simultaneously:
-
-| Data        | Output File                 | Description                                                                                                                             |
-| ----------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| fast perf   | `fast-perf.json`            | Live performance report, suitable for quickly judging FPS, GPU, temperature, and jank overview                                          |
-| trace perf  | `trace-perf.perfetto-trace` | Perfetto trace, used for subsequent session loading, querying SpatialFrames / Slice / scheduling evidence, etc.                         |
-| simple perf | `simple-perf.data`          | simpleperf sampling results, used for analyzing hotspot functions and call stacks; enabled only when `--simple-perf-script` is provided |
-| summary     | `collector-summary.json`    | Meta-information of this capture, output paths, file sizes, warnings, and limitations                                                   |
-
-Internally, the script calls `pico-cli perf live start/stop` and `pico-cli perf trace record/stop`. These are daemon-managed operations, so the script uses the daemon-owned toolchain rather than passing custom executable paths. If simpleperf is enabled, it also starts simpleperf sampling through the specified app profiler script and pulls `perf.data` after stopping.
-
-#### Parameter Description
-
-| Parameter                     | Required | Default Value | Description                                                                                               |
-| ----------------------------- | -------- | ------------- | --------------------------------------------------------------------------------------------------------- |
-| `--app <package>`             | Yes      | None          | Target application package name, e.g., `com.example.galaxian`                                             |
-| `--serial <device>`           | No       | None          | ADB device serial number; when set, the script writes both `ANDROID_SERIAL` and `PICO_CLI_DEVICE`         |
-| `--duration <seconds>`        | No       | None          | Automatic stop duration in seconds; if not passed, stop manually by `Ctrl+C` or SIGTERM                   |
-| `--simple-perf-script <path>` | No       | None          | Path to `app_profiler.py`; skip simpleperf and only capture live + trace if not passed or path is invalid |
-| `--output-root <dir>`         | No       | `.`           | Output root directory; the script creates a `perf-data-YYYYMMDD-HHMMSS` subdirectory under it             |
-| `--python-cmd <python>`       | No       | `python`      | Python command used to execute the profiler script, e.g., `python3` or Python in a virtual environment    |
-
-#### Typical Usage
-
-Without simpleperf, capturing only fast perf and trace perf:
+> **Invocation Method**: Start `pico-cli perf spatial-trace` with `perfetto,fast-perf`, reproduce the scenario, then stop the returned capture ID.
 
 ```bash
-python scripts/capture_perf_data.py \
-  --app com.picoxr.example \
-  --serial <device_serial> \
-  --duration 60 \
-  --output-root ./session-output-<timestamp>/performance-data
+pico-cli perf spatial-trace start \
+  --channel perfetto,fast-perf \
+  --package com.picoxr.example \
+  --device <device_serial> \
+  --output-dir ./session-output-<timestamp>/performance-data
+pico-cli perf spatial-trace stop <capture-id>
 ```
 
-With simpleperf, capturing fast perf, trace perf, and simple perf simultaneously:
+`spatial-trace` starts both required channels under one capture ID and writes `spatial-perf-trace.json` when stopped. Read the manifest instead of constructing artifact names:
 
-```bash
-python scripts/capture_perf_data.py \
-  --app com.picoxr.example \
-  --serial <device_serial> \
-  --duration 60 \
-  --simple-perf-script ./app_profiler.py \
-  --python-cmd python3 \
-  --output-root ./session-output-<timestamp>/performance-data
-```
+| Manifest field | Meaning |
+| --- | --- |
+| `channels.perfetto.tracePath` | Perfetto trace for loading, SQL, and Spatial diagnosis |
+| `channels.fast-perf.reportPath` | FastPerf report for FPS, GPU, temperature, and jank evidence |
+| `channels.*.status` | Per-channel completion or failure status |
 
-Manually controlling the stop time:
-
-```bash
-python scripts/capture_perf_data.py --app com.picoxr.example --output-root ./session-output-<timestamp>/performance-data
-# Stop by pressing Ctrl+C after reproducing the problem
-```
-
-#### Output Directory and Files
-
-Each run generates an independent directory, for example:
-
-```text
-session-output-<timestamp>/performance-data/perf-data-20260730-192400/
-├── fast-perf.json
-├── trace-perf.perfetto-trace
-├── simple-perf.data
-└── collector-summary.json
-```
-
-Explanation:
-
-| File                        | When Generated                            | Purpose                                                                                     |
-| --------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `fast-perf.json`            | Mandatory                                 | Quickly inspect FPS, GPU, temperature, jank, and raw timeseries                             |
-| `trace-perf.perfetto-trace` | Mandatory                                 | Load into perf daemon to execute SQL or Spatial diagnosis                                   |
-| `simple-perf.data`          | Mandatory only when simpleperf is enabled | Analyze hotspot functions and call stacks in combination with simpleperf tools              |
-| `collector-summary.json`    | Mandatory                                 | Record capture status, commands, version, output path, file size, warnings, and limitations |
-
-If `--simple-perf-script` is not provided, `collector-summary.json` will mark simpleperf as not mandatory and record a `simpleperf_not_enabled` limitation. If `--duration` is less than 30 seconds or the duration is not fixed, corresponding limitations will also be recorded in the limitations section.
+For bounded capture, provide a config with `window.maxDurationSec`; otherwise explicitly stop the returned capture ID after reproducing the issue.
 
 ### pico-cli perf trace record: Capture Perfetto Trace
 
@@ -177,7 +121,7 @@ Before formal capture, it is recommended to use this group of three scripts to c
 
 > **Invocation Method**: The agent can invoke this script by executing `python scripts/check_device.py [-s <serial>] [--detail] [--json]` via `bash`.
 
-The script determines whether the currently connected device is a physical device or an emulator via adb, and also checks whether it is a PICO Swan device and the PICO OS version.
+The script determines whether the currently connected device is a physical device or an emulator via adb, and also checks whether it is a PICO Space Pro device and the PICO OS version.
 
 | Parameter               | Required | Description                                                         |
 | ----------------------- | -------- | ------------------------------------------------------------------- |
@@ -194,7 +138,7 @@ python scripts/check_device.py -s <device_serial> --json
 
 The output includes `final_verdict` (`swan` / `emulator` / `unknown`), `confidence`,
 `is_pico_swan`, and `pico_os` (`PICO_OS6` / `NOT_PICO_OS6` / `UNKNOWN`). QEMU properties
-distinguish emulator from physical Android; a physical target is classified as Swan only when its
+distinguish emulator from physical Android; a physical target is classified as PICO Space Pro only when its
 PICO brand/manufacturer and `ro.product.device=swan` identity also match.
 
 ### spatial_probe.py — Spatial Trace Availability Probe
@@ -392,18 +336,16 @@ pico-cli perf trace analysis report.overview --session <sessionId> --package <pa
 
 ### Relationship with pico-cli Workflow
 
-The one-click script is responsible for the parallelization and standardization of the "Capture Stage," and the output still goes back to the pico-cli analysis workflow:
+`spatial-trace` owns the combined FastPerf and Perfetto capture stage:
 
 ```text
-capture_perf_data.py
-    -> fast-perf.json: Directly view live diagnosis / summary / rawTimeseries
-    -> trace-perf.perfetto-trace: pico-cli perf daemon start
+spatial-trace
+    -> spatial-perf-trace.json: authoritative channel status and artifact paths
+    -> channels.perfetto.tracePath: pico-cli perf daemon start
         -> pico-cli perf trace load --spatial-diagnose true
         -> pico-cli perf trace query
-    -> simple-perf.data: Analyze hotspot functions and call stacks using simpleperf related tools
+    -> channels.fast-perf.reportPath: Directly view live diagnosis / summary / rawTimeseries
 ```
-
-In other words, the script does not replace the analysis capabilities of `pico-cli perf`, but rather executes `pico-cli perf live start/stop` and `pico-cli perf trace record/stop` within the same capture window to ensure fast perf, trace perf, and simple perf are aligned as much as possible to the same reproduction scenario.
 
 ## Common Considerations
 

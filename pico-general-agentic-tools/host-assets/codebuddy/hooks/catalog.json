@@ -3,11 +3,13 @@
   "plugins": [
     {
       "id": "pico-general-agentic-tools",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "skills": [
         "capture-camera",
         "knowledge-query",
+        "pico-app-function",
         "pico-app-interaction",
+        "pico-app-performance-check",
         "pico-aps-cli",
         "pico-auth-cli",
         "pico-cli",
@@ -15,6 +17,8 @@
         "pico-cli-screenshot",
         "pico-emulator-usage",
         "pico-env-doctor",
+        "pico-openusd-mesh",
+        "pico-project-icon",
         "pico-project-setup",
         "pico-release-cli",
         "pico-sgs-cli",
@@ -28,11 +32,12 @@
     },
     {
       "id": "pico-spatial-agentic-tools",
-      "version": "0.7.0",
+      "version": "1.0.0",
       "skills": [
         "pico-spatial-app-designer",
         "pico-workflow-integrator",
         "porting-android-app",
+        "scene-inspector",
         "spatial-accessibility",
         "spatial-app-dev-workflow",
         "spatial-app-onboarding",
@@ -42,11 +47,10 @@
         "spatial-bundle-scene-reader",
         "spatial-design-to-app",
         "spatial-editor",
+        "spatial-quality-review",
         "spatial-sdk-guideline",
         "spatial-sdk-scene-builder",
         "spatial-sdk-update",
-        "spatial-ui-ability",
-        "spatial-ui-design-style",
         "spatialml",
         "spatialml-debugging",
         "threejs-to-spatial"
@@ -55,8 +59,9 @@
     },
     {
       "id": "pico-unity-agentic-tools",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "skills": [
+        "pico-unity-build",
         "pico-unity-buildingblocks",
         "pico-unity-init",
         "pico-unity-package-manager",
@@ -64,10 +69,12 @@
         "spatialadapter-camera-window-api",
         "spatialadapter-components-api",
         "spatialadapter-input-api",
+        "spatialadapter-lighting",
         "spatialadapter-runtime-core-api",
         "spatialadapter-runtime-overview",
         "spatialadapter-scene-setup",
         "spatialadapter-spatial-camera-focus",
+        "spatialadapter-ui",
         "spatialml",
         "spatialml-debugging",
         "update-pico-unity-sdk"

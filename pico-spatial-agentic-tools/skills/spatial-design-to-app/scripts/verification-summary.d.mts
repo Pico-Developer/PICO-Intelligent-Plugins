@@ -12,7 +12,7 @@ export type ValidationInputs = {
 export function captureValidationInputs(
   target: string,
   signal?: AbortSignal,
-  designText?: string | Uint8Array | null,
+  indexText?: string | Uint8Array | null,
 ): Promise<ValidationInputs>;
 export function beginVerification(
   target: string,
@@ -22,5 +22,5 @@ export function verifyCurrentVerification(
   summary: unknown,
   target: string,
   signal?: AbortSignal,
-  designText?: string | Uint8Array | null,
+  indexText?: string | Uint8Array | null,
 ): Promise<void>;

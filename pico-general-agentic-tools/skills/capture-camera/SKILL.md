@@ -30,11 +30,11 @@ Complete horizontal and vertical sweeps default to four seconds. Preserve explic
 user durations. Measure launch, grounding, preparation, recorder startup, motion,
 finalization, and total wall time; motion duration alone is not recording latency.
 
-Camera motion during recording is exposed only on emulators. On real devices,
-camera movement without recording and moved-view screenshots remain supported,
-as do ordinary screenshots and recordings at a held/current view. Stop an owned
-ordinary recording before moving the real-device camera; never interrupt another
-owner's recording to satisfy a rejected request.
+Camera motion recording is supported on both targets: real devices use App
+Function (VST view), emulators use ADB screenrecord; the Pose is restored.
+Use combined `capture record --intent-json ...` for one continuous plan, or split
+`capture record start/stop` across app and camera operations on either target. For route overrides, read
+[recording routing](references/semantic-dynamic-tracking.md#recording-routing).
 
 Read the complete request, select its subject, and compile one ordered camera plan. The user names
 objects and views; the Agent derives image rectangles. Never ask the user for world coordinates,
@@ -70,6 +70,7 @@ prove a side/back view.
 - Static 2D screenshots of the current display — use `pico-cli-screenshot`
 - Device target classification — use `pico-cli-device-target`
 - Emulator lifecycle or app installation — use `pico-emulator-usage`
+- Emulator-target status/start/readiness and idle cleanup — use `pico-emulator-usage` before every operation.
 
 ## Interpret The Request
 
@@ -121,9 +122,10 @@ Never reuse the pre-search rectangle or treat a search frame as `sideValidation`
 
 Use the initial probe's origin frames as the first subject image; a separate initial screenshot
 is unnecessary. They are fresh full spatial views and also supply the grounding evidence.
-If an extra standalone screenshot is needed for semantic feedback, use
-`pico-cli capture screenshot --device <serial> --spatial --size 1920x1080 --out <new-path> --format json`.
-Keep the same full viewport as the probe; an ordinary display screenshot can have different optics.
+If an extra standalone screenshot is needed for semantic feedback, hand it to
+`pico-cli-screenshot` with the selected device ID, a new output path, and the requirement to retain
+the probe's full spatial viewport at `1920x1080`. That Skill must classify the target, select the
+capture mode, and validate a readable PNG. An ordinary display screenshot can have different optics.
 
 Obtain two fresh views and their actual camera poses:
 
@@ -176,6 +178,8 @@ a flat board or moving subject. Two probe views create only a provisional fit. D
 third validation image by issuing a target-centered 60-degree observation from that provisional
 fit: it can make a multi-metre move around the wrong pivot.
 
+Before combining probes collected around a camera move, read
+[probe reference consistency](references/grounding-recovery.md#probe-reference-consistency).
 Before any target angle or `sweep`, collect the third independent ray with a bounded lateral probe
 from the original view. Use an offset between `0.15m` and `0.75m`, keep the wide-probe position at
 least `0.15m` from every initial probe pose, and choose the largest offset whose representative
@@ -265,9 +269,8 @@ the next orbit radius from that current frame. Each correction keeps the radius 
 and `1.4x`: it prevents one uncertain fit from jumping into a crop while still allowing the Agent to
 converge from new semantic feedback. This is a product capability, not a debugging rule:
 
-For the first target frame, a complete subject that is merely larger than the requested composition
-does not trigger an automatic retreat from a parallax estimate. It stays at the measured current
-radius; only this fresh post-move semantic `refine` can authorize a retreat.
+The first frame never retreats on an uncertain parallax estimate, and an animated target holds the
+measured reference distance instead of approaching. See [grounding recovery](references/grounding-recovery.md#initial-orbit-distance).
 
 ```json
 {
@@ -312,15 +315,13 @@ prompt.
 
 ## Close The Feedback Loop
 
-A fresh Agent launches the selected model App once on the selected existing target.
-Inspect whether that target App is already running before launching it. If another
-model fixture from this task is visible, stop that fixture before launching the
-selected App; preserve unrelated Apps. Compose the complete subject centrally
-before recording. Do not launch another instance to repair framing.
+Use the selected App's current running instance. If launch is needed, route that work to
+`pico-emulator-usage`; preserve unrelated Apps. Compose the complete subject centrally before
+recording. Do not restart or launch another instance merely to repair framing.
 
-A new Agent must complete target grounding and composition from fresh visual evidence without
-precomputed rectangles, Poses, pivots, radii, or intervention from a previous Agent. Grounding is an
-iterative visual control loop, not a one-shot command:
+Ground new or invalidated targets from fresh visual evidence; reuse validated targets only in
+an unchanged camera session. Follow [target reuse and stale geometry](references/grounding-recovery.md#target-reuse-and-stale-geometry).
+When grounding is needed, use this iterative visual control loop:
 
 1. Capture a fresh front image, identify the named subject, and mark its complete visible extent.
 2. Collect the required lateral and vertical probes and submit their actual Poses and fresh members.
@@ -398,6 +399,9 @@ its continuous pole passage is not replaced with an endpoint flip.
 ## Screenshots And Recording
 
 For current-view/held-camera stills, follow `pico-cli-screenshot` for target-specific mode and PNG validation.
+For a real-device capture, follow the [pico-app-function session workflow](../pico-app-function/SKILL.md#real-device-session-workflow)
+to verify/wake the display and save and exactly restore its original PICO screen policy.
+Sleep with `pico-cli adb shell cmd power sleep --device <id>` when the user is done.
 For a new intent-based view, use the dedicated camera path (do not add `--spatial` or `--size`):
 
 ```bash
@@ -432,10 +436,11 @@ pico-cli capture record stop --session <id> --format json
 pico-cli capture camera reset --device <serial> --format json
 ```
 
-`record start` waits for recorder readiness. The same worker and Pose stream continue through
-successful camera commands and a reset during recording. Stop uses the same evidence session and
+`record start` waits for recorder readiness without taking camera control unless camera motion
+is requested. Camera commands acquire their own Pose stream; reset releases it. Stop uses the same evidence session and
 recording ownership ID. Never kill a generic recorder, assemble video from screenshots, or substitute
-per-frame shell connections. A screenshot can be taken while the camera Pose is held.
+per-frame shell connections. A screenshot can be taken while the camera Pose is held. Recordings
+have no audio track; never claim audio was verified from one.
 
 For position-invariant full panoramas:
 
@@ -477,15 +482,19 @@ state. A completed command is evidence of motion; judge centering and scale from
 The requested subject union should remain basically at viewport center, with a readable size and
 edge margins. Keep genuine rendering/occlusion limitations explicit.
 
-Before emulator recording, the CLI disables adaptive VSYNC and reports
-`emulatorVsyncAdjust: "false"` for the capture period. It restores `true` with readback after
-completion, failure or cancellation. Check MP4 cadence and continuity, not just its existence.
+The CLI does not change the emulator VSYNC property during recording. The emulator ROM keeps its
+own ADB activity grace. Check MP4 cadence and continuity, not just its existence.
+CLI `videoFrameCount` and `effectiveFrameRate` require no ffmpeg/ffprobe installation and establish
+frame count and average cadence. They do not prove uniform frame intervals or visible continuity:
+play the saved video to inspect those. If playback or optional frame-timestamp tooling is unavailable,
+report continuity as unverified instead of calling the video fully validated.
 The closed feedback loop above is required and stays inside this Skill and the current Agent
 session; it does not require a separate metadata provider, color histogram, or external replan
 service.
 Invalid inputs and real device/transport errors remain errors; they must not be reported as success.
 
 All visible camera moves use one `inject-hmd-stream` connection. Reset restores the original Pose,
-closes the stream, and restores the tracking property. Emulator reset preserves default physical
-mouse tracking and never calls `disable`; real devices restore their tracking source.
-Idle expiry, cancellation and worker termination retain the lease/watchdog cleanup contract.
+closes the stream and tracking property. Emulator reset preserves default physical mouse tracking
+and never calls `disable`; real devices restore their tracking source. Probe can keep the override
+active for grounding, so inspect `injected` and reset after a standalone probe. Planned screenshots
+preserve an existing override or release one they acquired. Idle expiry, cancellation and worker termination retain the lease/watchdog cleanup contract.

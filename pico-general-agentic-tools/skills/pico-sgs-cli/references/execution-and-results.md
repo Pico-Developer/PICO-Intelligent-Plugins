@@ -2,8 +2,9 @@
 
 Before a command, read Run safely. For authentication or errors, read Recover login and Handle
 errors and protect credentials. For existing tasks, read Task identity and the matching
-query/download section. After a 3D download, read Inspect, repair, and recheck and Deliver a 3D
-model.
+query/download section. After an image download, read Inspect and deliver images. After a 3D download, read Inspect, repair, and recheck and Deliver a 3D
+model. For Unity or Unreal Engine imports, also follow Unity and Unreal Engine material validation
+before reporting successful integration.
 
 ## Run safely
 
@@ -41,14 +42,20 @@ installed package, or fall back to a hand-written `curl` request.
 
 ## Recover login
 
+For `AUTH_PENDING` or a pending Auth status, enter `pico-auth-cli` and resume the same regional
+request. CN uses `--resume-pending` or the original handle; ROW uses argument-free `--resume`.
+Preserve pending state across timeout, context mismatch, or superseded-request diagnosis.
+Never resubmit generation automatically after authorization completes.
+
 When an SGS command exits `3` with `code: NOT_LOGGED_IN`, preserve its sanitized error. Do not rerun
 the generation command. Inspect `stage` first: `auth_store` means the local credential read failed
 and the request was not sent; `auth_inject` means refresh, signing, or header injection failed and
 the request was not sent; `backend` means the request reached the service and was rejected, so
 preserve `details.backend_code` and `details.log_id` when present.
 
-First run the catalog-selected Auth command's read-only `--json status` check in the same
-credential-store-capable permission context that will run SGS.
+Read `pico-auth-cli` for the regional authentication entry and recovery rules. Run the read-only
+`pico-cli auth status --format json` check in the same credential-store-capable permission context
+that will run SGS.
 
 - If status returns `authenticated: false`, tell the user to run Auth `login` in that same context.
   Do not start interactive login on their behalf. After login, retry a read-only query or download
@@ -97,12 +104,16 @@ material, upload credentials, signed artifact URLs, or credential-bearing comman
 services use different endpoints and task ID spaces, so the CLI cannot infer the type. If prior
 context does not establish it, ask whether the task is `3d` or `image`; never probe both endpoints.
 
+CN/ROW accept `--type 3d` and `--type image`.
+Preserve the original catalog region with the task ID and type. Never switch region to query or
+download an existing task or probe an unsupported type.
+
 ## Query and monitor
 
 Run one query with:
 
 ```bash
-pico-sgs-cli-cn get_task '<task_id>' --type '<3d|image>' --json
+<sgs-command> get_task '<task_id>' --type '<3d|image>' --json
 ```
 
 On exit `0`, require `ok: true` and interpret `data.status`:
@@ -113,6 +124,30 @@ On exit `0`, require `ok: true` and interpret `data.status`:
 | `running`   | Processing                                    |
 | `succeeded` | Terminal success; artifacts may be downloaded |
 | `failed`    | Terminal failure                              |
+
+### ROW task schema v2
+
+In ROW, generation results and `get_task` use schema v2 by default,
+identified by `data.schema_version: 2`.
+
+| Field        | ROW v2 contract                                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| `task_type`  | `text_to_image` or `image_to_image`; ROW also supports `text_to_3d` and `image_to_3d`; `null` if unknown |
+| `created_at` | ISO 8601 UTC string; `null` if unavailable                                                               |
+| `progress`   | Percentage from 0 to 100; `null` when unavailable                                                        |
+
+Successful tasks report progress 100. Pending tasks without a reported percentage use 0.
+A generation accepted without `--wait` has no creation timestamp yet. Do not interpret `null`
+as an epoch timestamp or a reported zero percentage. ROW's existing 3D `process` field retains
+service-reported progress for compatibility.
+
+Use `--task-schema=legacy` before or after the command only when migrating a consumer that requires previous image Unix-second
+timestamps and numeric task types, or ROW's original 3D timestamp/type strings and `process`.
+The `ok`/`data` envelope, credit estimates, downloads, and SDK service response types are unchanged.
+
+```bash
+<sgs-command> get_task '<task_id>' --type image --json --task-schema=legacy
+```
 
 Preserve useful non-sensitive metadata, but do not expect or reconstruct artifact URLs. A
 task-not-found response can also mean the wrong type; ask the user to verify both values instead of
@@ -131,7 +166,7 @@ A query failure is not a generation failure. Keep the same task ID and type and 
 Collect an explicit output prefix, then run:
 
 ```bash
-pico-sgs-cli-cn download '<task_id>' --type '<3d|image>' \
+<sgs-command> download '<task_id>' --type '<3d|image>' \
   -o '<prefix>' --json
 ```
 
@@ -153,7 +188,7 @@ Existing targets are rejected before fetch. Add `--force` only when the user exp
 replacing existing regular files:
 
 ```bash
-pico-sgs-cli-cn download '<task_id>' --type '<3d|image>' \
+<sgs-command> download '<task_id>' --type '<3d|image>' \
   -o '<prefix>' --force --json
 ```
 
@@ -190,9 +225,62 @@ solution for unclear design intent, major redesign, or paid regeneration beyond 
 Report normal results briefly. For problems, explain impact, repairs, and remaining uncertainty.
 Distinguish task success, file usability, visual inspection, and target-environment validation.
 
+### Unity and Unreal Engine material validation
+
+Apply this check whenever the generated GLB is imported into Unity or Unreal Engine, including
+replacement of existing project assets. Use the actual target project and its available tools; do
+not require either engine for a model intended only for another environment.
+
+1. **Establish the source and project context.** Keep the original GLB and inspect its actual
+   materials, texture images, UV sets, and texture transforms as the baseline. Identify the engine
+   version, importer, and rendering configuration. For Unity, identify Built-in, URP, or HDRP. For
+   Unreal Engine, identify the project's GLB-capable importer and material workflow. Do not assume
+   copying the file into the project completes import.
+2. **Inspect the imported instance.** Check every affected mesh primitive and material slot,
+   including the Prefab or Blueprint instances that replace existing assets. Compare texture detail
+   and appearance with the source GLB under comparable lighting, including cut surfaces and separate
+   parts when present. Inspect missing or incorrect textures, tint, pink/black/white fallback
+   surfaces, excessive gloss, wrong transparency, and shading defects even if import reports
+   success.
+3. **Diagnose the material translation.** Follow the engine-specific checks below. Distinguish
+   incorrect bindings, shaders, texture settings, and UVs from defects already present in the GLB.
+   Inspect import and shader errors before changing assets; do not regenerate a usable model to fix
+   an engine import problem.
+
+| Target        | Material and texture checks                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unity         | Use a shader compatible with the active render pipeline. Verify base color and its factor, normal, metallic, smoothness, occlusion, emission, alpha mode, and double-sided behavior against the GLB. Convert roughness to smoothness only where the target shader expects it, using its actual channel packing. Check texture type, color-space flags, UV/transform assignments, resolution, compression, and platform overrides when detail is lost. |
+| Unreal Engine | Verify that the imported materials and all mesh slots use the intended material graphs and instances. Check Base Color, Metallic, Roughness, Normal, Ambient Occlusion, Emissive Color, opacity/blend mode, and two-sided behavior. Verify texture sampler types, color-space flags, normal-map compression, UV/transform assignments, and texture resolution/streaming settings; do not accept a default material that drops source textures.        |
+
+In glTF, metallic-roughness textures use roughness in G and metallic in B; occlusion uses R of its
+referenced texture, which need not be the same image. Preserve texture factors and alpha semantics.
+Treat color textures as color data and scalar/normal maps as data according to the actual importer
+and shader. Change normal-map orientation or packed channels only after verifying the source and
+target conventions; never blindly invert or repack all maps.
+
+4. **Repair the affected assets.** Correct proven shader incompatibilities, texture connections,
+   material-slot mappings, and importer settings with available project tools. Keep originals or
+   separate repaired copies, preserve Unity asset GUIDs or Unreal asset references, and retain
+   geometry, UVs, rigging, animation, transforms, and gameplay components. Limit changes to affected
+   assets; do not switch the project's render pipeline, remove texture maps, or globally disable
+   compression to hide an error. Revert ineffective or harmful edits.
+5. **Reimport and verify in the engine.** Wait for import, shader compilation, and texture loading;
+   reload the actual scene and Prefab/Blueprint references. Recheck material-related logs and the
+   model in Unity Scene/Game views or Unreal Engine level/runtime views as appropriate. Compare the
+   same view and useful additional angles with the source baseline. Capture the actual target-engine
+   result and report what was repaired and any remaining mismatch. A material-editor preview,
+   source viewer, or absent error message alone does not prove successful integration.
+
+If the target engine, project, or inspection tools are unavailable, deliver any independently
+verified file and explicitly mark engine import/material validation incomplete. Do not claim that
+engine materials are correct or repaired. Ask only for the missing context needed to continue;
+routine material repairs and rechecks within an authorized import do not require repeated approval.
+
 ## Deliver a 3D model
 
-1. Open the downloaded model in an available host/native preview or compatible browser viewer.
+1. Open the downloaded model in an available host/native preview or compatible browser viewer. For
+   Unity or Unreal Engine integration, use the verified target-project instance from the material
+   checks above as delivery evidence.
 2. Use a neutral background and wait for geometry and materials to load. Capture at least one clear
    screenshot of the complete subject, silhouette, and materials; add useful angles. Do not add
    titles, provider/model labels, instruction cards, status overlays, or decorative panels.
@@ -203,3 +291,29 @@ Distinguish task success, file usability, visual inspection, and target-environm
 
 If preview is unavailable, deliver the file, explain why the screenshot remains incomplete, and do
 not claim visual inspection succeeded.
+
+## Inspect and deliver images
+
+| Check   | Required action                                                                                                                                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Files   | Verify that every reported path opens and decodes as a valid image. Diagnose download or viewer problems and recover existing results first; do not regenerate to recover a download                                |
+| Content | Compare the actual output with the prompt and any approved reference for missing or extra subjects, count, text, composition, and obvious artifacts. Exclude viewer, scaling, and colour-profile issues first       |
+| Repairs | There is no image-editing command in this CLI. If the output is wrong, report the gap and ask whether the user wants a new authorized generation; do not silently regenerate or edit files into a misleading result |
+| Recheck | Reopen the delivered files at full size. Keep the originals and any external edit separate; state which file is the actual CLI output                                                                               |
+
+Report normal results briefly. For problems, explain impact and remaining uncertainty. Distinguish
+task success, file usability, and visual approval; a successful task does not establish the other
+two.
+
+## Deliver images
+
+1. Return the downloaded files plus at least one actual-output preview. Use a neutral background and
+   the image's natural aspect ratio; do not add titles, provider/model labels, instruction cards,
+   status overlays, or decorative panels.
+2. Never substitute the reference image or a recreated mock-up for the actual output.
+3. State when a preview is a Web-only rendering and whether exact colour or transparency was
+   verified. A preview does not authorize public deployment or asset upload.
+4. Follow SKILL.md for naming and provider disclosure.
+
+If a preview cannot be rendered, deliver the file, explain why the visual check remains incomplete,
+and do not claim visual approval.

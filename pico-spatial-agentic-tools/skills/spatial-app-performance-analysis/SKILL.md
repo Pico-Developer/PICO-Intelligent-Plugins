@@ -6,6 +6,10 @@ license: 'Apache-2.0'
 
 # Spatial APP Performance Analysis
 
+For bundled Python scripts, load `pico-env-doctor` and follow its Python script readiness
+section before the first invocation. Use verified system or managed uv Python, preserving this
+Skill's installation/network policy, pinned dependencies and any prepared interpreter.
+
 Analyze PICO OS6 performance issues based on evidence, rather than guessing the root cause based on symptom names alone. This Skill is a routing Skill: `SKILL.md` is responsible for workflow selection, while specific topic analysis methods are located under `references/`.
 
 ## When to Use
@@ -19,6 +23,7 @@ Analyze PICO OS6 performance issues based on evidence, rather than guessing the 
 - App feature development — use `spatial-app-dev-workflow` for overall development and delivery; use `spatial-design-to-app` for scoped UI work
 - Environment setup or CLI diagnostics — use `pico-env-doctor`
 - Emulator lifecycle — use `pico-emulator-usage`
+- Power/energy/battery drain/current-voltage, heat/thermal/temperature objectives, or RenderDoc/Vulkan XML asset attribution — these specialist objectives are outside the generic topic loop (Binder, Memory, CPU scheduling, Spatial Audio, Kotlin Jank). When only this skill is available, perform context confirmation and Perfetto/FastPerf evidence gathering for such an objective, and report the evidence gap rather than forcing the objective into a generic topic conclusion.
 
 ## Execution Conventions
 
@@ -46,6 +51,15 @@ When `Collect Context` is required rather than skipped, context collection is a 
 
 If the detected device is an emulator rather than physical hardware, explicitly tell the user that emulator results are not equivalent to real-device performance and are provided for reference only.
 
+Emulator measurement caveats:
+
+- Frame rate is capped at 60. A reading of 60 is the ceiling, not headroom, and a reading above 60
+  is not valid emulator evidence.
+- Each `pico-cli` command adds fixed CLI and ADB overhead. Measure it once in the current
+  environment (for example, time `pico-cli shell --device "$DEVICE_ID" -- true`) and subtract it
+  before attributing scripted timings to the app.
+- GPU memory readings return 0 on the emulator. Do not use them as usage evidence.
+
 Under a plan mode, complete this entire step (detection + Environment Confirmation Gate) during the plan phase; do not defer it into a "how to collect context" plan item. In the same plan phase, also try to collect the reproduction path and user-visible symptom (Recommended, not Mandatory items that help shape the capture command and analysis entry) by presenting structured choices — for example numbered candidate scenarios `1` / `2` plus an `Other` free-text option — instead of an open-ended question. Neither the reproduction path nor the symptom is required to proceed: do not hard-block when the user is non-technical, cannot give reproduction steps, or cannot match any option. Offer an explicit "I can't describe it / you decide from the data" option, continue with capture using a default window (or data-derived candidates once data exists), and record any missing reproduction path / symptom as a limitation.
 
 ## Capture Performance Data
@@ -53,6 +67,8 @@ Under a plan mode, complete this entire step (detection + Environment Confirmati
 Skipped if Performance Data is provided directly by user.
 
 After context collection is complete, execute [Performance Data Collection](references/common/capture-performance-data.md). Based on the results, decide whether to enter the data capture branch or the primary analysis routing. If capture is needed, run the mandatory **Capture Confirmation Gate** in that file to confirm the capture command and its parameters (app, serial, output, scope) with the user before executing it, and confirm the capture duration as its own separate step first; prefer the host's structured confirmation capability (for example `AskUserQuestion`) when available. The user merely mentioning a duration or device in the request (for example "capture 30 seconds on the device") authorizes only that single value, not the full resolved command; whenever the app package, serial, output root, or scope is defaulted or auto-resolved by the Skill, the complete command MUST be shown and explicitly approved before execution — resolving every parameter automatically (foreground app detected, single device attached) is not an exemption, including in headless single-turn sessions. Once data is ready, return to "Analysis Workflow Routing" below to select a topic.
+
+When the confirmed target is an emulator, run the mandatory [Emulator Capture Preflight](references/common/emulator-capture-preflight.md) before `spatial-trace start`. Include the preflight property read and FastPerf warm-up duration in the capture plan and user confirmation. If the preflight reports sustained low SPR FPS, explain the device-state concern and ask whether to continue; do not block capture based only on the property value or low FPS. An `inconclusive` result requires valid SPR FPS evidence before capture.
 
 Under a plan mode, the planning phase ends here by presenting the performance-data plan (the resolved capture command and parameters, or the list of existing artifacts to analyze) as the last step before execution. Do not actually run the capture command, load traces, or start topic analysis until the plan is approved.
 When a trace exists but the identities of the target App, Spatial Runtime, OpenXR Runtime, compositor, or frame driving threads are not yet solidified, first execute `python scripts/spatial_probe.py --trace <trace_path> --package <package_name> --detail --output session-output-<timestamp>/performance-data/trace-probe-detail.json` according to the [PICO CLI Perf User Guide](references/common/tools.md), using the compatibility entry `probe_identities()` to generate `trace-probe-detail.json`. This entry internally schedules `probe_app_identity()` and `probe_spatial_runtime_identity()`.

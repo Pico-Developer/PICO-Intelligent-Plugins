@@ -1,10 +1,14 @@
 ---
 name: porting-android-app
-description: Helps migrate a traditional Android 2D application to a Spatial platform such as PICO OS, covering architecture preparation, Spatial SDK integration, container migration, UI adaptation, Spatial capabilities, and cross-platform compatibility.
+description: Migrates existing Android 2D apps to PICO Spatial with platform compatibility and source preservation choices, SDK integration, containers, and UI adaptation. Use when porting a phone or tablet app to PICO OS. NOT for new Spatial apps or SDK upgrades — use spatial-app-dev-workflow or spatial-sdk-update.
 license: 'Apache-2.0'
 ---
 
 # Porting Android Apps to a Spatial Platform
+
+For bundled Python scripts, load `pico-env-doctor` and follow its Python script readiness
+section before the first invocation. Use verified system or managed uv Python, preserving this
+Skill's installation/network policy, pinned dependencies and any prepared interpreter.
 
 This skill helps refine an existing Android application for a Spatial runtime such as PICO OS. It follows the official porting direction of preparing architecture first, then integrating the Spatial SDK, then migrating screens and interactions incrementally instead of attempting a one-shot rewrite.
 
@@ -12,7 +16,7 @@ This skill helps refine an existing Android application for a Spatial runtime su
 
 - New Spatial app delivery — use `spatial-app-dev-workflow`; use `spatial-app-onboarding` when only a runnable scaffold is requested
 - SDK version upgrades — use `spatial-sdk-update`
-- Pure UI capability questions — use `spatial-ui-ability`
+- Pure UI capability questions — use `spatial-design-to-app`
 - Performance diagnosis — use `spatial-app-performance-workflow`
 
 ## When to use
@@ -31,9 +35,9 @@ DO NOT use this skill when:
 - the task is only about adding a single isolated SDK API without broader app migration concerns
 - the target platform and SDK version are unknown and cannot yet be confirmed
 
-Whenever this workflow creates or edits Compose UI for Spatial presentation, you MUST also use
-`spatial-ui-design-style`. Its SpatialUI admission contract applies to every edited Spatial UI
-surface, even when an untouched mobile-only branch remains on Material.
+For edited Spatial Compose surfaces, use `spatial-design-to-app` and its relevant
+app-reference materials for implementation and applicable checks. Preserve untouched
+mobile-only branches according to their existing platform conventions.
 
 ## Inputs to collect
 
@@ -45,7 +49,10 @@ Before making changes, collect the following information from the project or the
   - which screens should become independent Spatial containers
   - which screen is the launcher entry
 - target runtime support
-  - Spatial-only APK or shared APK for both standard Android and Spatial runtime
+  - existing mobile support requirements, shared APK feasibility, and separate mobile/Spatial variants
+- source baseline
+  - source root, existing uncommitted changes, mobile build task, `minSdk`, ABI coverage,
+    launcher, Material/Material3 UI, system Back navigation, and core flows
 - Gradle setup
   - Groovy or Kotlin DSL
   - whether `libs.versions.toml` is used
@@ -61,9 +68,68 @@ Before making changes, collect the following information from the project or the
 
 ## Step-by-step procedure
 
+### 0. Confirm preservation and output choices
+
+For an implementation request, complete this gate before editing source, Gradle,
+dependencies, manifests, or navigation. Platform support and source output are independent
+choices; an answer to only one choice does not authorize the other.
+
+1. Inspect the source baseline and prepare a concrete proposal: source/output paths,
+   mobile and Spatial targets, required SDK/ABI changes, affected navigation/UI, and
+   how the original mobile app will remain buildable. Do read-only assessment first.
+2. Ask the user to explicitly choose each unresolved item, presenting these options:
+   - **Platform support:** preserve the phone/tablet app (default), using separate
+     mobile/Spatial flavors or modules when needed; use one shared APK only when
+     dependency and runtime evidence proves compatibility; or deliberately drop
+     mobile support for the selected output, with the losses stated.
+   - **Source output:** create a new project directory (default), add isolated
+     flavors/modules in the current repository, or allow an in-place rewrite of
+     the existing app. State the exact paths and impact of the proposed choice.
+3. Reuse an item already explicitly chosen in this session; do not ask again.
+   Broad autonomy such as "decide for me", "finish the port", or a successful PICO
+   build is not consent to drop mobile support or rewrite the original app in-place.
+   A directory backup is recovery evidence, not preservation or authorization.
+4. For unanswered items, record the unconfirmed protective defaults: preserve mobile
+   support and create a new project directory. Continue read-only work and prepare
+   that isolated port while awaiting a reply; leave the original source unchanged.
+   Silence never selects a destructive option. If no writable new directory is
+   available, report that blocker without switching to an in-place rewrite.
+5. Record each choice as explicitly confirmed or an unconfirmed default, with the
+   baseline and resolved source/output paths. Changes outside this recorded scope
+   need a new explicit choice only for the newly affected item. An in-place rewrite
+   that drops mobile support requires both items to be explicitly authorized.
+
+## Preservation rules for every migration step
+
+These rules apply to all steps below, including toolchain preparation and sibling Skill work.
+Pass the recorded choices, baseline, and allowed paths to any handoff.
+
+- **New directory:** create the port as a separate project; do not rewrite, move,
+  delete, or upgrade files in the original source root. Do not overwrite an existing
+  output directory. Preserve original uncommitted work; a backup is not the mobile deliverable.
+- **Preserved mobile target:** retain its original `minSdk`, ABI coverage (including
+  unrestricted ABI configuration), launcher, core flows, Material3/Material UI, and
+  system Back behavior. Add explicit Back/Close controls to the Spatial branch;
+  do not delete the mobile navigation stack or Back handlers to satisfy Spatial UI.
+- **Flavors/modules:** scope higher `minSdk`, PICO ABI filters, Spatial SDK dependencies,
+  Compose exclusions, launcher metadata, initialization, and SpatialUI replacements to
+  the Spatial target. Keep shared `defaultConfig` and source code compatible with the
+  mobile baseline; verify the mobile dependency graph after shared toolchain changes.
+- **Shared APK:** a runtime guard cannot undo a higher `minSdk`, missing native ABIs,
+  incompatible dependency graph, or unconditional Spatial class loading at startup.
+  Verify SDK requirements before choosing it. If it cannot preserve the baseline,
+  use isolated flavors/modules or a new project under the recorded output choice;
+  if this requires changing a confirmed choice, explain the evidence and resolve that item first.
+- **Confirmed Spatial-only output:** apply its requirements only within the authorized
+  paths and report mobile support loss there. Spatial-only selection never authorizes
+  overwriting the original source root by itself.
+
+## Migration steps
+
 ### 1. Upgrade Android-related configurations first
 
-Before integrating the Spatial SDK, verify that the Android build toolchain is compatible with the target PICO OS baseline.
+After Step 0, verify the Android build toolchain against the target PICO OS baseline.
+Apply upgrades only within the selected output and compatibility boundary.
 
 #### Upgrade Gradle and related plugins
 
@@ -107,7 +173,26 @@ Required preparation:
 1. identify which screens need independent Spatial ownership
 2. refactor tightly coupled screens so they can be migrated independently
 3. add explicit Back, Close, or Exit controls in the UI
-4. remove assumptions that depend on phone-only system back behavior
+4. remove system Back assumptions only from the Spatial branch; preserve mobile Back navigation
+
+### 2a. Allocate visible, distinct detail windows
+
+When a migrated flow opens detached or attached windows, load
+[references/multi-window-placement.md](references/multi-window-placement.md) before implementing it.
+Choose a reusable `Subwindow` for subordinate selected-item detail, or independent
+containers for genuinely simultaneous document tasks; do not spawn one side attachment per click.
+For multiple active windows, allocate stable identities and distinct slots using a grid
+or a bounded cascade. Fit the whole ensemble inside the measured comfortable view,
+including outer corners, title and Close controls. A fixed right offset is not a fit policy.
+When capacity is exhausted, reuse/focus an existing window or offer explicit tab/overflow
+selection; do not stack new windows at one position or shrink below usable UI sizes.
+
+Validate first-open, repeated opens, close/reopen and resize/recenter states with
+`scripts/verify-window-layout.py` using observed footprints and the actual capture projection.
+Grid layouts require no window overlap; cascade layouts require an explicit occlusion budget
+and unobscured protected regions. A cropped window, unmeasured window, occlusion failure,
+or required manual dragging prevents a successful window-layout handoff. If runtime
+observations are unavailable, report window placement as unverified and retain the test plan.
 
 ### 3. Configure repositories
 
@@ -211,18 +296,17 @@ Expected dependency set:
 
 ### 6. Add dependency exclusions when required
 
-After adding the Spatial SDK dependencies, run or inspect dependency resolution first. Add exclusions only when that evidence identifies a concrete Compose conflict, and include only the conflicting modules. Do not add the following block as a default migration step.
+After adding the Spatial SDK dependencies, inspect dependency resolution first. Add exclusions only for a concrete Compose conflict, only in the Spatial output or configurations, and only for conflicting modules. Do not add the following block globally across preserved mobile flavors or as a default migration step.
 
 If the evidence requires all of these exclusions, use this Gradle configuration and record the conflict it addresses:
 
 ```groovy
-configurations.all {
-    resolutionStrategy {
-        exclude group: 'androidx.compose.ui', module: 'ui'
-        exclude group: 'androidx.compose.ui', module: 'ui-graphics'
-        exclude group: 'androidx.compose.ui', module: 'ui-text'
-        exclude group: 'androidx.compose.foundation', module: 'foundation'
-    }
+// Match the actual Spatial flavor's configuration names in this project.
+configurations.matching { it.name.startsWith('spatial') }.configureEach {
+    exclude group: 'androidx.compose.ui', module: 'ui'
+    exclude group: 'androidx.compose.ui', module: 'ui-graphics'
+    exclude group: 'androidx.compose.ui', module: 'ui-text'
+    exclude group: 'androidx.compose.foundation', module: 'foundation'
 }
 ```
 
@@ -241,84 +325,7 @@ Required manifest work:
 - add the Spatial container metadata required by the launcher container configuration
 - use different metadata keys for `DefaultWindowContainer` and `DefaultStage`
 
-Example manifest structure for a default window container:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <application
-        android:name=".MyApplication">
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:theme="@style/AppTheme">
-
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-            <meta-data
-                android:name="pico.spatial.windowcontainer.id"
-                android:value="MyAppHome" />
-            <meta-data
-                android:name="pico.spatial.windowcontainer.style"
-                android:value="1" />
-            <meta-data
-                android:name="pico.spatial.windowcontainer.defaultsize"
-                android:value="1080x720" />
-            <meta-data
-                android:name="pico.spatial.windowcontainer.defaultsize.unit"
-                android:value="dp" />
-            <meta-data
-                android:name="pico.spatial.windowcontainer.materialbackground"
-                android:value="1" />
-        </activity>
-
-    </application>
-</manifest>
-```
-
-Example manifest structure for a default stage:
-
-```xml
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <application
-        android:name=".platform.SpatialApplication"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.SpatialApp"
-        tools:targetApi="31">
-
-        <activity
-            android:name=".platform.LaunchActivity"
-            android:exported="true"
-            android:theme="@style/Theme.SpatialApp">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-            <meta-data
-                android:name="pico.spatial.stage.id"
-                android:value="your_stage_name" />
-            <meta-data
-                android:name="pico.spatial.stage.style"
-                android:value="1" />
-        </activity>
-    </application>
-</manifest>
-```
+Load [references/entry-examples.md](references/entry-examples.md) for the manifest examples. Apply them only to the selected Spatial output or source set.
 
 For `DefaultWindowContainer`, use `pico.spatial.windowcontainer.*` properties.
 
@@ -336,56 +343,13 @@ This step is required so the containers declared in `mainApp()` are registered i
 
 If the project does not already have a main `Application` class, create one first, then call `launch(::mainApp)` in `onCreate()`.
 
-Example:
-
-```kotlin
-class MyApplication : Application() {
-
-    override fun onCreate() {
-        super.onCreate()
-
-        launch(::mainApp)
-    }
-}
-```
-
 Make sure the `Application` class referenced here is also the one configured in `AndroidManifest.xml`.
 
 ### 9. Move UI ownership into Spatial content
 
 Traditional Android apps often call `setContent {}` directly inside an Activity. In a Spatial app, the Activity usually delegates to the Spatial runtime, while the actual content is defined in the Spatial SDK container layer.
 
-Example:
-
-```kotlin
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            Home()
-        }
-    }
-}
-```
-
-Spatial-style structure:
-
-```kotlin
-class MainActivity : ComponentActivity() {
-    private val spatialDelegate: SpatialActivityDelegate by SpatialActivityDelegate()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        spatialDelegate.setSpatialContent()
-    }
-}
-
-fun mainApp(scope: SpatialAppScope) = with(scope) {
-    DefaultWindowContainer {
-        Home()
-    }
-}
-```
+Load [references/entry-examples.md](references/entry-examples.md) for Application registration and Activity/container examples. These snippets describe only the Spatial branch; preserve the mobile entry under the chosen compatibility policy.
 
 Use the exact APIs and entry patterns required by the target SDK version.
 
@@ -413,7 +377,7 @@ Review:
 
 For every Compose surface created or edited for Spatial presentation:
 
-- run the `spatial-ui-design-style` workflow and verifier
+- apply the relevant `spatial-design-to-app` implementation checks
 - wrap the UI in `PicoTheme`
 - replace Material/Material3 components in the edited Spatial surface with SpatialUI built-ins
 - use the target SDK's `Modifier.spatialHoverEffect` for custom hover visuals
@@ -455,6 +419,32 @@ if (SpatialBuild.isSpatialPlatform()) {
 
 Only call Spatial APIs after confirming the runtime is a Spatial platform.
 
+## Verification
+
+- [ ] Compare the source diff with the baseline, including existing uncommitted work.
+      For new-directory output, verify original source and build configuration are unchanged.
+      For flavors or in-place edits, verify every change stays inside the confirmed boundary.
+- [ ] Build both the preserved mobile target and the Spatial target with their actual
+      Gradle tasks and output paths (`./gradlew` on macOS/Linux, `gradlew.bat` on Windows).
+      Separate projects build from their own roots; flavors use their variant tasks.
+- [ ] Check merged manifests and APK metadata for mobile `minSdk` and launcher,
+      packaged native libraries/dependency resolution for ABI coverage, and absence of
+      Spatial-only dependencies or initialization in an isolated mobile target.
+- [ ] Check core flows on each supported runtime, including system Back on mobile
+      and explicit Back/Close on Spatial. For notes apps, include list, detail, create,
+      and starred filtering when present. Reuse existing tests and authorized targets;
+      label missing device or interaction checks as unverified.
+- [ ] Report build failures, compatibility losses, and unverified runtime behavior.
+      A PICO build or launch alone does not establish preserved mobile compatibility.
+- [ ] For window-opening flows, run the multi-window placement checks from Step 2a
+      for every required state. Keep capture/measurement references and checker reports;
+      manual dragging after opening is not evidence of correct automatic placement.
+
+If the diff exposes an unintended original-source or mobile change, stop further
+migration edits and restore only the changes introduced by this port against the
+recorded baseline. Preserve prior user changes, then repeat the affected checks;
+do not treat a backup or a successful Spatial build as recovery completion.
+
 ## Final handoff contract
 
 After completing a migration, or when the user requests a complete migration
@@ -473,10 +463,16 @@ layout are not the contract, and closely related facts may share a section.
   evidence-driven changes from optional recommendations.
 - State the runtime compatibility decision, including Spatial-only versus
   shared APK behavior and any guards that preserve standard Android behavior.
+  Include separate variants when used, both preservation/output choices, whether
+  each is explicitly confirmed or an unconfirmed default, source/output paths,
+  before/after `minSdk`, ABI coverage, and mobile Back behavior. A backup alone
+  does not establish preserved mobile compatibility.
 - Report concrete build or runtime evidence, remaining unverified behavior,
   deferred Spatial capabilities, and the next validation priorities. Never
   collapse a successful build into a claim that interaction or device behavior
   was also verified.
+  For detached windows, include the placement strategy, active-window capacity,
+  boundary/occlusion reports and any unverified states; a launch alone is insufficient.
 
 For a scoped question or partial assessment, report only the decision facts
 relevant to that scope and identify unknown inputs instead of filling them with
@@ -486,6 +482,8 @@ empty or mechanical headings merely to satisfy this contract.
 
 ## Constraints / pitfalls → [references/constraints-pitfalls.md](references/constraints-pitfalls.md)
 
-## Summary
+## Shortcuts to Resist
 
-A good Spatial port stages architecture, entry, interaction, and runtime behavior. Make screens independent, integrate the Spatial SDK, migrate containers incrementally, then add Spatial capabilities only where they improve the experience.
+- "The user let me decide": use the protective defaults for unresolved choices.
+- "The backup preserves mobile": keep a buildable mobile target and verify its source.
+- "The runtime guard fixes compatibility": verify build-time SDK, dependency, and ABI requirements too.

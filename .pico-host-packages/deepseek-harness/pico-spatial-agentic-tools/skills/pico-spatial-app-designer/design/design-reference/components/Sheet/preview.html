@@ -1,0 +1,100 @@
+<!-- @dsCard group="Overlay" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet · Design reference</title>
+<link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+<script src="../../runtime/components.js" defer></script>
+<script id="preview-resources" type="application/json">{"icons": {"ic_cross": "../../assets/icons/svg/editing/ic_cross.svg", "ic_check": "../../assets/icons/svg/editing/ic_check.svg", "ic_book": "../../assets/icons/svg/objects/ic_book.svg", "ic_film": "../../assets/icons/svg/media/ic_film.svg", "ic_headset": "../../assets/icons/svg/media/ic_headset.svg"}}</script>
+<style>
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),480px));gap:28px}
+.samples .example{margin:0;padding:0;min-width:0;background:transparent}
+.example h3{margin:0 0 12px}
+.example [preview-inline]{display:block;z-index:auto}
+.example [preview-inline]::part(surface){box-sizing:border-box;min-width:0}
+.result{display:flex;gap:12px;align-items:center}.result[hidden]{display:none}
+</style></head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>Sheet</span><a href="README.md">Guidelines</a></nav>
+<header class="preview-intro"><h1>Sheet</h1></header>
+<main class="sui-stage"><h2>Basic usage</h2><div class="samples">
+<section class="example"><h3>Sheet · Mode selection</h3>
+  <sui-sheet id="mode-sheet" preview-inline semantic-label="Sheet · Mode selection">
+    <sui-text slot="title" text="Choose a mode"></sui-text>
+    <div slot="content" role="group" aria-label="Mode" style="display:flex;flex-direction:column;gap:8px">
+      <sui-option style="display:grid" gap="12" data-mode="Reading" selected="true"><sui-icon slot="icon" name="ic_book" size="20" aria-hidden="true"></sui-icon><span style="display:flex;align-items:center;flex:1;justify-content:space-between"><sui-text text="Reading"></sui-text><sui-icon class="check" name="ic_check" size="18" aria-hidden="true"></sui-icon></span></sui-option>
+      <sui-option style="display:grid" gap="12" data-mode="Cinema" selected="false"><sui-icon slot="icon" name="ic_film" size="20" aria-hidden="true"></sui-icon><span style="display:flex;align-items:center;flex:1;justify-content:space-between"><sui-text text="Cinema"></sui-text><sui-icon class="check" name="ic_check" size="18" aria-hidden="true" hidden></sui-icon></span></sui-option>
+      <sui-option style="display:grid" gap="12" data-mode="Relax" selected="false"><sui-icon slot="icon" name="ic_headset" size="20" aria-hidden="true"></sui-icon><span style="display:flex;align-items:center;flex:1;justify-content:space-between"><sui-text text="Relax"></sui-text><sui-icon class="check" name="ic_check" size="18" aria-hidden="true" hidden></sui-icon></span></sui-option>
+    </div>
+    <div slot="bottom" style="display:flex;width:100%;justify-content:flex-end"><sui-button action="saveMode"><sui-text text="Done"></sui-text></sui-button></div>
+  </sui-sheet>
+  <div class="result" hidden><span role="status"></span><sui-button action="reopen" size="small" aria-controls="mode-sheet"><sui-text text="Reopen"></sui-text></sui-button></div>
+</section>
+</div><h2>Style adaptation</h2><div class="samples">
+<section class="example"><h3>Sheet · Print proof</h3>
+  <sui-sheet id="proof-sheet" preview-inline semantic-label="Sheet · Print proof" width="480" surface-tint="#F8F0E4" content-space="24">
+    <sui-icon-button slot="leading-action" action="closeSheet" size="small" container-color="transparent" content-color="#342B25" semantic-label="Close"><sui-icon name="ic_cross"></sui-icon></sui-icon-button>
+    <sui-text slot="title" text="Review print proof"></sui-text>
+    <div slot="content" style="display:flex;flex-direction:column;gap:8px"><sui-text text="Copperplate No. 4" text-style="titleLarge" color="#342B25"></sui-text><sui-text text="Warm white stock · Vermilion ink" color="#5D4B40"></sui-text></div>
+    <div slot="bottom" style="display:flex;width:100%;justify-content:flex-end"><sui-button action="approveProof" container-color="#993D29" content-color="#FFFFFF"><sui-text text="Approve proof"></sui-text></sui-button></div>
+  </sui-sheet>
+  <div class="result" hidden><span role="status"></span><sui-button action="reopen" size="small" aria-controls="proof-sheet"><sui-text text="Reopen"></sui-text></sui-button></div>
+</section>
+<section class="example"><h3>Sheet · Trail map</h3>
+  <sui-sheet id="trail-sheet" preview-inline semantic-label="Sheet · Trail map" width="480" surface-tint="#F2F5E8" surface-image="../IconButton/contours.svg" surface-image-fit="cover" surface-image-opacity="0.55" content-space="24">
+    <sui-icon-button slot="leading-action" action="closeSheet" size="small" container-color="transparent" content-color="#342B25" semantic-label="Close"><sui-icon name="ic_cross"></sui-icon></sui-icon-button>
+    <sui-text slot="title" text="Riverside trail"></sui-text>
+    <div slot="content" style="display:flex;flex-direction:column;gap:8px"><sui-text text="North bank loop" text-style="titleLarge" color="#342B25"></sui-text><sui-text text="6.4 km · Start at the stone bridge" color="#5D4B40"></sui-text></div>
+    <div slot="bottom" style="display:flex;width:100%;justify-content:flex-end"><sui-button action="openRoute" container-color="#284C3D" content-color="#FFFFFF"><sui-text text="Open route"></sui-text></sui-button></div>
+  </sui-sheet>
+  <div class="result" hidden><span role="status"></span><sui-button action="reopen" size="small" aria-controls="trail-sheet"><sui-text text="Reopen"></sui-text></sui-button></div>
+</section>
+</div><h2>HeadImageSheet</h2><div class="samples">
+<section class="example"><h3>Exhibition guide</h3>
+  <sui-head-image-sheet id="gallery-sheet" content-space="16" width="480" surface-tint="#DEE8E4" preview-inline semantic-label="HeadImageSheet · Exhibition guide">
+    <img slot="header-image" src="../Menu/print-cyan.webp" alt="Cyanotype print from the exhibition" style="display:block;width:100%;height:180px;object-fit:cover">
+    <sui-icon-button slot="close-icon" action="closeSheet" size="regular" container-color="#243C40BB" content-color="#F5FAF8" semantic-label="Close"><sui-icon name="ic_cross"></sui-icon></sui-icon-button>
+    <sui-text slot="title" text="Still waters" color="#233E40"></sui-text>
+    <sui-text slot="content" text="Gallery 2 · Cyanotype studies on paper" color="#425E5D"></sui-text>
+    <div slot="bottom" style="display:flex;width:100%;justify-content:flex-end"><sui-button action="startTour" size="small" container-color="#395961" content-color="#F5FAF8"><sui-text text="Start tour"></sui-text></sui-button></div>
+  </sui-head-image-sheet>
+  <div class="result" hidden><span role="status"></span><sui-button action="reopen" size="small" aria-controls="gallery-sheet"><sui-text text="Reopen"></sui-text></sui-button></div>
+</section>
+</div></main>
+<script>
+const modeSheet = document.querySelector('#mode-sheet');
+const options = [...modeSheet.querySelectorAll('sui-option')];
+let savedMode = 'Reading';
+let draftMode = savedMode;
+function selectMode(value) {
+  draftMode = value;
+  for (const option of options) {
+    const selected = option.dataset.mode === value;
+    option.setAttribute('selected', String(selected));
+    option.querySelector('.check').hidden = !selected;
+  }
+}
+modeSheet.addEventListener('checked-change', event => selectMode(event.target.dataset.mode));
+function finish(sheet, message) {
+  sheet.hidden = true;
+  const result = sheet.nextElementSibling;
+  result.querySelector('[role=status]').textContent = message;
+  result.hidden = false;
+}
+for (const example of document.querySelectorAll('.samples .example')) {
+  const sheet = example.querySelector('[preview-inline]');
+  function closeSheet() {
+    if (sheet === modeSheet) selectMode(savedMode);
+    finish(sheet, sheet === modeSheet ? 'Mode: ' + savedMode : 'Closed');
+  }
+  sheet.addEventListener('dismiss-request', closeSheet);
+  example.addEventListener('click-action', event => {
+    switch (event.target.getAttribute('action')) {
+      case 'closeSheet': closeSheet(); break;
+      case 'saveMode': savedMode = draftMode; finish(sheet, 'Mode: ' + savedMode); break;
+      case 'approveProof': finish(sheet, 'Proof approved'); break;
+      case 'openRoute': finish(sheet, 'Route opened · North bank loop'); break;
+      case 'startTour': finish(sheet, 'Tour started · Gallery 2'); break;
+      case 'reopen': sheet.hidden = false; sheet.nextElementSibling.hidden = true; break;
+    }
+  });
+}
+</script></body></html>

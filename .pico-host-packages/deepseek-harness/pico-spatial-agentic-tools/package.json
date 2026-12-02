@@ -1,0 +1,33 @@
+{
+  "name": "pico-spatial-agentic-tools",
+  "version": "1.0.0",
+  "description": "Project Skills for PICO Spatial SDK development. Shared MCP services and Hooks are provided by the user-level general plugin. Helps AI agents assist with Spatial ECS, scene/anchor workflows, device debugging, performance/profiler analysis, emulator and project setup, SDK migration compatibility checks, and PICO CLI device workflows.",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "PICO Immersive Pte. Ltd."
+  },
+  "homepage": "https://developer.picoxr.com/",
+  "type": "module",
+  "main": "./index.mjs",
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "files": [
+    "index.mjs",
+    "cordis.patch.yml",
+    "skills",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE",
+    ".mcp.json"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/dsh-skill-filesystem": ">=0.2.2-rc.1 <0.3.0",
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

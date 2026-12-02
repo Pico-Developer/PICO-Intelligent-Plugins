@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="180" viewBox="0 0 480 180"><defs><pattern id="weather" width="48" height="48" patternUnits="userSpaceOnUse"><g fill="#fff"><circle cx="12" cy="8" r="2"/><circle cx="34" cy="24" r="1.4"/><circle cx="6" cy="39" r="1.7"/></g></pattern></defs><rect width="480" height="180" fill="url(#weather)"/></svg>

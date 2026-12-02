@@ -9,10 +9,21 @@ import zipfile
 from pathlib import Path
 
 # Recognizable developer locations, not URLs, Android runtime paths or project-relative paths.
+# UNC paths are matched only in their raw or string-literal-escaped forms:
+#   \\server\share      and      \\\\server\\share
+# Leading and separator backslash counts must agree, so regex escapes such as
+# \\d\\d or \\x41\\x42 are not treated as network paths.
+UNC_SERVER = r"([A-Za-z0-9][A-Za-z0-9._-]*|\[[0-9A-Fa-f:.]+\])"
+UNC_SHARE = r"[A-Za-z0-9$][A-Za-z0-9$._~-]*"
+UNC_RAW = rf"[\\]{{2}}([?][\\]UNC[\\]|[.][\\])?{UNC_SERVER}[\\]{UNC_SHARE}"
+UNC_ESCAPED = (
+    rf"[\\]{{4}}([?][\\]{{2}}UNC[\\]{{2}}|[.][\\]{{2}})?"
+    rf"{UNC_SERVER}[\\]{{2}}{UNC_SHARE}"
+)
 HOST_PATH = (
     r"(^|[^[:alnum:]_./:\\-])((file:/+)?/(Users|home|root|Volumes|private/tmp|private/var/folders|var/folders)/"
     r"[^[:space:]]|[A-Za-z]:[/\\]+[^[:space:]]|"
-    r"[\\]{2,}[^[:space:]\\/\"<>|]+[\\/]+[^[:space:]\\/\"<>|]+)"
+    rf"{UNC_RAW}|{UNC_ESCAPED})"
 )
 PROVENANCE_PATH = (
     r'"(path|scenesPath|entryScene)"[[:space:]]*:[[:space:]]*"(file:|/|[A-Za-z]:[/\\]|\\\\)'
@@ -35,6 +46,18 @@ SCENE_PATH_FIELDS = {
 }
 ABSOLUTE_PATH = re.compile(r"^(?:[/\\]|[A-Za-z]:[/\\]|file:)", re.IGNORECASE)
 COMMIT_ID = re.compile(r"^[0-9a-f]{40,64}$")
+
+
+def unity_toolchain_path(file, line):
+    if file == "gradle.properties":
+        return bool(
+            re.fullmatch(
+                r"\s*unity\.(?:androidSdkPath|androidNdkPath|jdkPath)\s*=\s*[^\r\n]+", line
+            )
+        )
+    if file in {"launcher/build.gradle", "unityLibrary/build.gradle"}:
+        return bool(re.fullmatch(r"\s*ndkPath\s+[\"'][^\"'\r\n]+[\"']\s*", line))
+    return False
 
 
 class InspectionError(Exception):
@@ -67,7 +90,7 @@ def scan_git(root, revisions, findings):
                 "--no-color",
                 "--no-textconv",
                 "-I",
-                "-l",
+                "-n",
                 "-z",
                 "-F" if fixed else "-E",
                 "-e",
@@ -79,11 +102,14 @@ def scan_git(root, revisions, findings):
             ],
             grep=True,
         )
-        for entry in output.decode("utf-8", errors="replace").split("\0"):
+        for entry in output.decode("utf-8", errors="replace").splitlines():
             if not entry:
                 continue
-            commit, file = (None, entry) if worktree else entry.split(":", 1)
-            finding = {"category": category, "file": file}
+            location, number, line = entry.split("\0", 2)
+            commit, file = (None, location) if worktree else location.split(":", 1)
+            if category == "host-absolute-path" and unity_toolchain_path(file, line):
+                continue
+            finding = {"category": category, "file": file, "line": int(number)}
             if commit:
                 finding["commit"] = commit
             findings.setdefault((category, file), finding)

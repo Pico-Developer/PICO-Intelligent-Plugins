@@ -1,10 +1,13 @@
 ---
 name: pico-project-setup
 description: >-
-  Entry point for PICO project setup and creating or extending Spatial SDK and Unity + PICO XR apps.
-  Also routes standalone 3D asset/editor work, SpatialUI or SDK advice, porting, and
-  device/emulator/toolchain questions without configuring a project. Detects the platform,
-  installs project Skills when development requires them, and continues the matching Skill.
+  Entry point for creating PICO Spatial or Unity projects and configuring existing projects for
+  AI-assisted platform development. Use when project implementation needs the matching platform
+  plugin configured for the current Host, the recorded Spatial/Unity AI-tooling selection needs
+  correction or switching, or the user asks to create a project. Detects the platform and continues
+  the matching project Skill. NOT for standalone or read-only tools and questions (use the matching
+  general Skill), environment diagnosis or plugin refresh (pico-env-doctor), SDK upgrades (use the
+  configured platform's SDK-update Skill), or knowledge-only selection (pico-cli).
 license: 'Apache-2.0'
 allowed-tools: 'Bash(pico-cli project detect *) Bash(pico-cli project configure *) Bash(pico-cli plugin update*) Bash(mkdir *) Read'
 ---
@@ -15,8 +18,8 @@ allowed-tools: 'Bash(pico-cli project detect *) Bash(pico-cli project configure 
 `pico-dev-knowledge`, `pico-spatial-editor`, and `unity-mcp` MCP entries. Once loaded and approved by
 the Host, they can be discovered without project configure; live operation tools still require their
 backend prerequisites. Platform Skills are installed per project by `pico-cli project configure`.
-This skill routes PICO requests to Spatial development, Unity development, or capabilities without
-configuring a project.
+This skill routes project setup to Spatial or Unity development. If it is already loaded for a
+general-only request, Route C hands off to capabilities that do not configure a project.
 
 Do not run `pico-cli setup` yourself from this project-configuration Skill. User-level setup belongs to `pico-env-doctor` and requires an authorized setup task; project configuration does not replace it. Do not hand-edit
 `.pico-env.json`, Host Skill directories, or Host MCP files.
@@ -24,14 +27,17 @@ Do not run `pico-cli setup` yourself from this project-configuration Skill. User
 ## When to Use
 
 - Creating a new PICO Spatial or Unity project from scratch
-- Configuring an existing project for AI-assisted development
-- First-time platform plugin installation into a project
-- Switching between Spatial and Unity platform configurations
+- Configuring the current Host for an existing project's platform-specific implementation work
+- Correcting or switching the recorded Spatial/Unity AI-tooling selection to match project evidence
 
 ## When NOT to Use
 
-- Environment health checks without project context — use `pico-env-doctor`
+- Environment diagnosis, plugin refresh, unknown setup drift, or unexplained missing Skills — use
+  `pico-env-doctor`
+- Standalone or read-only questions and shared tools that need no project platform Skills — use the
+  matching general Skill
 - Generic CLI command discovery — use `pico-cli`
+- Knowledge-version-only installation or saved selection — use `pico-cli`
 - SDK version upgrades in an existing project — use the platform plugin SDK update skill
 - Day-to-day feature development — use the platform plugin's workflow skills
 
@@ -61,36 +67,32 @@ general `pico-cli` Skill for command discovery, `pico-env-doctor` for diagnosis,
 `pico-emulator-usage` for emulator/device operations, `pico-cli-screenshot` for still evidence,
 and `capture-camera` for camera movement/recording. These shared Skills need no platform plugin.
 
-Use an already installed platform Skill when it fits the question, such as `spatial-ui-design-style`
-or `spatial-ui-ability`. Otherwise stay with the general fallbacks above.
+Use an already installed platform Skill when it fits the question, such as `spatial-design-to-app`. Otherwise stay with the general fallbacks above.
 
 For 3D asset generation, editor workflows, or scene inspection, discover the global
 `pico-spatial-editor` native tools as described in section 7. If the advertised schema supports
 `workspace_root`, pass the user's controlled asset workspace explicitly to work without an SDK project;
 verify the actual result rather than treating server discovery as Editor readiness.
 
-For a direct 3D generation task, prefer the installed `pico-sgs-cli` for generation, query, or
-download. Consider Editor generation only when the managed CLI is explicitly unavailable
-before generation starts, with no existing task or unresolved submission. Auth, quota, cloud failure,
-and temporary contention are not fallback conditions. If the request includes Editor import or validation, use the
-available Editor tools with the original downloaded asset and check the actual
-result. Using both services does not by itself require a Run.
+For standalone assets, choose the installed `pico-openusd-mesh` for static, precisely sized or
+procedural meshes, or `pico-sgs-cli` for generated organic/textured models. Reuse a suitable existing
+file. Users describe their goal; they do not need to name either method.
 
-When the user selects managed execution or needs its asset-supply or acceptance
-contract, use `start_3d_generation_workflow` with the published
-`spatialcraft.spatial-3d-generation-input/v2` Schema and `assetSupply`.
-Select `backendPreference: "editor"` for Editor delivery or `"codegen"` for a
-Spatial SDK/Kotlin scene. Use `fallbackPolicy: "forbid"` for managed Codegen or
-when the user requires SGS. Preserve model subjects
-and the user-authorized generation budget. The Workflow Driver submits SGS tasks;
-use its current task ID if one exists. Codegen consumes the
-original GLB without Editor; reuse an existing downloaded Source through the
-owner/request/digest contract in `assetSupply.inputs[].existingSource`.
+For managed 3D scene creation, use `start_3d_generation_workflow` with the live
+`spatialcraft.spatial-3d-generation-input/v3` contract. Editor is the default;
+select `backendPreference: "codegen"` for a Spatial SDK/Kotlin scene. Its single assets node
+plans and supplies models before either backend consumes them. Optional `assets.constraints`
+carry budget, network and installation constraints; `assets.references` and `assets.knownAssets`
+carry existing files. Preserve explicit user constraints and do not invent a paid submission budget.
+The legacy v2 `assetSupply` input remains an explicit SGS constraint, not the default source choice.
 
-For an existing-model import, preserve the original file, task ID, and digest and inspect the
-available asset input contract. If no reuse entry point exists or Editor does not support the
-format, report the exact limitation. Do not regenerate the model or silently substitute a converted asset. If the requested managed path lacks v2 or `assetSupply`, report the missing field and recover tool discovery as described in section 7. Never treat an empty-asset
-workflow as an equivalent entry point.
+The asset Agent loads `pico-openusd-mesh` only when that method fits. Missing OpenUSD is prepared
+on demand in its isolated environment; no global Python installation is required. Existing
+remote SGS task identities are resumed, never blindly resubmitted after an uncertain response.
+For import or revision, retain the original file and asset identity and use the current asset
+handoff. Scene consumers import supplied results; repair requests return to the same assets service.
+If live discovery still advertises an older contract, use that declared contract and report the
+missing capability; do not send unsupported v3 fields or claim the old package supplies OpenUSD.
 
 Do not scaffold a project and do not run `pico-cli project configure` for Route C. Do not install a platform plugin just to answer a question.
 Read-only project context does not authorize configure. If the user later authorizes project creation
@@ -291,8 +293,10 @@ the steps that follow it.
 When `configured.hosts[].plugins[].updateAvailable` is `true`, suggest
 `pico-cli plugin update --project "<resource-root>"`, using detect's `workspaceRoot` (or `projectRoot`
 when the roots match). Update's `--project` selects the recorded resources, so an unqualified command
-from a different cwd may update the wrong project. It refreshes the user-level general plugin and
-the selected project's platform plugin together. When
+from a different cwd may update the wrong project. Explain that this is a two-level operation: it
+refreshes the user-level general plugin and the selected project's platform plugin together; it is
+not a project-only update. When plugin freshness or repair is the user's primary request, route to
+`pico-env-doctor` instead of treating it as project setup. When
 `legacy.userPlatformPlugins` is not empty, suggest re-running `pico-cli setup` once to migrate them.
 
 ## 10. Report
@@ -303,3 +307,13 @@ Summarize in a few lines:
 2. Hosts configured, and any `hostActions` the user must take.
 3. The Skill being continued, or what blocks continuation.
 4. Any confirmed Host resource reload or affected MCP reconnect action, and what remains unverified.
+
+## Verification
+
+- Routes A and B report the detected project root, selected platform, configured Host results, and
+  the project-local Skill continued for the original request.
+- Route C performs no project configuration and reports the general Skill or native capability used.
+- A knowledge-version-only request is handed to `pico-cli` without running project configure; a
+  configuration request that also specifies a version preserves that combined scope.
+- Any plugin update suggested during setup reports that it refreshes both the user-level general
+  plugin and the selected project's platform plugin; a standalone refresh routes to `pico-env-doctor`.

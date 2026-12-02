@@ -43,6 +43,11 @@ Use the installed CLI's help to verify command names and flags.
 | Select a knowledge version              | `pico-cli knowledge use <v>`  | Pins the version in the current configured project, otherwise the user level; setup reruns keep the pin.                                        |
 | Run a managed sub-CLI                   | Catalog command / `tool exec` | Inspect `pico-cli tool list --format json`; use the exact command when ready and on PATH, otherwise use the stable tool-ID fallback.            |
 
+For PICO authentication, prefer `pico-cli auth login|status|userinfo|refresh|logout` and follow `pico-auth-cli`.
+Use `--format json`; that facade selects the same catalog artifact without requiring its executable
+on `PATH`. The Auth provider Skill owns child-only options and older CLI compatibility.
+
+For managed CLI families without a supported pico-cli facade, use the following PATH rules.
 When a managed CLI is `ready` and the top-level `onPath` is `true`, run its exact catalog `command` directly.
 When `onPath` is `false`, use `pico-cli tool exec <name> <args...>` as the stable tool-ID fallback. If a direct launch is attempted, retry it once through `tool exec` only when the Agent or Host confirms an executable resolution failure before the managed CLI starts, such as POSIX shell `command not found`, Node `ENOENT` identifying the executable, Windows `not recognized as an internal or external command`, PowerShell `CommandNotFoundException`, or an equivalent launch diagnostic.
 Do not infer launcher failure from the managed CLI's own stderr or output after it starts, even if that output contains `command not found`; report the business error without retrying it.
@@ -68,11 +73,12 @@ region, prerequisite, or catalog errors rather than treating every result as an 
 
 ## Device Inspection and Shell
 
-| Goal                            | Command family                                      | Notes                                                                |
-| ------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------- |
-| List/connect/disconnect devices | `pico-cli device list/connect/disconnect`           | Start with `device list --format json` when target state is unknown. |
-| Inspect current target          | `pico-cli device info/battery/props`                | Prefer JSON for structured inspection.                               |
-| Run shell command               | `pico-cli shell ...` or `pico-cli device shell ...` | Use only when no higher-level command covers the need.               |
+| Goal                            | Command family                                      | Notes                                                                              |
+| ------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| List/connect/disconnect devices | `pico-cli device list/connect/disconnect`           | Start with `device list --format json` when target state is unknown.               |
+| Inspect current target          | `pico-cli device info/battery/props`                | Prefer JSON for structured inspection.                                             |
+| Run shell command               | `pico-cli shell ...` or `pico-cli device shell ...` | Use only when no higher-level command covers the need.                             |
+| Call system App Functions       | `pico-cli app-function ...`                         | ROM-registered state capabilities; use ordinary capture for real-device artifacts. |
 
 ## App Operations
 
@@ -86,15 +92,20 @@ region, prerequisite, or catalog errors rather than treating every result as an 
 
 Use `pico-cli camera move/get/reset/probe/prepare` for camera control and centered
 observation without media. `camera move --screenshot <path>` adds an endpoint PNG.
-The compatible `capture camera` entry uses the same runtime. Camera motion during
-recording is emulator-only; real devices retain moved-view screenshots and ordinary
-screenshots/recording at the current held view.
+The compatible `capture camera` entry uses the same runtime, except preparation
+uses `camera prepare`. Combined `capture record` camera plans support both
+targets: real devices use the App Function system recorder and emulators use ADB
+screenrecord. Split `capture record start/stop` sessions use the same target
+backends and support camera motion on both targets. Stop the owned session and
+reset the camera after the operations.
 
 | Goal                                       | Command family                | Notes                                                                        |
 | ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------- |
 | Push/pull/list/mkdir/remove/cat/stat files | `pico-cli files ...`          | Treat `files rm` as destructive.                                             |
 | Capture screenshot                         | `pico-cli capture screenshot` | Use explicit `--out <path>` and verify the host file exists.                 |
 | Capture recording                          | `pico-cli capture record`     | Use explicit `--time <seconds>` and `--out <path>` for reviewable artifacts. |
+
+For an ordinary timed Android recording, the MP4 duration must be within 10% of the target, with a minimum tolerance of 0.5s and a maximum of 1.5s. A duration outside that range returns a nonzero exit and leaves the requested output unpublished. If the MP4 was already pulled, the error gives the path to the preserved raw file. Use the exit status to decide whether capture succeeded.
 
 ## Logs
 

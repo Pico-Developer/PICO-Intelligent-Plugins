@@ -1,0 +1,64 @@
+<!-- @dsCard group="Spatial" height=400 subtitle="Window-attached content" -->
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Augment · Design reference</title>
+<link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+<script defer src="../../runtime/components.js"></script>
+<style>
+main{max-width:880px;margin:auto;padding:20px}
+section{margin-block:32px}
+.stage{position:relative;padding:96px clamp(16px,8%,72px) 28px;border-radius:24px;background:#d6dcdd}
+.owner{min-height:160px;padding:24px;justify-content:center;gap:8px}
+.observatory{--rail:clamp(108px,24%,196px);padding:18px calc(var(--rail) + 30px) 90px 16px;background:#111824}
+.sky{position:relative;height:290px;background:#132238;padding:0}
+.sky img{width:100%;height:100%;object-fit:cover}
+.sky-title{position:absolute;left:16px;top:16px}
+.atlas{width:clamp(108px,18vw,196px);max-width:100%}
+</style></head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>Augment</span><a href="README.md">Guidelines</a></nav>
+<main><h1>Augment</h1>
+<section id="standard-usage"><h2>Standard usage</h2>
+<p>A playback bar sits 16dp above its window. It wraps its controls and uses the default Regular glass and 16dp corners.</p>
+<div class="stage">
+  <sui-planar-window id="review-window" class="owner" role="region" aria-label="Recording">
+    <sui-text text="Field recording" text-style="headlineLarge"></sui-text>
+    <sui-text text="Morning birds · 03:24" text-style="bodyMedium"></sui-text>
+  </sui-planar-window>
+  <sui-augment id="playback-bar" for="review-window" anchor="TopFront" alignment="BottomCenter" offset="0 -16 0">
+    <div slot="content" style="display:flex; flex-direction:row; align-items:center; gap:12px; padding:8px 12px">
+      <sui-text text="Playback" text-style="titleSmall"></sui-text>
+      <sui-button id="play" size="small"><sui-text text="Play"></sui-text></sui-button>
+    </div>
+  </sui-augment>
+</div></section>
+<section id="advanced"><h2>Advanced · Night observatory</h2>
+<p>The night-vision strip follows the chart width. The illustrated Orion panel follows its height.</p>
+<div class="stage observatory">
+  <sui-planar-window id="sky-window" class="sky" role="region" aria-label="Observatory sky chart">
+    <img src="sky-chart.svg" alt="Star chart with a highlighted observation field">
+    <sui-text class="sky-title" text="Night sky" text-style="headlineLarge" color="#EDF6FF"></sui-text>
+  </sui-planar-window>
+  <sui-augment id="night-strip" for="sky-window" anchor="BottomFront" alignment="TopCenter" offset="0 12 0"
+               corner-radius="12" window-size-behaviors="MatchContainerWidth">
+    <div slot="content" surface-tint="#411D25F2" surface-border-width="1" surface-border-color="#F49A9266"
+         style="display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; width:100%; box-sizing:border-box; padding:12px; border-radius:12px">
+      <sui-text text="Night vision" text-style="titleSmall" color="#FFE0D7"></sui-text>
+      <sui-text text="Peak · 22:40" text-style="labelLarge" color="#FFC1B3"></sui-text>
+    </div>
+  </sui-augment>
+  <sui-augment id="orion-panel" for="sky-window" anchor="RightFront" alignment="CenterLeft" offset="12 0 0"
+               corner-radius="28" enable-material-background="false" window-size-behaviors="MatchContainerHeight">
+    <div slot="content" class="atlas" surface-image="orion.svg" surface-image-fit="cover" surface-image-opacity="0.94"
+         style="display:flex; flex-direction:column; height:100%; justify-content:space-between; box-sizing:border-box; padding:20px 12px">
+      <sui-text text="Orion" text-style="headlineLarge" color="#FFFFFF"></sui-text>
+      <sui-text text="The Hunter" text-style="labelLarge" color="#D4E9FF"></sui-text>
+    </div>
+  </sui-augment>
+</div></section></main>
+<script>
+document.querySelector('#play').addEventListener('click-action', event => {
+  const text = event.currentTarget.querySelector('sui-text');
+  text.setAttribute('text', text.getAttribute('text') === 'Play' ? 'Pause' : 'Play');
+});
+</script></body></html>

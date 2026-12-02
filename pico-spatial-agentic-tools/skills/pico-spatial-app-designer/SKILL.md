@@ -1,113 +1,164 @@
 ---
 name: pico-spatial-app-designer
-description: Use when the user asks to design, review, repair, or produce a PICO spatial app design package from requirements, prior design facts, or delivery specs, or when an upstream app-generation workflow needs a no-visual requirement converted into an accepted design package before code generation. NOT for generating Android runtime code, scaffolding projects, or device validation.
+description: >-
+  Turn user requirements into a reviewed PICO spatial app design, or consult
+  design guidelines and examples for spatial layouts, containers, component
+  usage and composition, custom content, and 2D/3D scenes. Use for design
+  revisions, design review, Figma extraction, and standalone launcher artwork.
+  NOT for developing an app or feature from requirements — use spatial-app-dev-workflow.
+  For native implementation of an existing design or SpatialUI SDK code questions,
+  use spatial-design-to-app. For project scaffolding, use spatial-app-onboarding.
 license: 'Apache-2.0'
 ---
 
 # PICO Spatial App Designer
 
-Produce an accepted design package before App implementation. Run the six stages below in order for the requested design package. When invoked by a managed design Handoff, stay inside that Handoff and follow its supplied receipt contract. Otherwise return the actual design artifacts and verification to the caller without inventing a Workflow receipt. Preserve the original request and intent brief scope; record decisions and review outcomes in design-doc.md. Stage instructions live here; design/ contains supporting guides, component references, examples and scripts.
+For bundled Python scripts, load `pico-env-doctor` and follow its Python script readiness
+section before the first invocation. Use verified system or managed uv Python, preserving this
+Skill's installation/network policy, pinned dependencies and any prepared interpreter.
+
+Use the user's task and available sources to choose design knowledge, necessary work and useful artifacts. Combine text, documents, screenshots, Figma and existing designs as needed. Existing design decisions constrain the work; a reference method does not authorize redesigning them.
 
 ## When to Use
 
-- Designing a PICO spatial app UI from a text intent or product description
-- Producing design-spec.json, preview.html, and design-doc.md for app generation
-- Reviewing or repairing an existing design package before implementation
+- Generating, designing, reviewing or changing application launcher icons, including icon-only requests
+- Designing a PICO spatial app from requirements or partial design materials
+- Adding to, reviewing or repairing an existing design while preserving its established style
+- Extracting or interpreting Figma designs, including combined input sources
+- Looking up spatial design, component, layout and resource knowledge
+- Creating or updating runnable 2D Preview and its generated region index
 
-## 1. Frame
+## When NOT to Use
 
-Identify the user's core task, usage context, and spatial value. Read [Content Form and Container Selection](design/container-selection.md) to determine the content form, the primary role of 2D or 3D, and the appropriate container.
+- Kotlin/Compose implementation or implementation knowledge — use `spatial-design-to-app`.
+- Project creation — use `spatial-app-onboarding`.
+- Device installation, launch or runtime diagnosis — use `pico-emulator-usage`.
 
-Infer a suitable direction from the available context. Ask only when a critical ambiguity prevents a reasonable decision.
+## Process
 
-Record the decision and rationale using the guide's Frame output template, then continue to Explore for pages, layouts, and functional relationships.
+Use the [complete design method](references/complete-design.md) to develop a complete app design or consult individual guides and examples for the task at hand. For example, when adding a small AttachmentPanel to an existing 3D scene, reuse the project's visual and interaction conventions and consult the relevant component examples while implementing the change directly. Using a reference does not require a separate Preview or design package.
 
-## 2. Explore
+For the Designer role in the managed Spatial App Development Workflow, follow [Managed Dev Designer](references/complete-design.md#managed-dev-designer).
 
-Based on the requirements and Frame's decisions, determine the 2D pages, panels, 3D objects, and environment resources needed. Define their content, dimensions, layouts, and relationships as the basis for Plan's interface and scene production.
+Determine what the user wants changed and what the available materials already establish. Reuse established content, brand style, layouts, assets and interactions. A local change should update the affected regions and dependencies, without reopening unrelated container, navigation or visual decisions. This does not require a separate checklist artifact or routine user confirmation.
 
-Actively consider TabBar for a small set of stable main destinations and Toolbar for related operations on the current content, selection, page task or ongoing session. Include their intended destinations or operations and affected content in the corresponding page and layout descriptions.
+Distinguish source facts, assumptions and new design decisions. Honor explicit source/revision priorities, keep compatible facts together, and resolve conflicts that affect the result. Ask only when a critical ambiguity prevents a reasonable decision. Spatial adaptation does not by itself authorize replacing the application's visual identity.
 
-### References
+For missing decisions, first look for an established pattern in the existing design, then consult the relevant knowledge below. New content should use the existing component language, typography, colors, spacing and interaction conventions where applicable. Preserve supplied artwork and icons; when an icon is missing, follow the current icon guide to search existing resources before drawing.
 
-Read the relevant guides for the actual scenario. Combine them as needed and use the applicable sections.
+Honor the requested style and adapt the affected surfaces to relevant Figma designs, brand guidance, existing UI or the surrounding scene. When no style is established, the task and its content can supply a coherent direction. Use SpatialUI defaults when the user requests a system look or the available evidence offers little visual direction. Follow [Backgrounds and colors](design/design-reference/general-rules.md#backgrounds-and-colors) for composition, semantic roles and named application colors.
 
-| Guide                                     | When to Read                                                                                             |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [layout-2d.md](design/layout-2d.md)       | When designing the dimensions and internal layout of 2D pages or panels.                                 |
-| [layout-mixed.md](design/layout-mixed.md) | When a page includes models, a Volume is used, or models and 2D interfaces need to be arranged together. |
-| [layout-stage.md](design/layout-stage.md) | When using Stage to determine scene resources, placement in the environment, and viewing arrangements.   |
+Before composing or revising a design, read the [design counterexamples](design/counterexamples.md) index and applicable cases. Use their corrections during generation and their review evidence when inspecting Preview. Apply the recorded source conditions; an agent-generated draft does not establish a user-accepted exception.
 
-### Output
+Keep the application's 2D pages/panels and 3D content in one visual direction. When an established 3D style exists, derive new 2D styling from it; when an established 2D style exists, use it to guide new 3D content. When both are new, establish their shared palette, shape language, material character and level of detail/stylization together. Honor explicit user and source/revision priorities, resolving conflicting references rather than silently falling back to SpatialUI defaults. Record the shared direction and relevant visual references in the existing design entry. Preserve readable controls and native interaction semantics; coherence does not require turning every control into a textured 3D object.
 
-Record the following in the existing design record:
+Read Figma acquisition and interpretation rules when Figma is involved. Other source combinations need no fixed input mode or separate mixed-input procedure. For knowledge questions, read and answer directly. For design changes, choose only the work needed to express and review the requested result.
 
-- **2D content:** Pages, panels, and action regions, including their actual content, dimensions, and main layout regions.
-- **3D content:** Required models and environment resources, including quantities, appearance references, dimensions or presentation scale, units, placement references, positions, orientations, grouping, and required changes or operations.
-- **Relationships:** Necessary page navigation, opening and closing behavior, 2D/3D control or state updates, and state retention.
+Use the relevant sections of the [complete design method](references/complete-design.md). Preserve existing brand/style guidance and accepted designs without imposing the reference appearance. Reuse settled decisions for local edits.
 
-Keep primary content visible as the task requires. Supporting information may open on demand and remain visible; short tasks or confirmations may appear temporarily. Do not add pages, supporting panels, or interactions merely to fill out the design. Use tables and sketches where useful.
+## Read the relevant materials
 
-### Handoff to Plan
+For Plan or direct design authoring, start with [Design reference](design/design-reference/README.md). It is the navigation entry for general rules, components, visual resources, runtime guidance and examples. Select the material needed for the current work.
 
-Explore establishes page structure, content and functional relationships. Plan selects and configures components, including the controls within any chosen TabBar and Toolbar, typography, icons, exact padding and spacing, and implementation details, then arranges validation. Plan uses existing resources or placeholders and records creation/modification requirements. Compose App executes the existing Spatial Editor workflow for pending 3D resources. Explore does not produce scenes.
+When component guidance is needed, read one or two related components' README and Preview at a time, using both as references for how to use and compose them. Do not concatenate many component documents and Preview files into one read. If output is truncated, read smaller sections to recover the missing material. Reuse already-read material that still applies.
 
-## 3. Plan
+| Need                                               | Material                                                                                                         |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Figma tools, source extraction and interpretation  | [Figma reference](figma/README.md), [extraction](figma/extraction.md), [interpretation](figma/interpretation.md) |
+| Content form and container knowledge               | [Container selection](design/container-selection.md)                                                             |
+| Window/model dimensions and spatial units          | [Sizing decisions and container/model guides](design/sizing-decision-workflow.md)                                |
+| Page and spatial relationships                     | [2D layout](design/layout-2d.md), [mixed layout](design/layout-mixed.md), [Stage layout](design/layout-stage.md) |
+| Components, colors, typography and examples        | [Design reference](design/design-reference/README.md)                                                            |
+| Icon reuse, selection and drawing                  | [Icon guide](design/design-reference/assets/icons/README.md)                                                     |
+| Establishing a complete design                     | [Complete design method](references/complete-design.md)                                                          |
+| Reviewing 2D, 3D or mixed design materials         | [Preview review](design/preview-review.md)                                                                       |
+| Recognizing and avoiding recurring design mistakes | [Design counterexamples](design/counterexamples.md)                                                              |
+| Hand off an authored Preview                       | [Preview region handoff](references/preview-region-handoff.md)                                                   |
 
-Develop the layout selected in Explore into a concrete design. Start with [design-reference](design/design-reference/README.md) and [general rules](design/design-reference/general-rules.md), then read each selected component's README and open its linked Preview in a browser. Inspect the relevant complete compositions and exercise their interactions before composing the application; README text alone is not sufficient. Read the example markup and styles to identify slots, built-in insets and explicit overrides. Follow the reference's [visual resource guidance](design/design-reference/README.md#visual-resources-and-examples) and [icon guide](design/design-reference/assets/icons/README.md). Define composition, visual properties, states and interactions. Distinguish component defaults from explicit design overrides.
+## Applying design knowledge
 
-Actively select meaningful icons and prepare 2D visual assets, such as application icons, covers, thumbnails, preview images and illustrations, to suit the product's content. Reuse suitable resources or obtain/create the needed artwork; the absence of user-supplied images is not a reason to default to a text-only design. While authoring Preview, save reusable artwork as application asset files and use the same resources in the design handoff. Follow the [visual asset guide](design/design-reference/runtime/README.md#application-visual-assets).
+Use general knowledge such as clear content ownership, unambiguous spacing, readable content and usable resource references wherever relevant. The library also contains conventions specific to its Spatial components, system window materials and Preview method. Apply those conventions within their stated context; do not turn them into universal appearance requirements for every source design.
 
-Copy selected application resources into `<target>/.scratch/assets/` before referencing them, preserving original bytes and formats (including SVG). Reference these delivered files from Preview and Spec; resolve `assets[].src` relative to the Spec. For example, eight SVGs referenced from a local plugin cache displayed correctly on the author's machine but failed admission with `Evidence escapes target`. Copy those originals into the project and update the references. Versioned component documentation/runtime references may remain external; they are not application assets.
+The user's requested changes define the scope. Existing decisions outside that scope remain constraints. Recommendations, example appearances and default values fill gaps; they do not override explicit design requirements. In particular, transparent page backgrounds over system material and standard component typography do not authorize removing an established brand background or substituting default fonts.
 
-For 3D content, reuse suitable existing resources or use simplified placeholders in Preview. Record confirmed appearance, required capabilities, spatial relationships and resource references in `scene-design-notes`. Mark missing resources as `assetStatus: "to-create"`. Plan does not invoke Editor to produce final 3D resources. During Compose App, `to-create` requires creation through the existing Spatial Editor workflow before integrating the resource and implementing its App behavior. Reuse existing resources that satisfy the accepted design; record any required modifications explicitly rather than silently recreating them.
+When selecting a standard component, respect its actual supported capabilities. If a platform or representation limit conflicts with the design, identify the specific conflict and the least disruptive suitable adaptation. Do not silently restyle the whole application or flatten live content into artwork to conceal a limitation. Keep source facts and newly chosen adaptations distinguishable.
 
-Check the Preview against the agreed layout and spatial relationships. Carry chosen UI values, available application assets and pending 3D creation requirements forward to [Write Spec](#5-write-spec). Clearly identify what Web Preview only approximates.
+## Application visual resources
 
-Give each application element that will be recorded in Spec a stable, unique HTML `id`: meaningful layout groups, components, text and media. Keep IDs when copy or styling changes. Component-generated internals and rendering-only wrappers need no IDs. For example, `<sui-title-bar id="main-titlebar"><div id="header-copy" class="header-copy">…</div></sui-title-bar>` identifies both the component and its caller-owned title/subtitle layout. Do not add a wrapper merely to obtain an ID. Write Spec reuses these IDs; [Consistency Review](#6-consistency-review) uses them to locate the actual elements.
+For actual design delivery, include the project-local files for application icons, SVGs and images used by Preview. Author new project deliveries directly in `design/`. Keep the reviewed Preview, generated region index, functional notes and their dependencies together. Use `assets/` for artwork, `runtime/` for the matching Preview dependencies and `screenshots/` for the referenced key-state views within the delivery. Follow an established project delivery directory when one is supplied. An inline SVG or a catalog icon rendered inside the shared Preview runtime still needs its corresponding standalone file; use the [Icon guide](design/design-reference/assets/icons/README.md) to resolve the exact selected catalog artwork. Deliver only the resources actually used, including relevant dynamic/hidden states. Native component-internal glyphs, such as a switch knob or built-in checkmark, do not require separate artwork delivery.
 
-Write these elements directly in static HTML, including initially hidden pages/states. JavaScript may update content, visibility and interactions. For example, six cards created only by JavaScript looked correct in the browser but failed `Preview needs exactly one element with id card-space-painter`. Author the cards in HTML first so both the static checker and browser can find them; HTML strings inside scripts or comments do not count.
+Record each resource's page/component or state of use and actual file path, with dimensions/tint when needed to preserve its appearance.
 
-For 3D content, read [3D Preview authoring](design/design-reference/3d-preview.md). Preview may use simplified graphics to show model appearance, layout and interactions. Give each model region a stable ID and identify the 3D content it represents, confirmed appearance and required behavior. Reference available resources; explicitly mark resources not yet produced as to be created. Distinguish a placeholder from a simplified representation of approved appearance. Preserve confirmed behavior that Web cannot simulate in `scene-design-notes`; do not turn the placeholder into a final 2D asset. When using AttachmentPanel, show its content and chosen background and describe its spatial relationship to the model. Final 3D resource creation remains in Compose App as specified above.
+## Application launcher identity
 
-Inherit the container type and dimensions established in Frame/Explore; do not select them again while composing Preview. Use the matching runtime shell. For Volume, use the `sui-volume` component with explicit width, height and depth in dp. Complete missing dimensions in Plan and synchronize the design record; return any necessary container-type change to the upstream decision.
+For standalone launcher artwork, read [Application icon](design/design-reference/app-icon.md) before choosing references, drawing or requesting generated images. Follow its composition, material, layering, export and verification guidance, including the unified P3 references, color-managed output and antialiased circular contour. Deliver only the requested icon materials; no app scaffold or pages are needed. For multiple apps, use separate artwork folders with the guide's layer filenames. After export, run its file checker for each target, review the artwork under the existing design-review procedure below, and report pending checks.
 
-### Plan deliverables
+For a new application design or a requested launcher-identity change, read [Application icon](design/design-reference/app-icon.md) and complete its artwork delivery. Reuse suitable supplied brand artwork when available. A scaffold's default launcher icon does not establish an accepted application identity. Page symbols and IconButton artwork do not fulfill this requirement.
 
-Deliver Preview, its referenced application assets, design decisions and scene-design-notes when needed. Do not create design-spec.json, an embedded full Spec, or a Spec node graph during Plan. Critique reviews the Preview next; Write Spec produces the formal Spec only after that review passes.
+Deliver the actual background/foreground layer files, a viewed composite preview and the background-to-foreground order through the existing design entry. Record the files and order in the design notes. Deliver the generated region index for any 2D pages. Do not replace the artwork with an optional suggestion or defer its design to the implementation planner/Builder. If artwork creation or inspection is unavailable, name the missing deliverable and retain it as incomplete.
 
-## 4. Critique
+Reuse the existing launcher for unrelated changes to an established app. Pure Figma extraction, reference organization and knowledge lookup do not require new launcher artwork. Design supplies the images; implementation generates SDFs and Android resources and connects the launcher using the existing App reference.
 
-Open the running Preview and follow [preview-review.md](design/preview-review.md) to assess its content and layout. Check content against the requirements and Explore records, and use screenshots to inspect the main pages and relevant open or expanded states. For suspected clipping or occlusion, inspect the Preview source and verify through interaction when necessary.
+## Compose Preview from component knowledge
 
-Return to Plan to fix issues, then recheck the affected pages and states. Retain review screenshots, specific findings, and recheck results. Explicitly record unverified items rather than marking them as passed. Proceed to Write Spec after the review passes.
+Build each window Preview at its selected default size only. Record size bounds, resize mode, viewing-distance scale and necessary content adaptation in the existing design notes or `data-design-note` on the window. These are native implementation requirements, not a request for additional Preview sizes or evidence of verified resize behavior.
 
-## 5. Write Spec
+SVG sketches and concept images can explore complex layouts, content hierarchy and visual direction before Preview. They are optional references, not verified component specifications. Do not treat an AI-generated drawing's details as approved requirements merely because they already exist.
 
-Follow [spec-writing.md](design/spec-writing.md) to produce `design-spec.json` from the approved Preview implementation. Record the fixed design size, windows, content, layout, explicit component settings, actual assets and essential visible changes so App can reproduce the design. Omitted standard component properties retain the referenced defaults. This stage requires no screenshots, resizing ranges or full business state machine.
+Before creating or changing Preview, use the selected components' README and Preview together to understand their use and composition. View the relevant examples and consult their markup as needed; try an interaction when necessary to understand the usage. Component defaults and internal layout remain component-owned. Use the shared component runtime and the [Plan authoring guidance](references/complete-design.md#3-plan).
 
-From the skill's `design/` directory, run `python3 scripts/check_design_spec.py /path/to/design-spec.json --target /path/to/project --json`. Fix errors, review warnings and complete the guide's manual checks. Correct recording mistakes in Spec; return actual design problems to Plan/Preview, then update the record. Rerun validation after corrections. Record any intentional warning disposition or unresolved issue briefly in the existing design record; unresolved errors must not be marked passed.
+Use existing SUI capabilities before choosing a custom implementation. Select components by the actual requirement and supported configuration, slots and compositions. A region without a single matching component can still contain standard controls:
 
-Hand the Spec, referenced assets, component-reference version or snapshot, and validation results to [Consistency Review](#6-consistency-review). That stage compares the record with the running Preview. Static validation alone does not establish Preview consistency or native rendering fidelity. Changes to the checked artifacts require the affected checks to be repeated.
+| Situation                                            | Implementation                                                                      |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| An existing SUI component meets the requirement      | Use its corresponding `sui-*` component and supported settings.                     |
+| Several components can meet the requirement together | Organize them with HTML/CSS layout and compose SUI components.                      |
+| Standard components cover part of a region           | Use SUI for those parts and custom HTML/CSS for the rest.                           |
+| Existing components are unsuitable                   | Use custom HTML/CSS and identify the specific capability or source-design conflict. |
 
-For 3D designs, also read the Preview's `script#scene-design-notes` JSON. Preserve every entry on the same-ID Spec node as `designNotes`, and record actionable requirements using the existing node/action fields as described in [the 3D guide](design/design-reference/3d-preview.md). Unsimulated behavior remains part of the design. Resolve conflicts with markup or interaction code instead of silently choosing one source.
+Retain useful custom layouts and supported brand styling. Do not redraw standard controls first and then use that draft's appearance as the reason to avoid SUI; apply [CE-010](design/counterexamples.md#ce-010-redrawing-controls-before-component-selection) during component selection. Correct provisional sketch details that conflict with documented composition rules, such as Subwindow close placement, rather than recreating the error. Identify custom compositions without claiming they are standard components. Preserve explicit user requirements and established design constraints; explain specific capability conflicts and choose a suitable supported approach.
 
-## 6. Consistency Review
+## Results
 
-Compare the validated Spec with the approved Preview. Confirm that components, layout, content, resources and explicit settings are accurately and completely recorded.
+Use the following guidance when preparing a design deliverable for review or handoff. For authored 2D design, use the [Preview region handoff](references/preview-region-handoff.md) after reviewing the current Preview and functional notes.
 
-Follow the [browser audit instructions](design/spec-writing-reference/README.md#browser-consistency-review) to run [the browser audit](design/scripts/audit-preview.js) from the documented working directory. Exercise the main interactions and check the resulting content and states. Manually review unsupported checks and important design details omitted from Spec.
+| Work                                          | Required result                                                                                                                                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create or redesign 2D pages or panels         | Runnable component-based Preview covering all delivered pages, actual content, custom subregions and key states/interactions in scope, its generated region index, and supplementary functional notes.                                |
+| Locally change an existing 2D design          | Update the affected Preview and generated region index, including dependent states; reuse settled decisions and still-valid evidence.                                                                                                 |
+| Design 3D appearance or a scene               | Provide viewable image references/previews expressing the intended appearance, with necessary spatial and behavior explanations. Reuse adequate existing images; generate new concept images when the intended appearance is missing. |
+| Include 2D pages or panels in a 3D experience | Also provide their component-based Preview and generated region index, optionally as separate pages, and identify their owner, placement and follow behavior in the overall design.                                                   |
 
-Correct recording mistakes in Write Spec. Return design or Preview issues to Plan, repeat Critique where needed, then update Spec and recheck the affected content.
+For Figma extraction, reference organization or knowledge questions, return the requested source information, resources or grounded answer.
 
-Deliver the corresponding Spec, Preview, resources and review results. Record unresolved or unverified items with their impact and follow-up location; do not mark them as passed.
+A Web/SVG placeholder can illustrate a 3D region's layout or simulated interaction; link its appearance images and identify the simplifications. It does not establish the final model's appearance, geometry or native behavior. Follow [3D Preview guidance](design/design-reference/3d-preview.md) for scene notes when authoring these representations. Concept images and placeholders are design evidence, not delivered production assets. If a required representation cannot be produced or inspected with available tools, preserve partial work and identify the missing evidence rather than claiming the design is complete.
 
-## Delivery and repairs
+Generate the index for every authored Preview using the shared handoff procedure. Link actual resources, regions, hidden destinations, and key actions. Verify the index against the final Preview and notes after changing any input.
 
-Before returning the Design receipt, run the same Spec checker on the final files with `--target` set to the application project directory. It uses Node.js for the shared handoff checks: every `nodes[].id` must occur exactly once in static HTML, and every `assets[].src` must resolve to an existing file inside the real project directory, including through symlinks. The checker collects all independent node and resource errors in one report. Fix all reported errors together and rerun before submitting the current Handoff; do not submit a failing package to discover the next error in another Run. Record the command and result in design-doc.md. Recheck after changing any checked file.
+Hand off one usable reading entry linking the current Preview/index pairs, covered pages/states, appearance images, useful diagrams, assets and relevant design decisions. Identify matching revisions and shared resources without imposing new filenames or a second manifest. Update retained sketches to agree with corrected component details, or clearly label their limited/superseded reference scope so downstream work does not reintroduce errors. Report sources, actual review results and unresolved limitations. Local changes need not regenerate unrelated artifacts.
 
-Deliver `<target>/.scratch/design-doc.md`, `design-spec.json` and `preview.html`, plus referenced assets and a resolvable reference snapshot. When a parent Workflow requests its existing three-path receipt, return that exact receipt. For dev or direct callers, return these artifact paths, referenced assets, review evidence and unresolved gaps to the actual caller; broader development follows `spatial-app-dev-workflow`. Use write-spec-draft-1. The accepted Spec is the App handoff record; it is produced after Preview, not a mandatory page renderer input. Do not require embedded full-Spec parity or minimum-size variants.
+## Verification
 
-All six stages must complete. Fix recording errors in Spec and rerun checks; fix design issues in Plan/Preview, then update Spec and repeat the affected reviews. Do not claim completion with blocking errors. Record review outcomes, warnings and unverified native requirements in design-doc.md. No Kotlin, scaffolding or device validation belongs in this skill.
+Check the work and artifacts actually produced. For local changes, review the affected regions and states against the request and the existing design. Confirm that source content and style outside the requested changes remain preserved.
 
-Run commands shown in the stage references from the skill's `design/` directory; their relative resource paths are rooted there. Use only design/ for the redesigned flow. The root references/, scripts/ and ICON 7.0 assets support current Figma, Compose and shared style checks; they are not Designer authoring instructions. Do not mix their schemas, component defaults or JSON-first rendering requirements into the new flow. In the standalone UI Workflow, the outer design_review checks completeness. Implementation callers use spatial-design-to-app/references/preview-first-restoration.md and its source/resource gates; Web acceptance does not establish native behavior.
+When preparing a design deliverable, launch an independent design-review
+subagent using [Preview review dispatch](design/preview-review-dispatch.md). Have the reviewer
+inspect the current materials and apply [Preview review](design/preview-review.md) and the applicable
+[design counterexamples](design/counterexamples.md). Apply the review's verdict boundary.
+Resolve findings material to the design or its handoff and obtain an independent recheck of the
+affected materials. Report review as incomplete if delegation fails. Apply this to new or revised designs,
+including 3D-only and artwork-only designs. For extraction-only, reference organization or
+knowledge work, verify the requested result using its applicable guidance. When using references
+for a direct project edit, check the affected result in the project.
+
+For authored 2D design, the author supplies current screenshots for the relevant pages and
+states following [Plan deliverables](references/complete-design.md#plan-deliverables). The
+independent reviewer uses those views and the relevant materials according to
+[Preview review dispatch](design/preview-review-dispatch.md). Verify the final region index and
+its inputs after critique.
+
+For new application design or a launcher-identity change, inspect the delivered launcher composite and confirm its original layers and order are included. A template icon or a future-work suggestion does not complete this design responsibility.
+
+Confirm that Preview's application icons/images, including catalog and dynamic references, have usable delivered files and recorded uses. A Preview resource check only establishes the properties it checks; catalog resolution alone does not establish standalone delivery.
+
+Fix broken references, missing assets and recording mistakes. Distinguish these from a style rule or format restriction that does not fit the task. Do not alter an approved design merely to satisfy an inapplicable convention, suppress a failed check or claim an incomplete record passed. Report the actual result, applicability limits and unresolved issues. Web checks do not establish native rendering fidelity.

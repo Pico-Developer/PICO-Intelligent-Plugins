@@ -1,6 +1,6 @@
 ---
 name: spatialml-debugging
-description: Debug PICO Unity SpatialML apps, pipelines, and operators in XR or Spatial mode using service logs and global tensor readback. Use for SecureMR/OpenMR runtime failures, blank inference output, zero or stale tensors, operator errors, debug.pico.spatialml.debug, verbose service logging, readback permission failures, NativeArray byte-count mistakes, or intermediate-value inspection. Covers mode-specific service coverage, asynchronous buffer/texture lifetime, evidence capture, and debug cleanup.
+description: Debug PICO Unity SpatialML apps, pipelines, and operators in XR or Spatial mode using service logs and global tensor readback. Use for SecureMR/OpenMR runtime failures, blank inference output, zero or stale tensors, operator errors, debug.pico.spatialml.debug, verbose service logging, readback permission failures, NativeArray byte-count mistakes, or intermediate-value inspection. Covers mode-specific service coverage, asynchronous buffer/texture lifetime, evidence capture, and debug cleanup. NOT for setup or graph edits; use spatialml.
 license: 'Apache-2.0'
 ---
 
@@ -79,12 +79,20 @@ service behavior, readback, and operator API knowledge before writing bindings. 
 unavailable, use the essential contract below and verify APIs against the installed SDK. Do not
 invent MCP names or SDK methods.
 
-## Capture a bounded reproduction
+## Workflow: capture a bounded reproduction
+
+Load the general plugin's `pico-cli-device-target` Skill to resolve the target, and
+`pico-emulator-usage` Skill before live device or log operations. Hand every device/emulator
+operation, including shell property changes and log capture, to `pico-emulator-usage` and retain
+its target, environment preflight, process cleanup, and evidence protocol. This Skill owns the
+SpatialML reproduction, tensor probes, and interpretation. Return the full service log and the
+resolved serial to this workflow; app-PID-only logs omit the service. Static source analysis
+can continue without these live-operation prerequisites.
 
 1. Inspect the project, SDK versions, current device selection and app/service state. Keep static
    analysis usable without a headset. Run the platform's required environment preflight only before
    live CLI, knowledge, or device execution. Use available pico-cli help to select app/device
-   diagnostics; do not invent a SpatialML tensor-dump command. ADB commands below operate on the
+   diagnostics; do not invent a SpatialML tensor-dump command. Commands below are executed through that owner on the
    chosen device after its environment is ready.
 2. Explain that enabling the property enables service logging **and a device-wide readback permission
    bypass**. Use an authorized development device and controlled data. Existing task authorization
@@ -95,19 +103,18 @@ invent MCP names or SDK methods.
    back the property. Check command failures rather than assuming the write worked.
 
 ```text
-adb devices -l
-adb -s SERIAL shell getprop ro.build.fingerprint
-adb -s SERIAL shell ps -A
-adb -s SERIAL shell getprop debug.pico.spatialml.debug
-adb -s SERIAL shell setprop debug.pico.spatialml.debug 1
-adb -s SERIAL shell getprop debug.pico.spatialml.debug
+pico-cli shell --device SERIAL --command-timeout 30 -- getprop ro.build.fingerprint
+pico-cli shell --device SERIAL --command-timeout 30 -- ps -A
+pico-cli shell --device SERIAL --command-timeout 30 -- getprop debug.pico.spatialml.debug
+pico-cli shell --device SERIAL --command-timeout 30 -- setprop debug.pico.spatialml.debug 1
+pico-cli shell --device SERIAL --command-timeout 30 -- getprop debug.pico.spatialml.debug
 ```
 
 4. Capture full logcat to a fresh local file before reproducing one small graph. Note the start/end
-   times; stop with Ctrl-C or stop the tracked capture process. Do not clear existing log buffers.
+   times; let the device/log owner stop the tracked capture through command cleanup or Ctrl-C. Do not clear existing log buffers.
 
 ```text
-adb -s SERIAL logcat -v threadtime > spatialml-session.log
+pico-cli log --device SERIAL --follow --out spatialml-session.log
 ```
 
 5. Filter the saved file with `rg -F 'SpatialMLDebug ' spatialml-session.log`. In PowerShell without
@@ -117,11 +124,11 @@ adb -s SERIAL logcat -v threadtime > spatialml-session.log
    acquisition → preprocessing → inference → postprocessing → projection/output. Preserve package
    loader globals/bindings and producer dependencies; do not reconstruct a loaded package graph.
 7. In a finally-style cleanup, stop new diagnostic work, settle pending reads, release resources,
-   stop capture, set the debug property to `0` and verify it, even if the reproduction fails:
+   have the device/log owner stop capture, set the debug property to `0` and verify it, even if the reproduction fails:
 
 ```text
-adb -s SERIAL shell setprop debug.pico.spatialml.debug 0
-adb -s SERIAL shell getprop debug.pico.spatialml.debug
+pico-cli shell --device SERIAL --command-timeout 30 -- setprop debug.pico.spatialml.debug 0
+pico-cli shell --device SERIAL --command-timeout 30 -- getprop debug.pico.spatialml.debug
 ```
 
 Report denied property writes/cleanup; do not bypass image policy. Disabling does not revoke
@@ -157,7 +164,7 @@ structured debug events.
   sample. A type parameter does not convert quantized data. Single-run probes avoid overwrite races;
   arbitrary sleeps do not establish producer completion.
 
-## Deliver evidence
+## Verification
 
 Report the SDK/mode and device build; reproduction and full log path; correlated error/task/operator;
 probe contract and observed values; diagnosis versus remaining hypotheses; fix and verification;

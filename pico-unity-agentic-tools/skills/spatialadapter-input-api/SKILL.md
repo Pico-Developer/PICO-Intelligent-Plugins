@@ -1,6 +1,6 @@
 ---
 name: spatialadapter-input-api
-description: Use for concrete Spatial Input implementation in Spatial Adapter, including target selection, click, tap, pinch, drag, manipulation, target colliders, EnhancedTouch mapping, SpatialInputSupport, SpatialInputDevice, and interaction IDs. Platform names alone do not activate this skill.
+description: Use for concrete Spatial Input implementation in Spatial Adapter, migration of mouse/touch click and drag interactions, or assessment and migration of keyboard-only application controls across a Unity Spatial project's used scenes; covers target selection, tap, pinch, manipulation, spatial tap/drag handlers, target colliders, EnhancedTouch mapping, SpatialInputSupport, SpatialInputDevice, and interaction IDs. Platform names alone do not activate this skill. NOT for canvas render-mode conversion — use spatialadapter-ui.
 license: 'Apache-2.0'
 ---
 
@@ -11,10 +11,11 @@ license: 'Apache-2.0'
 - Native text, video, or visual components — use `spatialadapter-components-api`
 - Camera or window lifecycle — use `spatialadapter-camera-window-api`
 - Scene setup or SpatialCamera presence — use `spatialadapter-scene-setup`
+- Canvas render-mode conversion without an input migration — use `spatialadapter-ui`
 
 ## Overview
 
-Use this skill when you need the Spatial Adapter input bridge between backend interaction data and Unity input systems. It covers interaction enums, state structs, target lookup, required collider setup for interactive objects, drag/manipulation patterns, and the custom `SpatialInputDevice` and `SpatialInputControl` types.
+Use this skill when you need the Spatial Adapter input bridge between backend interaction data and Unity input systems. It covers interaction enums, state structs, target lookup, required collider setup for interactive objects, drag/manipulation patterns, scene-wide migration of application input, and the custom `SpatialInputDevice` and `SpatialInputControl` types.
 
 ## Compatibility and Scope
 
@@ -28,6 +29,9 @@ Confirm Spatial mode from the saved `mode`, installed package, and scene evidenc
 - target selection, click, tap, or pinch in Spatial Input
 - drag or manipulate objects with Spatial Input
 - Spatial Input target colliders and EnhancedTouch mapping
+- convert mouse clicks or touchscreen taps to spatial taps across used scenes
+- convert mouse or touchscreen drag/slide handlers to spatial drag across used scenes
+- assess or migrate keyboard-only application controls to Spatial Input
 
 Platform names alone do not activate this skill. Require a Spatial Input API or interaction task. Ordinary Unity input or collider work without a Spatial Adapter integration remains with generic Unity skills; backend `ColliderData` conversion belongs to [spatialadapter-components-api](../spatialadapter-components-api/SKILL.md).
 
@@ -41,6 +45,140 @@ Platform names alone do not activate this skill. Require a Spatial Input API or 
 - Use when deciding what collider an interactable GameObject should have for Spatial Input.
 - Use when a user wants to drag or manipulate GameObjects with Spatial Adapter input.
 - Use when debugging primary versus secondary spatial input device state.
+- Use when migrating an application's existing mouse or touchscreen interactions
+  in the project's used Unity Spatial scenes to spatial tap and drag handling.
+- Use when a Unity Spatial application has only keyboard controls and needs an
+  assessment or migration to suitable spatial tap, hold, drag, or UI controls.
+
+## Migrate Input Across Used Scenes
+
+Apply this workflow when asked to adapt application interactions to Spatial
+Input, including an app-wide input conversion. An API explanation, audit, or
+validation-only request remains read-only. Verify the installed Spatial Adapter
+package's input/event behavior before changing scripts or scenes.
+
+1. Resolve **used scenes**: loaded project scenes (including unsaved changes),
+   enabled scenes in the effective Build Settings or active Build Profile, and
+   additional scenes actually loaded at runtime by project code or configuration.
+   Deduplicate scene paths; include inactive objects and disabled components in
+   the inventory. Do not equate `EditorBuildSettings.scenes` with an overriding
+   Build Profile, or treat every scene asset/sample as used. Record missing,
+   dynamically selected, or otherwise uninspectable scenes as coverage gaps.
+2. Inspect live objects in loaded scenes. For unloaded used scenes, open them
+   additively through the Editor for inspection and authorized edits, one at a
+   time. Preserve the originally open scenes, active scene, prefab overrides,
+   and unrelated unsaved work; never close a dirty scene or discard changes.
+   If safe additive inspection/restoration is unavailable, stop for that scene
+   and report the gap instead of claiming an exhaustive conversion.
+3. For each scene, map interactive object paths and their attached scripts,
+   colliders, persistent UnityEvents, `EventTrigger`/EventSystem handlers,
+   Input Actions, and prefab instances back to the code receiving input. Inspect
+   the referenced project scripts for legacy mouse and touch polling
+   (`OnMouse*`, `Input.GetMouseButton*`, `Input.touch*`, `Mouse.current`,
+   `Touchscreen.current`), click/tap callbacks, pointer events, and drag/slide
+   handlers (`IBeginDragHandler`, `IDragHandler`, `IEndDragHandler`). Check
+   scene-bound managers as well as per-object handlers. Record scene, target,
+   original input path, listener, and proposed replacement; static search
+   alone cannot prove that a callback is reachable or exclusively mouse-driven.
+   Also inspect `Input.GetKey*`, keyboard-driven `Input.GetAxis*`,
+   `Keyboard.current`, and Input Action keyboard bindings, including axis and
+   composite bindings. Resolve legacy axis definitions and active action maps
+   to the actual gameplay actions and their press/hold/release behavior.
+   If the inspected application uses keyboard input but has no reachable
+   mouse/touch interactions, apply [Keyboard-Only Assessment](#keyboard-only-assessment)
+   before choosing replacements or editing. Uninspectable scenes or unresolved
+   callbacks remain coverage gaps, not proof that the project is keyboard-only.
+4. For a spatial 3D tap target, reuse a suitable existing 3D `Collider` or add
+   one fitted to the hittable object: `BoxCollider` for box-like geometry,
+   `SphereCollider` for round geometry, `CapsuleCollider` for elongated shapes,
+   and a verified `MeshCollider` for irregular meshes when a primitive would
+   mis-target. Respect convex/Rigidbody constraints, layer filters, triggers,
+   parent/child hit routing, and authored collider intent. Do not put a
+   collider on every scene object, use a 2D collider for 3D targeting, or add
+   one to UI solely because it uses a `GraphicRaycaster`.
+5. Move confirmed click/touch-tap behavior into a spatial touch handler on
+   the corresponding target (or reuse an existing compatible handler).
+   Resolve its hit target through `SpatialInputState.targetObject` or
+   `SpatialInputSupport.GetTargetObject(interactionId)`; route to the original
+   gameplay action once on a completed tap, not on both pointer and
+   EnhancedTouch paths. Distinguish a tap from a moved/dragged interaction
+   using the application's threshold, original press target, and phase; cancel
+   on `Canceled` or lost target. The installed runtime may emit
+   `pointerClickHandler` on `Ended` even after movement, so do not assume that
+   callback alone implements tap-versus-drag discrimination. Preserve intended
+   desktop mouse/touch fallback when it remains supported, but prevent duplicate
+   invocation when spatial input also feeds the Unity EventSystem.
+6. Move confirmed mouse/touchscreen drag or slide behavior into a spatial
+   input handler or the existing `ManipulationInputManager` pattern. Track each
+   `interactionId` independently from `Began` through `Moved` to `Ended` or
+   `Canceled`, preserve the original drag effect and target ownership, and
+   release selection on exit/lost target. Use spatial hit/pose data for 3D
+   movement rather than treating screen pixels as world coordinates. The
+   fallback manager below intentionally excludes `InteractionType.Touch`;
+   use a separate spatial input handler for direct touch-drag rather than
+   changing the sample's selection policy implicitly.
+   For UI pointer drags, verify that the installed EventSystem bridge supplies
+   the gesture lifecycle needed by the handler rather than assuming a
+   `dragHandler` callback includes begin/end state.
+7. Edit only confirmed input paths and target colliders, reuse existing
+   behavior and persistent bindings, register Undo for scene changes, wait for
+   successful script compilation, and save each intended changed scene without
+   saving unrelated dirty assets. Restore the original scene layout and active
+   scene. Do not silently rewrite shared prefab assets or disable all mouse
+   input; report ambiguous callbacks or unsupported targets for a decision.
+
+## Keyboard-Only Assessment
+
+Use this fallback after the used-scene inventory when no reachable mouse/touch
+interactions are found and the application uses keyboard controls. Map gameplay
+behavior, not key names. A mouse/touch-only conversion request does not authorize
+keyboard changes; report the findings and ask before expanding its scope.
+
+| Keyboard behavior                                        | Proposed spatial equivalent                                                                                                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Activates a specific visible object                      | Targeted tap or pinch handler calling the existing action once, with a fitted 3D collider where appropriate (steps 4–5). Preserve required press timing.                                                |
+| Holds an object or action                                | Track a held spatial interaction from `Began` to `Ended`/`Canceled`; preserve continuous behavior while stationary and release on lost target. Do not reduce a hold to a completed tap.                 |
+| Global restart, pause, or confirm with no natural target | Prefer an existing World Space UI button; propose a new button if needed. Use an untargeted global spatial tap only with explicit user approval.                                                        |
+| Directional, axis, or composite movement                 | Use spatial drag/manipulation (step 6) only if it preserves the intended behavior; otherwise propose on-panel controls or another suitable input. WASD locomotion is not automatically object dragging. |
+| Text entry                                               | Use verified system/virtual keyboard support; report unsupported capabilities rather than substituting gestures or faking text input.                                                                   |
+| Debug, cheat, or Editor-only keys                        | Keep keyboard-only and report them; do not expose them as gameplay gestures.                                                                                                                            |
+
+Report each scene, keyboard binding, existing action, proposed target/control,
+press/hold/release semantics, and any behavior that cannot be preserved.
+Implement clear equivalents only within authorized input-migration scope.
+Ask before ambiguous redesigns, new UI outside that scope, or global gestures;
+No or no answer leaves those actions unchanged. Audits remain read-only.
+
+Reuse existing gameplay methods and preserve keyboard fallback unless its removal
+is requested. Prevent duplicate invocation when keyboard and spatial paths share
+an action or Spatial Input also feeds the Unity EventSystem. For held controls,
+keep per-interaction ownership, release on cancellation/lost target or component
+disable, and preserve the original repeat rate and movement constraints.
+Verify gesture support against the installed SDK; do not invent input events.
+The sample manager still excludes direct `InteractionType.Touch`; use a separate
+handler for direct touch-drag rather than changing that selection policy.
+
+Keep canvas render-mode conversion under `spatialadapter-ui` and its explicit
+confirmation workflow. Input-migration authorization does not approve conversion
+of an existing screen-space canvas.
+
+## Verification
+
+- Report every used scene inspected, each converted target and callback, the
+  selected collider shape, unchanged desktop/UI paths, and any coverage gaps.
+- For keyboard-only assessment, report the mapping decisions, retained keyboard
+  controls, unsupported actions, and approvals or declined changes.
+- Read back the modified scene objects and compiled scripts. Test spatial tap
+  once, spatial drag/slide and release, cancellation/lost target, and two
+  concurrent interactions where supported; check that dragging does not
+  also trigger a tap and desktop fallback does not double-fire.
+- For converted keyboard actions, verify one-shot activation, a stationary hold
+  and release/cancellation, preserved axis/composite movement, and keyboard
+  fallback without duplicate effects. Verify any approved UI/global control and
+  ensure text entry and debug-only keys were not replaced by gameplay gestures.
+- Verify changed scenes are saved and originally dirty/unrelated scenes remain
+  intact. If no connected Editor or device/preview can exercise spatial
+  events, distinguish static inspection from runtime validation.
 
 ## Quick Reference
 
@@ -268,6 +406,7 @@ Read [reference.md](reference.md) for enum values, field layouts, control defini
 - Handling Spatial Input on a GameObject that has no `Collider`, which makes the object untargetable.
 - Using a collider shape that does not match the object's mesh closely enough, leading to confusing hit results.
 - Adding custom drag logic directly to each object when the `ManipulationInputManager` plus `PieceSelectionBehavior` sample pattern already fits the requirement.
+- Treating a mouse-up or EventSystem pointer-click after a drag as a spatial tap, or adding drag components to tap-only targets.
 - Trying to add `PieceSelectionBehavior` when the project does not contain the backing script yet. Create or import the script first so Unity can compile the component type.
 - Adding `PieceSelectionBehavior` to an object without also having a `ManipulationInputManager` active in the scene.
 - Replacing an existing `selectedMaterial`, or creating a URP material in a Built-in, HDRP, or unknown-SRP project.

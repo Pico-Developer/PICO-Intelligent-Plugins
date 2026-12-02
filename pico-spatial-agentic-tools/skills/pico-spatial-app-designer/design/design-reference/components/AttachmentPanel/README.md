@@ -2,7 +2,7 @@
 
 A 2D Compose attachment placed in a `SpatialView` scene as an entity. Use it for information or controls attached to a scene group, an object or a part. It does not create a window or supply a glass background automatically.
 
-**Default: transparent. Recommended for information and operation panels: explicitly add a Regular glass backing.** In Web, use `background="material"`; in native Compose, add the material to the attachment content root. This is an explicit design choice, not automatic SDK behavior. Short readable labels may remain transparent.
+The SDK default is transparent. Use a transparent label when explicitly called for, Regular glass for an ordinary information panel, or a custom content root that matches the existing scene. [See the examples](preview.html).
 
 ## Choose the panel
 
@@ -15,13 +15,7 @@ A 2D Compose attachment placed in a `SpatialView` scene as an entity. Use it for
 
 ## Transparent default and recommended background
 
-**SDK default: no automatically added panel background.** The Web helper also stays transparent when `background` is omitted or set to `transparent`.
-
-**Chain recommendation: explicitly add Regular glass for a bounded information or control panel containing multiple lines, grouped information or actions.** This keeps its content readable against the scene. Use a 32dp rounded content root for this workflow. The recommendation is not an SDK default: declare it in Preview and carry the same decision into Spec and App.
-
-A short object label may intentionally remain transparent when it stays readable. Do not force every attachment to become a glass window. A component inside a transparent attachment may still have its own normal fill.
-
-Glass belongs to the panel content root, not each nested layout. Keep inner layout wrappers transparent. `fillLight` on a content block is not a substitute for the panel's material. The scene itself does not acquire a full-window glass background merely because one attachment needs it.
+Set material and clipping independently on the content root. The [glass example](preview.html#standard-usage) chooses Regular material and a 32dp clip. The transparent label needs neither. Follow the [shared Modifier mappings](../../modifiers.md) for these attributes, width and padding.
 
 ## Composition
 
@@ -34,81 +28,51 @@ Glass belongs to the panel content root, not each nested layout. Keep inner layo
 
 `<sui-attachment-panel>` is a Preview helper for the attachment's **2D appearance**. It is not a new native SDK API or a 3D engine.
 
-| Item | Behavior |
-| --- | --- |
-| `background` | Omitted / `transparent`: no shell fill, blur or shadow. `material`: shared Regular glass simulation with radius 32. |
-| Size and position | Caller-owned CSS `width`, `height` and layout/position. No default dimensions or automatic anchoring. |
-| Default slot | Caller-owned UI content. No built-in title, footer or close control. |
-| `hidden` | Caller-owned visibility. |
-| Events | No attachment-specific action event. Listen to the events of its child controls. |
+| SDK parameter | Web interface | Default |
+| --- | --- | --- |
+| `id` | Use a stable HTML `id`, unique in the preview. Use the same ID in `AttachmentPanel(id = ...)` and `attachments.entity(id)`. | Required for handoff |
+| `size` | `size="240 120"` sets the preview width and height in CSS px. Use `auto` on either axis, for example `size="240 auto"`. | Omit it to leave both axes content-sized in the preview layout. |
+| `alignment` | Select the point on the panel that meets the entity origin. Write the SDK enum name as an attribute, for example `alignment="BOTTOM_CENTER"`. The App uses the selected anchor. The preview page positions its panel in the scene illustration. | `UNSPECIFIED` (center in the App) |
+| `content` | Put `slot="content"` on the root text or layout. Existing children in the default slot also work. | Supply the UI. |
+
+For example, the glass panel takes its width from `size` and its height from the content. The Column fills that width and adds its own padding:
 
 ```html
-<!-- Transparent label: the object relationship is stated in the design. -->
-<sui-attachment-panel id="module-label">
-  <span>Module A · Ready</span>
-</sui-attachment-panel>
-
-<!-- Explicitly backed information panel; these dimensions are example choices. -->
-<sui-attachment-panel id="inspection-panel" background="material" style="width:320px">
-  <div style="padding:24px;display:flex;flex-direction:column;gap:16px">
-    <sui-text text="Module A" text-style="titleMedium"></sui-text>
-    <sui-text text="Temperature: 24 °C" text-style="bodyMedium"></sui-text>
-    <sui-button text="Mark inspected"></sui-button>
+<sui-attachment-panel id="inspection-panel" size="328 auto" alignment="CENTER_LEFT">
+  <div slot="content" surface-material="regular" surface-clip-radius="32"
+       style="display: flex; flex-direction: column; gap: 14px; width: 100%; box-sizing: border-box; padding: 24px">
+    <sui-text text="Inspect module" text-style="titleMedium"></sui-text>
   </div>
 </sui-attachment-panel>
 ```
 
-The page owns the scene illustration, placement and event handlers. Do not pass a Web `background` attribute to native `AttachmentPanel(...)` or translate CSS pixels into scene meters.
+For custom slot layouts, declare direction, spacing and any chosen alignment on the layout element. See the [Preview counterexample](../../../counterexamples.md#ce-016-slot-layout-hidden-in-a-class).
+
+## Advanced style customization
+
+The [artwork examples](preview.html#layered-artwork) use separate full-color board and transparent caption PNGs. Stack the images in the content slot and center the caption over the board. To change the message in the App, select a different caption image from the app's state.
+
+The design size is the outer rectangular panel, including the board's transparent edges. Ginkgo uses 720 × 254 and Lily uses 720 × 273. The comparative Preview scales both down to fit their columns. Record the panel size, board and caption assets, and the caption's own display bounds for native handoff. [Native example](../../../../../spatial-design-to-app/app-reference/components/AttachmentPanel/README.md#advanced-style-customization)
 
 ## Native correspondence
 
-The current SDK declares `AttachmentPanel(id, size = null, alignment = UNSPECIFIED, content)` inside `SpatialView(attachments = { ... })`. The content supplies its appearance; `attachments.entity(id)` retrieves the corresponding entity for placement or parenting.
+Declare the panel's ID and Compose content in the SpatialView attachments builder. Then look up that ID with `attachments.entity("inspection-panel")` to get the scene object that can be positioned or parented. Attach a label to the equipment to make it move with the equipment. Attach the inspection panel to the display group to keep it in place while the equipment moves. See the [native example](../../../../../spatial-design-to-app/app-reference/components/AttachmentPanel/Examples.kt).
 
-For example, inside an existing `PicoTheme` scope (imports and application content omitted):
-
-```kotlin
-SpatialView(
-    attachments = {
-        AttachmentPanel("inspection") {
-            Box(
-                modifier = Modifier
-                    .size(320.dp, 280.dp)
-                    .clip(RoundedCornerShape(32.dp))
-                    .backgroundMaterial(enable = true, style = Material.Regular),
-            ) {
-                InspectionContent() // Application-owned title, information and actions.
-            }
-        }
-    },
-    initial = { content, attachments ->
-        val displayGroup = Entity()
-        content.addEntity(displayGroup)
-        attachments.entity("inspection")?.let { panel ->
-            panel.components[TransformComponent::class.java]
-                ?.setPosition(Vector3(0.4f, 0.2f, -1.0f))
-            displayGroup.addChild(panel)
-        }
-    },
-)
-```
-
-The position is an example in meters relative to `displayGroup`; it is not derived from the Web layout. Add the model to the appropriate group separately. For an intentionally transparent attachment, omit the material modifier. The 32dp clipping convention comes from this workflow; it is not a mandatory SDK radius. Do not reproduce the Preview shadow/blur as extra native decoration.
+`alignment` chooses which point of the panel meets the entity origin. For example, `CENTER_LEFT` anchors the middle of the left edge. The parent entity controls following. The 2D examples keep the alignment value for native restoration.
 
 ## What to record for App
 
-For each panel, record its stable ID, scene/object attachment target, 2D dimensions and content, explicit transparent/Regular-glass choice, chosen radius/padding, spatial placement and units, orientation and move/rotate/scale-following behavior, plus relevant actions and visibility. Keep the panel's glass choice separate from ordinary application `appearance.fill`; browser blur and shadow are approximations, not business content nodes.
+When handing off a panel design, record its stable ID, scene/object attachment target, 2D dimensions, panel anchor and content, actual background and content-root styling, radius and padding, spatial placement and units, orientation and move/rotate/scale-following behavior, plus relevant actions and visibility. Distinguish material backing from application color or artwork on the content root.
 
-For example: “Inspection panel beside the equipment display group; Regular glass, radius 32, content padding 24; rotates neither with the equipment nor its selected part; Mark inspected updates the panel status.” A screen coordinate alone does not describe that relationship. Use the agreed Spec representation; the helper does not add a new JSON schema by itself.
+For example, the Preview records that the inspection panel belongs to the display group and stays in place when Module A moves. “Beside Module A” specifies its placement. The panel uses Regular glass, and Mark inspected updates its status.
 
 ## Preview examples
 
-[Open the preview](preview.html) or read its source for working calls and interaction wiring:
+- [Standard usage](preview.html#standard-usage) shows a transparent label for Module A and a Regular glass inspection panel. Mark inspected updates the panel status.
+- [Theme adaptation](preview.html#warm-style) shows a wetland viewpoint guide with a dark green background, warm accents and viewpoint cards. The panel uses a transparent helper shell and draws its background on the content root. Choosing a card updates the selected viewpoint shown in the guide.
+- [Advanced style customization](preview.html#layered-artwork) compares the Ginkgo and Lily artwork compositions side by side.
 
-1. **Transparent object label:** a short label parented under `module-label-anchor` on Module A. Move left/right translates the object parent, anchor and label together; Reset restores the initial position. This preview demonstrates translation only, not automatic viewer-facing behavior.
-2. **Task information with glass:** a 320px information panel next to the object, an Icon, status and a working inspection action. A documentation-only toggle compares the same panel with the transparent default.
-3. **Scene-bound control strip:** explicit glass, a rotate IconButton, Reset Button and a label; the strip stays stable while the subject rotates.
-
-The objects and positions are browser illustrations. They do not validate ECS parenting, actual physical size, occlusion, ray input or viewpoint following. Ordinary 2D content and actions are real Web components.
+The browser shows the 2D content and interaction states. Verify ECS parenting, physical size, occlusion, ray input and viewpoint behavior in the App.
 
 ## Source basis
 
@@ -121,10 +85,17 @@ Checked against the user's local SpatialSDK checkout at `d16142477`:
 
 The examples here are small adaptations, not copied SDK demo screens. Native snippets were checked against source, not built or device-tested.
 
-## Recording the design in Spec
+## Recording the design in Preview
 
 Use [3D Preview authoring](../../3d-preview.md) to record the owning scene/object, placement and whether the panel follows model movement. Keep these notes under the panel's stable ID. A panel to the right of a model may remain stationary or follow it; choose explicitly.
 
-Record `props.background: "transparent"` or `"material"` in Spec, matching Preview. The latter requests the explicit Regular glass content background described above; it is not a native AttachmentPanel parameter. See the [character Preview and Spec](../../../spec-writing-reference/character-example/README.md).
+Existing previews using host `background="material"` retain their glass and 32px radius. For new panels, put the chosen material and clipping on the content root.
 
-The three examples use the shared `sui-volume` shell with explicit width, height and depth. The wireframe is schematic. Their DOM hierarchy demonstrates ownership; `sui-attachment-panel` does not supply an automatic anchor API. In native code, parent the attachment entity under the intended object/anchor entity; parent transforms include translation, rotation and scale. The third example instead keeps the control strip under the display group while rotating only the model.
+## Specified style: AttachmentPanel
+
+`AttachmentPanel` has no automatic backing or radius. Decorate its content root. With wrap-content sizing, background precedes padding and follows measured content. For a fixed panel, calculate `panelSize(widthDp, heightDp)` in composition outside `attachments`, pass it as `size`, and use `fillMaxSize()` on the root. An explicitly glass-backed root can retain `clip(shape).backgroundMaterial(...)` and add a translucent tint. Do not fill an unconstrained scene or add glass to every descendant.
+
+The [wetland guide](preview.html#warm-style) uses a rounded content root with a dark green gradient
+and border. Its foreground and selected-card colors carry the same scene palette into the content.
+Use the [surface styling guidance](../../surface-styling.md) to apply the accepted design's
+background, borders, images and foreground states to the Compose content.

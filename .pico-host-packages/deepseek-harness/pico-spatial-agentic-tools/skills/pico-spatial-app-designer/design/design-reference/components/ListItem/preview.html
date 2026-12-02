@@ -1,0 +1,84 @@
+<!-- @dsCard group="Display" height=220 subtitle="List rows and slots" -->
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ListItem · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_arrow_right":"../../assets/icons/svg/arrows/ic_arrow_right.svg","ic_bluetooth":"../../assets/icons/svg/network/ic_bluetooth.svg","ic_wifi":"../../assets/icons/svg/network/ic_wifi.svg","ic_video_editing":"../../assets/icons/svg/media/ic_video_editing.svg"}}</script>
+  <style>
+    .scenes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:20px; max-width:1060px }
+    .details { border:0; border-radius:16px; padding:24px }
+  </style>
+</head><body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>ListItem</span><a href="README.md">Guidelines</a></nav>
+<header class="preview-intro"><h1>ListItem</h1></header>
+<main class="sui-stage">
+  <h2>Basic usage</h2>
+  <div class="scenes">
+    <section>
+      <h3>Text only</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sui-list-item id="device-name">
+          <sui-text slot="headline-content" text="Office headset"></sui-text>
+        </sui-list-item>
+        <sui-list-item id="meeting-headset">
+          <sui-text slot="headline-content" text="Meeting headset"></sui-text>
+        </sui-list-item>
+      </div>
+    </section>
+    <section>
+      <h3>With leading icons</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sui-list-item id="plan-wifi" action="showNetwork">
+          <sui-icon slot="leading-content" name="ic_wifi" size="24"></sui-icon>
+          <sui-text slot="headline-content" text="Wi-Fi"></sui-text>
+          <sui-text slot="supporting-content" text="Connected to Office"></sui-text>
+          <sui-icon slot="trailing-content" name="ic_arrow_right" size="24"></sui-icon>
+        </sui-list-item>
+        <sui-list-item id="bluetooth-row" padding-end="16">
+          <sui-icon slot="leading-content" name="ic_bluetooth" size="24"></sui-icon>
+          <sui-text slot="headline-content" text="Bluetooth"></sui-text>
+          <sui-switch id="plan-bt" slot="trailing-content" checked semantic-label="Bluetooth enabled"></sui-switch>
+        </sui-list-item>
+      </div>
+    </section>
+  </div>
+  <h2>Style adaptation</h2>
+  <div class="scenes">
+    <section><h3>Print studio</h3>
+      <sui-list-item id="paper-stock" background-color="#FAEBD5" headline-color="#482E22"
+        supporting-color="#704C3B" trailing-color="#78351F" padding-end="16"
+        surface-border-width="1" surface-border-color="#BC9379">
+        <img slot="leading-content" src="paper-stock.svg" width="48" height="48" alt="">
+        <sui-text slot="headline-content" text="Paper stock"></sui-text>
+        <sui-text slot="supporting-content" text="Warm white cotton"></sui-text>
+        <sui-text slot="trailing-content" text="300 gsm"></sui-text>
+      </sui-list-item>
+    </section>
+    <section><h3>Editing suite</h3>
+      <sui-list-item id="export-preset" action="showExportPreset" background-color="#202B39"
+        leading-color="#FFCC7A" headline-color="#FFF4DC" supporting-color="#CED8E5" trailing-color="#FFCC7A"
+        content-padding="20" shape-polygon="4% 0%, 100% 0%, 96% 100%, 0% 100%"
+        surface-border-width="1" surface-border-color="#BA9355">
+        <sui-icon slot="leading-content" name="ic_video_editing" size="28"></sui-icon>
+        <sui-text slot="headline-content" text="Export preset"></sui-text>
+        <sui-text slot="supporting-content" text="4K · ProRes 422"></sui-text>
+        <sui-icon slot="trailing-content" name="ic_arrow_right" size="24"></sui-icon>
+      </sui-list-item>
+    </section>
+  </div>
+  <div class="details" id="network-details" popover><sui-text text="Office Wi-Fi · 5 GHz"></sui-text></div>
+  <div class="details" id="export-details" popover><sui-text text="ProRes 422 · 3840 × 2160 · 24 fps"></sui-text></div>
+</main>
+<script>
+  const actions = {
+    showNetwork() { document.getElementById('network-details').showPopover(); },
+    showExportPreset() { document.getElementById('export-details').showPopover(); }
+  };
+  for (const row of document.querySelectorAll('sui-list-item[action]')) {
+    row.addEventListener('click-action', event => {
+      if (event.target === row) actions[row.getAttribute('action')]();
+    });
+  }
+</script></body></html>

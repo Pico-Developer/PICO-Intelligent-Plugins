@@ -1,0 +1,57 @@
+<!-- @dsCard group="Selection" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slider · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .slider-sizes{display:grid;gap:12px}
+    .slider-size{display:flex;align-items:center;gap:16px}
+    .slider-size span{width:72px;flex:none;font-size:14px}
+    .brightness-control{box-sizing:content-box;padding:20px;border-radius:14px;background:#FBF3E6;color:#483625;width:240px;max-width:100%;display:grid;gap:12px}
+    .brightness-heading,.brightness-range{display:flex;justify-content:space-between;gap:16px}
+    .brightness-heading output{font-variant-numeric:tabular-nums}
+    #brightness-example .brightness-range{margin:0;font-size:14px}
+    #brightness-example{overflow-x:auto}
+    @media(max-width:600px){
+      .slider-size{flex-direction:column;align-items:flex-start;gap:8px}
+      .slider-size span{width:auto}
+    }
+  </style>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Slider</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro">
+    <h1>Slider</h1>
+  </header>
+  <div class="sui-stage"><h2>Basic usage</h2>
+    <div class="slider-sizes">
+      <div class="slider-size"><span>Small</span><sui-slider id="slider-small" value="0.4" slider-spec="Small" semantic-label="Small size reference"></sui-slider></div>
+      <div class="slider-size"><span>Regular</span><sui-slider id="slider-regular" value="0.4" semantic-label="Regular size reference"></sui-slider></div>
+      <div class="slider-size"><span>Max</span><sui-slider id="slider-max" value="0.4" slider-spec="Max" semantic-label="Max size reference"></sui-slider></div>
+      <div class="slider-size"><span>Disabled</span><sui-slider id="slider-disabled" value="0.4" disabled semantic-label="Unavailable setting"></sui-slider></div>
+    </div>
+  </div>
+  <section class="example" id="brightness-example">
+    <h2>Style adaptation · Reading light</h2>
+    <div class="brightness-control">
+      <div class="brightness-heading"><span>Brightness</span><output id="brightness-value" for="brightness">40%</output></div>
+      <sui-slider id="brightness" action="showBrightness" progress-high-color="#8E5628" thumb-high-color="#583718" track-color="#E3DDD2" progress-color="#AD7840" thumb-color="#744A23" value="40" min="0" max="100" style="width: 100%" semantic-label="Brightness in percent"></sui-slider>
+      <p class="brightness-range"><span>0%</span><span>100%</span></p>
+    </div>
+  </section>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const slider = document.getElementById('brightness');
+      const readout = document.getElementById('brightness-value');
+      const update = value => { readout.textContent = Math.round(value) + '%'; };
+      slider.addEventListener('value-change', function showBrightness(event) { update(event.detail.value); });
+      update(slider.value);
+    });
+  </script>
+</body>
+</html>

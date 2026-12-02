@@ -1,6 +1,6 @@
 # Chip
 
-A compact label for a short tag or a property of an item. This reference page focuses on the basic SDK `Chip`, with text-only and leading-icon examples in Small and Regular sizes.
+A compact label for a short tag or a property of an item. This reference page focuses on the basic SDK `Chip`, with a Small/Regular size comparison and one leading-icon example.
 
 ## Sizes
 - Small: min height 32, radius 16 (`radiusLarge`), `labelMedium` (12/16, 600), padding 16 (12 with a leading icon), gap 2.
@@ -18,18 +18,32 @@ A compact label for a short tag or a property of an item. This reference page fo
 - **Do:** use meaningful labels, keep them short, and let the parent layout wrap or space adjacent chips.
 - **Don't:** use size or variant names as application content, or imply selection/removal behavior for a read-only label.
 
-## Basic behavior
+## Basic usage and style adaptation
 
-The native `Chip` accepts a nullable `onClick`. Pass `onClick = null` for a label without a click action. If a design needs a label action, supply a callback and define the observable result on the owning page. Basic Chip does not maintain a selection state or provide a remove control.
+[Compare Small and Regular, one leading icon, and the two style examples](preview.html). The album label adapts the foreground and fill. The equipment label adds a slanted contour using the same percentage polygon as Button. Both are read-only.
 
-The preview uses read-only labels throughout. Small and Regular demonstrate size, while the icon example demonstrates an optional leading icon. Button, toggleable and removable variants are outside this page's current scope.
+| Web declaration | SDK parameter |
+| --- | --- |
+| Default slot, typically `<sui-text>` | `label` |
+| `slot="leading-icon"`, `slot="trailing-icon"` | `leadingIcon`, `trailingIcon` |
+| `size="small"` (default) or `regular` | `chipSize` |
+| `container-color`, `content-color` | `colors.backgroundColor`, `colors.contentColor` |
+| `content-gap` | `contentGap` between the label and icons |
+| `content-padding`, `content-padding-start/end/top/bottom` | `contentPadding` in dp. Each explicit edge overrides the uniform value or the size/icon default. Start and end follow reading direction. |
+| `corner-radius`, `shape-kind` or `shape-polygon` | `shape`. Choose one contour. See the [Button polygon mapping](../Button/README.md) and the [Chip restoration example](../../../../../spatial-design-to-app/app-reference/components/Chip/Examples.kt). |
+| `disabled` | `enabled = false` |
+| Omitted action or `action="openAlbum"` | `onClick = null` or the caller's callback |
 
-## Web API
-- `<sui-chip>` attributes used here: `label`, `size` (`small`, `regular`), `leading-icon`, `trailing-icon`, `clickable`, `disabled`, `container-color`, `content-color`.
-- Set `clickable="false"` for a read-only label. It has no button role, keyboard tab stop, pressed/hover feedback or `click-action` event. This Web-only attribute maps to native `Chip(onClick = null)` for click behavior; it is not a new native parameter.
-- Omitting `clickable` preserves the runtime's existing clickable behavior. When an action is intended, listen for `click-action` and implement it on the page.
-- Native basic Chip still applies `spatialHoverEffect` when enabled, even with `onClick = null`. The read-only Web preview intentionally omits interactive feedback to communicate its label-only purpose.
+For example, the page can bind a named action once:
 
-## Preview and shared rules
+```html
+<sui-chip id="album-chip" action="openAlbum">
+  <sui-text text="Open album"></sui-text>
+</sui-chip>
+<script>
+  const albumChip = document.getElementById('album-chip');
+  albumChip.addEventListener('click-action', openAlbum); // Page supplies openAlbum.
+</script>
+```
 
-[Open this family's preview](preview.html). It shows only basic read-only Chip examples using the original component appearance defaults. Size names appear as section headings; the chips contain actual tags. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+A disabled Chip suppresses activation. Native spatial hover, haptics and interactionSource belong to the SDK. Custom SDK chip heights and arbitrary paths beyond the shared shape formats require native code.

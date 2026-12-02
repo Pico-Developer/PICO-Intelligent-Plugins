@@ -72,7 +72,7 @@ class CollisionComponent(
 - Not the same as `Modifier.spatialHoverEffect`, which styles Compose content and does not configure ECS entities.
 
 Component contracts live here; the gesture catalog and per-gesture recipes live in
-`spatial-ui-ability/references/ability-gestures.md`.
+[Spatial gesture implementation](../../spatial-design-to-app/app-reference/capabilities/gestures.md).
 
 ## Collider choice for interaction
 

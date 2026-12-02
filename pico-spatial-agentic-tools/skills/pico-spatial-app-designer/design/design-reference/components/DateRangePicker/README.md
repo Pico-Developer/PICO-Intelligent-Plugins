@@ -15,7 +15,9 @@
 
 ## Web API
 - `<sui-date-range-picker>` attributes: `start`, `end` (`YYYY-MM-DD`), `year` and `month`, `header-style`, `year-switchable`, `locale`.
-- Events: `range-change` (`detail.start`, `detail.end` or null).
+- The header uses the same `year-selection-skeleton` and the calendar uses the same `primary-content-color` as DatePicker.
+- One `range-change` event per selection carries `start` and `end` as ISO dates and `selectedStartDateMillis` and `selectedEndDateMillis` as UTC midnight timestamps. Both end fields are null while choosing an end.
+- Selecting an adjacent-month day as the start moves the view to that month before notifying the page. Completing a range leaves the displayed month in place.
 
 ## Preview selection flow
 
@@ -31,3 +33,5 @@ The example reads `start` and `end` on `range-change`; selection takes effect im
 ## Preview and shared rules
 
 [Open this family’s preview](preview.html). The example includes start-only, complete, reselected and cleared states through the interaction above, while retaining SDK calendar dimensions and spacing. Any added Plan recommendation sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+
+For style adaptation, see [DatePicker](../DatePicker/README.md). Trail reservation uses mint circles for the endpoints, a paler green band between them and dark date text.

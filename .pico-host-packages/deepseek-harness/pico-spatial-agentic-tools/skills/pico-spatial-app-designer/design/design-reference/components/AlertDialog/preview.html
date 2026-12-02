@@ -1,0 +1,190 @@
+<!-- @dsCard group="Overlay" height=220 subtitle="Caller-owned actions" -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AlertDialog · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .dialog-examples > h2{margin:24px 28px 0;font-size:22px}
+    .dialog-examples > .example:first-of-type{margin-top:12px}
+    .dialog-examples .example h3{margin:0 0 8px;font-size:20px}
+    .dialog-examples sui-alert-dialog{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+    #horizontal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,528px),1fr));gap:12px 20px;margin:24px 28px 0}
+    #horizontal > h2{grid-column:1/-1;margin:0}
+    #horizontal > .example{margin:0}
+    @media(max-width:600px){.dialog-examples > h2,#horizontal{margin-inline:16px}}
+    .dialog-actions{display:flex;width:100%;gap:8px}
+    .dialog-actions.end{justify-content:flex-end}
+    .dialog-actions.equal>sui-button{flex:1;min-width:0}
+    .dialog-actions.stacked{flex-direction:column}
+    .dialog-actions.stacked>sui-button{width:100%}
+    .advanced-dialogs{margin:28px}
+    .advanced-dialogs > h2{margin:0;font-size:22px}
+    .advanced-dialogs > p,.advanced-case > p{color:#4c5663;font-size:14px}
+    .advanced-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+    .advanced-case{display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:8px;min-width:0}
+    .advanced-case h3,.advanced-case > p{margin:0}
+    .advanced-stage{display:grid;place-items:center;min-height:320px;padding:16px;border-radius:16px;background:#d6d1c8}
+    .advanced-stage.lakeside{background:#c8d6d7}
+    .advanced-stage > sui-alert-dialog{width:100%;min-width:0}
+    .advanced-stage > *{grid-area:1/1}
+    @media(max-width:600px){.advanced-dialogs{margin-inline:16px}.advanced-stage{padding:12px}}
+  </style>
+</head>
+<body>
+<nav class="preview-nav"><a href="../../index.html">All components</a><span>AlertDialog</span><a href="README.md">Guidelines</a></nav>
+<header class="preview-intro">
+  <h1>AlertDialog</h1>
+  <p>Default panel widths are 480dp for horizontal dialogs and 360dp for vertical dialogs. Height follows the content.</p>
+</header>
+<section class="dialog-examples" id="horizontal">
+  <h2>Horizontal dialogs</h2>
+  <section class="example" id="horizontal-full-width">
+    <h3>Single full-width action</h3>
+    <p>The action fills the row.</p>
+    <sui-button data-opens="single-fill-dialog" hidden>
+      <sui-text text="Show full-width example again"></sui-text>
+    </sui-button>
+    <sui-alert-dialog id="single-fill-dialog" preview-inline>
+      <sui-icon slot="icon" name="ic_check_circle" size="28" aria-hidden="true"></sui-icon>
+      <sui-text slot="title" text="Ready to continue"></sui-text>
+      <sui-text id="single-fill-body" slot="content" text="Continue when you are ready." text-style="bodyMediumMultiline"></sui-text>
+      <sui-button id="single-fill-actions" slot="buttons" size="regular" style="width:100%" data-closes>
+        <sui-text text="Continue"></sui-text>
+      </sui-button>
+    </sui-alert-dialog>
+  </section>
+  <section class="example" id="horizontal-decisions">
+    <h3>Equal-width decision row</h3>
+    <p>The two actions share the row equally with an 8px gap.</p>
+    <sui-button data-opens="equal-row-dialog" hidden>
+      <sui-text text="Show equal-width example again"></sui-text>
+    </sui-button>
+    <sui-alert-dialog id="equal-row-dialog" preview-inline>
+      <sui-icon slot="icon" name="ic_delete" size="28"></sui-icon>
+      <sui-text slot="title" text="Delete this item?"></sui-text>
+      <sui-text id="equal-row-body" slot="content" text="This cannot be undone." text-style="bodyMediumMultiline"></sui-text>
+      <div id="equal-row-actions" slot="buttons" class="dialog-actions equal">
+        <sui-button id="equal-row-cancel" size="regular" container-color="var(--fill-semilight-alpha)" content-color="var(--label-darkest-alpha)" data-closes>
+          <sui-text text="Cancel"></sui-text>
+        </sui-button>
+        <sui-button id="equal-row-confirm" size="regular" data-closes>
+          <sui-text text="Delete"></sui-text>
+        </sui-button>
+      </div>
+    </sui-alert-dialog>
+  </section>
+</section>
+<section class="dialog-examples" id="vertical">
+  <h2>Vertical dialogs</h2>
+  <section class="example" id="vertical-decisions">
+    <h3>Stacked full-width decisions</h3>
+    <p>Two full-width actions are stacked for longer labels.</p>
+    <sui-button data-opens="stacked-dialog" hidden>
+      <sui-text text="Show stacked example again"></sui-text>
+    </sui-button>
+    <sui-alert-dialog id="stacked-dialog" orientation="vertical" preview-inline>
+      <sui-icon slot="icon" name="ic_document" size="28" aria-hidden="true"></sui-icon>
+      <sui-text slot="title" text="Replace saved version?"></sui-text>
+      <sui-text id="stacked-body" slot="content" text="Choose whether to replace the saved version or keep it." text-style="bodyMediumMultiline"></sui-text>
+      <div id="stacked-actions" slot="buttons" class="dialog-actions stacked">
+        <sui-button id="stacked-confirm" size="regular" data-closes>
+          <sui-text text="Replace saved version"></sui-text>
+        </sui-button>
+        <sui-button id="stacked-cancel" size="regular" container-color="var(--fill-semilight-alpha)" content-color="var(--label-darkest-alpha)" data-closes>
+          <sui-text text="Keep saved version"></sui-text>
+        </sui-button>
+      </div>
+    </sui-alert-dialog>
+  </section>
+</section>
+<p id="dialog-result" class="status" role="status" style="margin:16px 28px"></p>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const setDialogVisible = (dialog, visible) => {
+    dialog.hidden = !visible;
+    const opener = dialog.parentElement.querySelector('[data-opens]');
+    if (opener) opener.hidden = visible;
+  };
+  document.addEventListener('click-action', event => {
+    const trigger = event.target.closest('[data-opens]');
+    if (trigger) {
+      setDialogVisible(document.getElementById(trigger.dataset.opens), true);
+      return;
+    }
+    const action = event.target.closest('[data-closes]');
+    if (!action) return;
+    setDialogVisible(action.closest('sui-alert-dialog'), false);
+    document.getElementById('dialog-result').textContent = action.querySelector('sui-text').getAttribute('text') + ' selected; dialog closed.';
+  });
+  document.addEventListener('dismiss-request', event => setDialogVisible(event.target, false));
+});
+</script>
+
+<section id="warm-style" class="advanced-dialogs">
+  <h2>Advanced · Style adaptation</h2>
+  <p>The horizontal and vertical examples above show the standard layouts. These examples adapt the same dialog to two custom visual styles at its default size.</p>
+  <div class="advanced-grid">
+    <article class="advanced-case">
+      <h3>Warm calendar · Gradient</h3>
+      <p>A cream-to-amber gradient and a terracotta action match a warm calendar palette.</p>
+      <div class="advanced-stage">
+        <sui-alert-dialog id="warm-surface" preview-inline
+          surface-gradient="linear-gradient(to bottom, #F7E3C4D6 0%, #D9B08866 100%)">
+          <sui-text slot="title" text="Event saved"></sui-text>
+          <div slot="content" style="display: flex; flex-direction: column">
+            <sui-text text="Friday, November 13" text-style="bodyMediumMultiline" color="#4c5663"></sui-text>
+            <sui-text text="Leave time for a quiet afternoon." text-style="bodyMediumMultiline" color="#4c5663"></sui-text>
+          </div>
+          <div slot="buttons" class="dialog-actions end">
+            <sui-button size="small" container-color="#B53F25" content-color="#ffffff" data-advanced-close>
+              <sui-text text="Done"></sui-text>
+            </sui-button>
+          </div>
+        </sui-alert-dialog>
+        <sui-button size="small" data-advanced-reopen hidden>
+          <sui-text text="Reopen warm gradient"></sui-text>
+        </sui-button>
+      </div>
+    </article>
+    <article class="advanced-case">
+      <h3>Lakeside trail guide · SVG and border</h3>
+      <p>Lake artwork and a deep-teal action match a cool landscape palette. The 1dp border follows the panel’s rounded corners.</p>
+      <div class="advanced-stage lakeside">
+        <sui-alert-dialog id="warm-art-dialog" preview-inline
+          surface-image="../../assets/illustrations/lake-scene.svg" surface-image-fit="cover"
+          surface-image-opacity="0.35" surface-border-width="1" surface-border-color="#31535C80">
+          <sui-text slot="title" text="Trail saved"></sui-text>
+          <div slot="content" style="display: flex; flex-direction: column">
+            <sui-text text="Lakeside loop" text-style="bodyMediumMultiline" color="#4c5663"></sui-text>
+            <sui-text text="Available in your saved routes." text-style="bodyMediumMultiline" color="#4c5663"></sui-text>
+          </div>
+          <div slot="buttons" class="dialog-actions end">
+            <sui-button size="small" container-color="#254D56" content-color="#ffffff" data-advanced-close>
+              <sui-text text="Done"></sui-text>
+            </sui-button>
+          </div>
+        </sui-alert-dialog>
+        <sui-button size="small" data-advanced-reopen hidden>
+          <sui-text text="Reopen SVG artwork"></sui-text>
+        </sui-button>
+      </div>
+    </article>
+  </div>
+</section>
+<script>
+document.getElementById('warm-style').addEventListener('click-action', (event) => {
+  const control = event.target.closest('[data-advanced-close],[data-advanced-reopen]');
+  if (!control) return;
+  const stage = control.closest('.advanced-stage');
+  const closing = control.hasAttribute('data-advanced-close');
+  stage.querySelector('sui-alert-dialog').hidden = closing;
+  stage.querySelector('[data-advanced-reopen]').hidden = !closing;
+});
+</script>
+</body>
+</html>

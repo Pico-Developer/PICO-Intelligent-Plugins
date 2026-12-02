@@ -51,10 +51,15 @@ are the supported path, without private reconciliation calls or binary inspectio
 
 ## Pause, then resume the same Run
 
-Inspect `control.pause.supported` in the installed descriptor. For dev's supported
-serial LangGraph path, omitting a named target requests the next safe root-node
-boundary. Named `--before` targets must be in the descriptor's `beforeNodes`;
-cyclic nodes cannot be assumed to support this targeting.
+Run `pico-cli workflow describe spatial-app-dev-workflow --format json`. Check
+`control.pause.supported` and use a node ID from `control.pause.beforeNodes`.
+
+With `startAt: planner`, the Run can finish `prepare` and dispatch `planner`
+before the caller issues `workflow intervention <run-id> --before planner`. A `missed` receipt means
+the Run has passed that boundary. To stop after the current node, submit
+`pico-cli workflow intervention <run-id>` for the next safe boundary. Roles in
+the development loop, such as `builder` and `critic`, can run more than once;
+use the same next-safe request when a loop node is active.
 
 After a pause request, wait until public state actually reports `waiting` and
 `system:pause`. Save the new revision. Follow the installed resume contract with

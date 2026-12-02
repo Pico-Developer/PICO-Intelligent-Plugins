@@ -1,0 +1,278 @@
+<!-- @dsCard group="Spatial" height=620 subtitle="Scene attachments, from transparent labels to themed panels" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AttachmentPanel · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    html, body { background: #f2f0ec; }
+    body { color: #202824; }
+    .preview-intro, .attachment-demo {
+      max-width: 1040px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+    .preview-intro { padding-top: 28px; }
+    .preview-intro p, .section-copy { color: #4d5952; }
+    .example-index {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    .example-index a { color: #254f43; text-decoration: underline; text-underline-offset: 4px; }
+    .attachment-demo { margin-block: 30px; }
+    .attachment-demo h2 { margin: 0 0 6px; font-size: 22px; }
+    .section-copy { margin: 0 0 16px; font-size: 14px; max-width: 73ch; }
+
+    .basic-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .basic-examples figure { margin: 0; min-width: 0; }
+    .basic-examples figcaption { margin-bottom: 8px; font-weight: 600; }
+    .basic-stage { display: grid; place-items: center; min-height: 270px; padding: 16px;
+      border-radius: 16px; background: linear-gradient(120deg, #e8eade, #b3cabe); }
+    .inspection-panel { max-width: 100%; }
+    #warm-style > sui-attachment-panel { display: flex; width: auto; }
+    .wetland-guide {
+      --guide-text: #f3ebdb;
+      --guide-muted: #c3ccbc;
+      --guide-accent: #fac49c;
+      padding: 28px;
+      color: var(--guide-text);
+    }
+    sui-attachment-panel > [slot="content"][surface-gradient] {
+      background-image: attr(surface-gradient type(<image>));
+    }
+    sui-attachment-panel > [slot="content"][surface-border-width][surface-border-color] {
+      border: attr(surface-border-width px) solid attr(surface-border-color type(<color>));
+    }
+    .viewpoint-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .viewpoint {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      align-content: start;
+      justify-items: start;
+      min-width: 0;
+      padding: 8px 8px 12px;
+      border: 1px solid #ffffff24;
+      border-radius: 15px;
+      background: #eaf1d80a;
+      color: var(--guide-text);
+      text-align: left;
+      font: inherit;
+    }
+    .viewpoint:hover { background: #eaf1d815; }
+    .viewpoint[aria-pressed="true"] { border-color: var(--guide-accent); background: #fac49c16; }
+    .viewpoint:focus-visible { outline: 2px solid var(--guide-accent); outline-offset: 3px; }
+    .viewpoint-image {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      display: block;
+      object-fit: cover;
+    }
+    .viewpoint > sui-text { min-width: 0; padding-inline: 3px; }
+
+    .plaque-examples {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .plaque-examples figure { margin: 0; min-width: 0; }
+    .plaque-examples figcaption { margin-bottom: 8px; font-weight: 600; }
+    .plaque-examples sui-attachment-panel { display: flex; max-width: 100%; height: auto; }
+    .plaque-layers { aspect-ratio: 720 / 254; }
+    .plaque-caption {
+      width: calc(460 / 720 * 100%);
+      height: calc(180 / 254 * 100%);
+      object-fit: fill;
+    }
+    .lily-layers { aspect-ratio: 720 / 273; }
+    .lily-layers .plaque-caption {
+      width: calc(621 / 720 * 100%);
+      height: calc(217 / 273 * 100%);
+    }
+
+    @media (max-width: 640px) {
+      .preview-intro, .attachment-demo { padding-inline: 16px; }
+      .basic-examples, .plaque-examples { grid-template-columns: 1fr; }
+      .basic-stage { min-height: 160px; }
+      .wetland-guide { padding: 16px; --guide-gap: 16px; }
+      .viewpoint-list { gap: 7px; }
+      .viewpoint { padding: 5px 5px 8px; font-size: 13px; }
+    }
+    @media (max-width: 360px) {
+      .guide-heading { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>AttachmentPanel</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro">
+    <h1>AttachmentPanel</h1>
+    <p>A 2D surface attached to a scene entity.</p>
+    <nav class="example-index" aria-label="Preview sections">
+      <a href="#standard-usage">Standard usage</a>
+      <a href="#warm-style">Theme adaptation</a>
+      <a href="#layered-artwork">Advanced style customization</a>
+    </nav>
+  </header>
+
+  <section class="attachment-demo" id="standard-usage">
+    <h2>Standard usage</h2>
+    <p class="section-copy">Use a transparent label when the design calls for one. Regular glass provides a backing for grouped information and actions.</p>
+    <div class="basic-examples">
+      <figure>
+        <figcaption>Transparent label</figcaption>
+        <div class="basic-stage">
+          <sui-attachment-panel id="module-label" alignment="BOTTOM_CENTER">
+            <sui-text slot="content" text="Module A" text-style="titleMedium"></sui-text>
+          </sui-attachment-panel>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Regular glass panel</figcaption>
+        <div class="basic-stage">
+          <sui-attachment-panel id="inspection-panel" size="328 auto" alignment="CENTER_LEFT" class="inspection-panel" role="region" aria-labelledby="inspection-heading">
+            <div slot="content" style="display: flex; flex-direction: column; gap: 14px; width: 100%; box-sizing: border-box; padding: 24px"
+                 surface-material="regular" surface-clip-radius="32">
+              <div style="display: flex; flex-direction: row; align-items: center; gap: 8px">
+                <sui-icon name="ic_list_check" size="22"></sui-icon>
+                <sui-text id="inspection-heading" role="heading" aria-level="3" text="Inspect module" text-style="titleMedium"></sui-text>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 5px">
+                <div style="display: flex; flex-direction: row; justify-content: space-between; gap: 12px"><sui-text text="Module" text-style="bodyMedium"></sui-text><sui-text text="A" text-style="bodyMedium"></sui-text></div>
+                <div style="display: flex; flex-direction: row; justify-content: space-between; gap: 12px"><sui-text text="Temperature" text-style="bodyMedium"></sui-text><sui-text text="24 °C" text-style="bodyMedium"></sui-text></div>
+                <div style="display: flex; flex-direction: row; justify-content: space-between; gap: 12px"><sui-text text="Status" text-style="bodyMedium"></sui-text><sui-text id="inspection-status" aria-live="polite" text="Needs inspection" text-style="bodyMedium"></sui-text></div>
+              </div>
+              <sui-button id="inspect-action" style="align-self: flex-start" size="small"><sui-text text="Mark inspected"></sui-text></sui-button>
+            </div>
+          </sui-attachment-panel>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="attachment-demo" id="warm-style">
+    <h2>Theme adaptation</h2>
+    <p class="section-copy">A garden at dawn with mist over the water and willows along the banks. The viewpoint guide stays with the garden entrance while viewers explore.</p>
+    <sui-attachment-panel id="wetland-guide" role="region" aria-labelledby="wetland-heading">
+      <div slot="content" class="wetland-guide"
+           surface-gradient="linear-gradient(130deg, #26392f 0%, #182a22 78%)"
+           surface-border-width="1" surface-border-color="#4f6252" surface-clip-radius="26"
+           style="display: flex; flex-direction: column; width: 100%; box-sizing: border-box; gap: var(--guide-gap, 22px)">
+        <div class="guide-heading" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 14px">
+          <sui-text id="wetland-heading" role="heading" aria-level="3" text="Wetland garden" text-style="headlineLarge" color="var(--guide-text)"></sui-text>
+          <sui-button id="return-to-start" size="small" container-color="#fac49c" content-color="#29251c"><sui-icon slot="leading-icon" name="ic_rotate" size="16"></sui-icon>
+            <sui-text text="Return to start"></sui-text>
+          </sui-button>
+        </div>
+        <div class="viewpoint-list" role="group" aria-label="Viewpoints">
+          <button type="button" class="viewpoint" aria-pressed="true">
+            <img class="viewpoint-image" src="boardwalk.webp" alt="">
+            <sui-text data-viewpoint-name text="Boardwalk" text-style="titleSmall" color="var(--guide-text)"></sui-text>
+            <sui-text text="First light over the pond" text-style="bodySmall" color="var(--guide-muted)"></sui-text>
+          </button>
+          <button type="button" class="viewpoint" aria-pressed="false">
+            <img class="viewpoint-image" src="creek-bank.webp" alt="">
+            <sui-text data-viewpoint-name text="Creek bank" text-style="titleSmall" color="var(--guide-text)"></sui-text>
+            <sui-text text="Willows at the water's edge" text-style="bodySmall" color="var(--guide-muted)"></sui-text>
+          </button>
+          <button type="button" class="viewpoint" aria-pressed="false">
+            <img class="viewpoint-image" src="far-bank.webp" alt="">
+            <sui-text data-viewpoint-name text="Far bank" text-style="titleSmall" color="var(--guide-text)"></sui-text>
+            <sui-text text="Looking back across the garden" text-style="bodySmall" color="var(--guide-muted)"></sui-text>
+          </button>
+        </div>
+        <sui-text id="viewpoint-status" aria-live="polite" text="Viewpoint · Boardwalk" text-style="bodyMedium" color="var(--guide-accent)"></sui-text>
+      </div>
+    </sui-attachment-panel>
+  </section>
+
+  <section class="attachment-demo" id="layered-artwork">
+    <h2>Advanced style customization</h2>
+    <p class="section-copy">Build the panel from separate board and caption artwork. The transparent edges of each board show the page around it.</p>
+    <div class="plaque-examples">
+      <figure>
+        <figcaption>Ginkgo</figcaption>
+        <sui-attachment-panel id="artwork-plaque" background="transparent" size="720 254" alignment="CENTER"
+                              data-design-note="Center caption-follow.png at 460 by 180 within the 720 by 254 panel. The board fills the panel bounds, including its transparent pixels.">
+          <div slot="content" class="plaque-layers"
+               style="display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%">
+            <img src="plaque-board.png" alt=""
+                 style="grid-area: 1 / 1; display: block; width: 100%; height: 100%; object-fit: fill">
+            <img class="plaque-caption" src="caption-follow.png"
+                 alt="Follow the marker. Keep pinching." style="grid-area: 1 / 1">
+          </div>
+        </sui-attachment-panel>
+      </figure>
+      <figure>
+        <figcaption>Lily</figcaption>
+        <sui-attachment-panel id="lily-plaque" background="transparent" size="720 273" alignment="CENTER"
+                              data-design-note="Center lily-caption.png at 621 by 217 within the 720 by 273 panel. The board fills the panel bounds, including its transparent pixels.">
+          <div slot="content" class="plaque-layers lily-layers"
+               style="display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%">
+            <img src="lily-board.png" alt=""
+                 style="grid-area: 1 / 1; display: block; width: 100%; height: 100%; object-fit: fill">
+            <img class="plaque-caption" src="lily-caption.png"
+                 alt="Push into the outline. Keep pinching." style="grid-area: 1 / 1">
+          </div>
+        </sui-attachment-panel>
+      </figure>
+    </div>
+  </section>
+
+  <script type="application/json" id="scene-design-notes">
+    {
+      "module-label": {
+        "relationship": "Child of Module A's top anchor in the equipment display group",
+        "followBehavior": "Follows Module A in the scene."
+      },
+      "inspection-panel": {
+        "relationship": "Beside Module A, parented to the equipment display group",
+        "followBehavior": "Stays in place when Module A moves"
+      },
+      "wetland-guide": {
+        "relationship": "Parented to the wetland entrance group at the authored guide position",
+        "followBehavior": "Stays with the entrance when the viewpoint changes",
+        "previewLimitations": "The Preview shows the guide's appearance and selected viewpoint state."
+      },
+      "artwork-plaque": {
+        "relationship": "Placed at the authored position in the SpatialView scene",
+        "followBehavior": "Stays at that position relative to the scene",
+        "previewLimitations": "Side-by-side artwork comparison only"
+      },
+      "lily-plaque": {
+        "relationship": "Placed at the authored position in the SpatialView scene",
+        "followBehavior": "Stays at that position relative to the scene",
+        "previewLimitations": "Side-by-side artwork comparison only"
+      }
+    }
+  </script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const inspectionStatus = document.getElementById('inspection-status');
+      const inspectAction = document.getElementById('inspect-action');
+      inspectAction.addEventListener('click-action', () => {
+        const inspected = inspectionStatus.getAttribute('text') !== 'Inspected';
+        inspectionStatus.setAttribute('text', inspected ? 'Inspected' : 'Needs inspection');
+        inspectAction.querySelector('sui-text').setAttribute('text', inspected ? 'Undo inspection' : 'Mark inspected');
+      });
+
+      const choices = Array.from(document.querySelectorAll('.viewpoint'));
+      const viewpointStatus = document.getElementById('viewpoint-status');
+      function selectViewpoint(selected) {
+        choices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === selected)));
+        viewpointStatus.setAttribute('text', 'Viewpoint · ' + selected.querySelector('[data-viewpoint-name]').getAttribute('text'));
+      }
+      choices.forEach(choice => choice.addEventListener('click', () => selectViewpoint(choice)));
+      document.getElementById('return-to-start').addEventListener('click-action', () => selectViewpoint(choices[0]));
+    });
+  </script>
+</body>
+</html>

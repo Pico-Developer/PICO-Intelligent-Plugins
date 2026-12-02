@@ -1,0 +1,92 @@
+<!-- @dsCard group="Navigation" height=220 subtitle="SDK-aligned" -->
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>PageControl · Design reference</title><link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css"><script src="../../runtime/components.js" defer></script><meta charset="utf-8"><script type="application/json" id="preview-resources">{"icons":{"ic_sun":"../../assets/icons/svg/objects/ic_sun.svg"}}</script>
+<style>
+.samples{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+.sample{margin:0}.sample figcaption{margin-bottom:8px}
+.backdrop{display:flex;align-items:center;justify-content:center;background:#435061;padding:12px;border-radius:8px}
+</style></head><body><nav class="preview-nav"><a href="../../index.html">All components</a><span>PageControl</span><a href="README.md">Guidelines</a></nav><header class="preview-intro"><h1>PageControl</h1></header>
+<main class="sui-stage">
+  <h2>Basic usage</h2>
+  <div class="samples">
+    <figure class="sample"><figcaption>Five pages</figcaption>
+      <div class="backdrop"><sui-page-control id="short-pages" total-dots="5" current-index="1" action="showStep"></sui-page-control></div>
+      <p id="step-title" aria-live="polite">Step 2 · Frame the subject</p>
+    </figure>
+    <figure class="sample"><figcaption>Selected icon</figcaption>
+      <div class="backdrop"><sui-page-control id="icon-pages" total-dots="5" current-index="1">
+        <sui-icon slot="select-icon" name="ic_sun" size="16"></sui-icon>
+      </sui-page-control></div>
+    </figure>
+    <figure class="sample"><figcaption>14 pages · up to 9 visible</figcaption>
+      <div class="backdrop"><sui-page-control id="long-pages" total-dots="14" current-index="6"></sui-page-control></div>
+    </figure>
+    <figure class="sample"><figcaption>Disabled</figcaption>
+      <div class="backdrop"><sui-page-control id="disabled-pages" total-dots="5" current-index="1" disabled></sui-page-control></div>
+    </figure>
+  </div>
+  <section aria-labelledby="postcard-heading">
+    <h2 id="postcard-heading">Style adaptation · Wetland postcards</h2>
+    <div id="wetland-postcards" style="width:100%; max-width:420px; background:#152D30; border-radius:16px; overflow:hidden">
+      <div aria-live="polite">
+        <figure style="margin:0">
+          <img src="../AttachmentPanel/boardwalk.webp" alt="" style="display:block; width:100%; aspect-ratio:2/1; object-fit:cover">
+          <figcaption style="padding:12px 16px 0"><sui-text text="Boardwalk" text-style="titleLarge" color="#FFF6DA"></sui-text></figcaption>
+        </figure>
+        <figure style="margin:0" hidden>
+          <img src="../AttachmentPanel/creek-bank.webp" alt="" style="display:block; width:100%; aspect-ratio:2/1; object-fit:cover">
+          <figcaption style="padding:12px 16px 0"><sui-text text="Creek Bank" text-style="titleLarge" color="#FFF6DA"></sui-text></figcaption>
+        </figure>
+        <figure style="margin:0" hidden>
+          <img src="../AttachmentPanel/far-bank.webp" alt="" style="display:block; width:100%; aspect-ratio:2/1; object-fit:cover">
+          <figcaption style="padding:12px 16px 0"><sui-text text="Far Bank" text-style="titleLarge" color="#FFF6DA"></sui-text></figcaption>
+        </figure>
+      </div>
+      <div style="display:flex; justify-content:center; padding:4px 16px 12px">
+        <sui-page-control id="postcard-pages" total-dots="3" current-index="0" action="showPostcard"
+          selected-color="#FFE59A" unselected-color="#71898B"></sui-page-control>
+      </div>
+    </div>
+  </section>
+<section aria-labelledby="progresspagecontrol">
+  <h2 id="progresspagecontrol">ProgressPageControl</h2>
+  <section class="example">
+    <h3>Basic usage</h3>
+    <div style="display:inline-flex; padding:12px; background:#435061; border-radius:8px">
+      <sui-progress-page-control id="page-progress" total-dots="5" current-index="2" current-progress="0.5"></sui-progress-page-control>
+    </div>
+    <p>Current page progress</p>
+    <div id="progress-presets" role="group" aria-label="Current page progress" style="display:flex; gap:8px">
+      <sui-button size="small" data-progress="0"><sui-text text="0%"></sui-text></sui-button>
+      <sui-button size="small" data-progress="0.5"><sui-text text="50%"></sui-text></sui-button>
+      <sui-button size="small" data-progress="1"><sui-text text="100%"></sui-text></sui-button>
+    </div>
+  </section>
+  <section class="example">
+    <h3>Style adaptation · Museum audio guide</h3>
+    <div style="display:flex; flex-direction:column; align-items:flex-start; gap:8px; box-sizing:border-box; max-width:360px; padding:20px; border-radius:12px; background:#F4E8D1">
+      <sui-text text="Clay, cloth &amp; ink" text-style="titleLarge" color="#4E3026"></sui-text>
+      <sui-text text="Audio guide · 3 stops" text-style="bodySmall" color="#694C3B"></sui-text>
+      <sui-progress-page-control id="museum-progress" total-dots="3" current-index="1" current-progress="0.5"
+        selected-color="#782E20" unselected-color="#A5937C"></sui-progress-page-control>
+    </div>
+  </section>
+</section>
+</main>
+<script>
+  const steps = ['Choose a subject', 'Frame the subject', 'Set the exposure', 'Focus', 'Take the photo'];
+  function showStep(index) {
+    document.getElementById('step-title').textContent = 'Step ' + (index + 1) + ' · ' + steps[index];
+  }
+  document.getElementById('short-pages').addEventListener('select', event => showStep(event.detail.index));
+  const postcardPages = document.getElementById('postcard-pages');
+  const postcards = document.querySelectorAll('#wetland-postcards figure');
+  function showPostcard(index) {
+    postcards.forEach((card, position) => { card.hidden = position !== index; });
+  }
+  postcardPages.addEventListener('select', event => showPostcard(event.detail.index));
+
+  const indicator = document.getElementById('page-progress');
+  for (const button of document.querySelectorAll('#progress-presets [data-progress]')) {
+    button.addEventListener('click-action', () => indicator.setAttribute('current-progress', button.dataset.progress));
+  }
+</script></body></html>

@@ -16,41 +16,22 @@ Three small status elements.
 - **Don't:** show a badge for zero; stack a dot and a number.
 
 ## Web API
-- `<sui-dot-badge>`: `color`. `<sui-number-badge>`: `number`, `threshold` (default 99), `overflow` (`plus`, `ellipsis`), `size` (`small`, `regular`), `background-color`, `content-color`. `<sui-badge>`: `text` or default slot, `size` (`extrasmall`, `small`, `regular`), `background-color`, `content-color`.
 
-## Composition: an unread badge outside an avatar
+| Badge parameter | Web | Default |
+| --- | --- | --- |
+| badgeSize | `badge-size` | Small |
+| badgeColor | `background-color` and `content-color`, independently | Theme badge colors |
+| radius | `radius` in dp | From badgeSize |
+| contentPadding | `content-padding` sets all sides; optional `padding-start/end/top/bottom` attributes override individual sides | From badgeSize |
+| textStyle | `text-style` typography role inherited by Text in the slot | bodySmall |
+| content | Direct children with `slot="content"` | Optional centered row |
 
-Crop the avatar content, not the entire avatar-and-badge group. Keep an outward-extending badge beside the clipped avatar in an unclipped positioning wrapper; otherwise the round avatar crop will cut off the badge. Leave room around the group so an ancestor does not clip it either. A badge fully inside its host does not require this arrangement.
+The [basic label](preview.html#basic) inherits the Badge typography and foreground. The [wetland guide profile](preview.html#advanced) shows how to adapt a Badge to its scene. The designer explicitly chooses a pale leaf-green fill for contrast with the dark green card, and a deep green foreground for the checkmark and label. The badge places Icon, spacer and Text in the same slot. The empty, fixed-width 4px span reserves horizontal space; restore it as `Spacer(Modifier.width(4.dp))`. The badge wraps its content. Check the text and icon against the badge fill, and the badge against its surrounding surface.
 
-```html
-<div class="image-with-badge" role="img" aria-label="Profile, 8 unread updates">
-  <div class="image-crop">
-    <img src="../../assets/icons/svg/people/ic_person_fill.svg" alt="">
-  </div>
-  <sui-number-badge class="unread-badge" number="8" aria-hidden="true"></sui-number-badge>
-</div>
-```
+NumberBadge accepts `number`, `threshold` (99), `overflow` (plus or ellipsis), `badge-size` (NumberSmall by default or NumberRegular), `text-style`, content padding and both colors. The [NumberBadge examples](preview.html#number-badge) compare sizes with the same count, compare overflow styles at the same size, and change only the count colors in a field notebook. DotBadge accepts `color`. Visibility is caller-owned, including hiding a zero count.
 
-```css
-.image-with-badge {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  overflow: visible;
-}
-.image-crop {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--fill-light-alpha);
-}
-.image-crop img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 12px; box-sizing: border-box; }
-.unread-badge { position: absolute; top: 0; right: 0; transform: translate(25%, -25%); }
-```
-
-The preview adds this combination using a local profile SVG as the avatar image and the unchanged NumberBadge defaults. The round image crop is intentional; it is not a nested background contour that must adopt a smaller token radius.
+To show an unread count on an avatar, place the avatar and NumberBadge in the same Box, clip the avatar to a circle, and position the count at the top end.
 
 ## Preview and shared rules
 
-[Open this family’s preview](preview.html). The first section preserves the reference examples. Any added section is labelled as a Plan recommendation and sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+[Open this family’s preview](preview.html). The first two sections show ordinary Badge usage; numeric and dot indicators follow. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).

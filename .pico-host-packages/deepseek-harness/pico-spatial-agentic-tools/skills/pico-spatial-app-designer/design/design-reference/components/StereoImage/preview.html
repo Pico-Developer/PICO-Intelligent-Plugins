@@ -1,0 +1,21 @@
+<!-- @dsCard group="Display" height=530 subtitle="Stereo image layouts" -->
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StereoImage · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+</head><body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>StereoImage</span><a href="README.md">Guidelines</a></nav>
+  <main class="sui-stage">
+    <h1>StereoImage</h1>
+    <p>The browser displays the left eye of each calibration target.</p>
+    <h2>Basic usage · Side-by-side texture</h2>
+    <sui-stereo-image id="calibration-pair" src="alignment-grid.png" texture-layout="SideBySide" style="width:240px;aspect-ratio:12/7" semantic-label="Three depth targets on a blue grid"></sui-stereo-image>
+    <h2>Style adaptation · Darkroom calibration</h2>
+    <div style="display:flex;flex-direction:column;gap:12px;width:fit-content;max-width:100%;background:#2B2028;padding:16px">
+      <sui-text text="Amber alignment target" text-style="titleSmall" color="#F8D7AD"></sui-text>
+      <sui-stereo-image id="darkroom-pair" src="amber-grid.png" texture-layout="TopAndBottom" style="width:240px;aspect-ratio:12/7" semantic-label="Three depth targets on an amber-toned grid"></sui-stereo-image>
+    </div>
+  </main>
+</body></html>

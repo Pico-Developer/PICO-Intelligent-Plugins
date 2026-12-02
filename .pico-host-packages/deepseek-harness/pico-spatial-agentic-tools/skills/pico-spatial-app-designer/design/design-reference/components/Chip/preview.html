@@ -1,0 +1,49 @@
+<!-- @dsCard group="Selection" height=560 subtitle="Basic Chip" -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chip · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <script type="application/json" id="preview-resources">{"icons":{"ic_music_note":"../../assets/icons/svg/media/ic_music_note.svg"}}</script>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>Chip</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro">
+    <h1>Chip</h1>
+    <p>Basic labels · SDK sizes, colors and typography · no selection or remove action</p>
+  </header>
+  <main class="sui-stage">
+    <h2>Basic usage</h2>
+    <h3>Sizes</h3>
+    <div class="sui-row" role="group" aria-label="Small and Regular">
+      <sui-chip id="chip-small"><sui-text text="Music"></sui-text></sui-chip>
+      <sui-chip id="chip-regular" size="regular"><sui-text text="Music"></sui-text></sui-chip>
+    </div>
+    <h3>Leading icon</h3>
+    <sui-chip id="chip-icon" size="regular">
+      <sui-icon slot="leading-icon" name="ic_music_note" size="12"></sui-icon>
+      <sui-text text="Music"></sui-text>
+    </sui-chip>
+    <h2>Style adaptation</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:16px">
+    <section style="flex:1 1 220px;background:#252238;color:#f6efff;border-radius:16px;padding:20px">
+      <h3>Midnight sessions</h3>
+      <sui-chip id="chip-live" container-color="#DDD4FA" content-color="#332650">
+        <sui-text text="Live recording"></sui-text>
+      </sui-chip>
+    </section>
+    <section style="flex:1 1 220px;background:#21343C;color:#EEF8F8;border-radius:16px;padding:20px">
+      <h3>Equipment rack</h3>
+      <sui-chip id="chip-studio" shape-polygon="6% 0%, 100% 0%, 94% 100%, 0% 100%"
+        container-color="#B6DBD9" content-color="#193A42">
+        <sui-text text="Studio A"></sui-text>
+      </sui-chip>
+    </section>
+    </div>
+  </main>
+</body>
+</html>

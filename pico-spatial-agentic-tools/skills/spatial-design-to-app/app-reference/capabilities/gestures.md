@@ -1,0 +1,9 @@
+# Spatial gesture implementation
+
+[Examples.kt](Examples.kt) provides tap, drag, rotation, scale and combined transform recognizer calls. `TransformTarget` accumulates rotation/scale and forwards incremental pixel translation to its owner. [ModelEntityExamples.kt](ModelEntityExamples.kt) applies drag to a saved model root, including descendant hit ownership and coordinate conversion. Gesture imports are com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture/detectSpatialDragGesture/detectSpatialRotateGesture/detectSpatialScaleGesture/detectSpatialTransformGesture and TargetEntity. pointerInput is androidx.compose.ui.input.pointer.pointerInput.
+
+Regular 2D controls use their Native callbacks. Custom 3D interaction needs actual hit targeting: the entity requires CollisionComponent and InteractableComponent, valid collision shape and transform, visibility, and an available input source. Do not attach a recognizer to an unrelated transparent page and assume the model becomes interactive.
+
+Choose TargetEntity.any() or the actual target as required; inspect the returned targetEntity. Each recognizer uses its own pointerInput block unless using the combined transform recognizer. Gesture deltas are incremental: accumulate translation/rotation/scale rather than treating them as absolute values. dragAmount is pixels; convert full coordinate-space/unit relationships before applying to meter-based ECS transforms. Do not hardcode a pixel/meter ratio. Keep sensor/per-frame work in ECS/callback updates rather than a Compose state round trip.
+
+Rotation/scale have multi-pointer input requirements. Confirm input and collision evidence before replacing the accepted interaction. Preserve behavior that Web did not simulate. Record unresolved physical input validation in final warnings; API compilation alone is not input proof.

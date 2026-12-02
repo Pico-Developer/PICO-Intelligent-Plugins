@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>UI Audio Feedback · Recommended uses</title>
+    <link rel="stylesheet" href="../../runtime/tokens.css" />
+    <link rel="stylesheet" href="../../runtime/preview.css" />
+    <style>
+      main {
+        max-width: 1100px;
+        margin: auto;
+      }
+      button {
+        font: inherit;
+        padding: 10px 16px;
+        border: 1px solid #a6b1bf;
+        border-radius: 12px;
+        background: #f7f9fc;
+        color: #253247;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #3377ff;
+        outline-offset: 4px;
+      }
+      .row {
+        margin: 16px 0;
+      }
+      .notice {
+        margin: 0 28px;
+        padding: 16px;
+        border-left: 4px solid #3377ff;
+        background: #f4f7fd;
+      }
+      .table-scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #bdc7d1;
+        vertical-align: top;
+      }
+      thead {
+        background: #f7f9fc;
+      }
+      .recommendation {
+        padding: 12px 16px;
+        background: #f7f9fc;
+        border-radius: 12px;
+        min-height: 76px;
+      }
+      .object {
+        width: 220px;
+        min-height: 112px;
+        background: linear-gradient(135deg, #b9cbd5, #e6dfcd);
+      }
+      .object[aria-pressed='true'] {
+        outline: 3px solid #3377ff;
+      }
+      .example h2 {
+        margin-top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="preview-nav">
+      <a href="../../index.html">Design reference</a><span>UI Audio Feedback</span
+      ><a href="README.md">Guidelines</a>
+    </nav>
+    <main>
+      <header class="preview-intro">
+        <h1>Existing sounds and recommended uses</h1>
+        <p>Choose a system sound for custom content and application results.</p>
+      </header>
+      <p class="notice">
+        <strong>Silent recommendation examples.</strong> No system recordings are bundled. The
+        examples show sound choices and trigger conditions, not acoustic playback. Keep standard
+        components' built-in sounds; check inherited feedback before adding more.
+      </p>
+      <section class="example">
+        <h2>System sound catalog</h2>
+        <p>
+          These SDK identifiers exist. The custom scenarios and trigger timing below are design
+          recommendations.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>SDK sound</th>
+                <th>Meaning</th>
+                <th>Recommended custom scenario</th>
+                <th>Trigger</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>OpClick</code></th>
+                <td>Press acknowledgement</td>
+                <td>Custom action region or actionable object</td>
+                <td>When an operation press is accepted</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>OpLongPress</code></th>
+                <td>Long-press acknowledgement</td>
+                <td>Custom context menu or secondary action</td>
+                <td>When the long-press threshold is recognized</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>OpClose</code></th>
+                <td>Close operation</td>
+                <td>Custom panel or temporary operation UI</td>
+                <td>When closing is committed</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>OpDragBegin</code></th>
+                <td>Drag started</td>
+                <td>Moving a custom object or content</td>
+                <td>Once when actual dragging starts</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>OpDragEnd</code></th>
+                <td>Drag ended</td>
+                <td>Completing object movement or placement</td>
+                <td>On normal drag completion; do not assume cancellation is completion</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>OpDragScale</code></th>
+                <td>Drag adjustment</td>
+                <td>Discrete custom adjustment or meaningful scale steps</td>
+                <td>At meaningful adjustment points, not every pointer update</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>StateSelected</code></th>
+                <td>Selected</td>
+                <td>Adding an object to the current selection</td>
+                <td>When the object becomes selected</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>StateUnselected</code></th>
+                <td>Unselected</td>
+                <td>Removing an object from the current selection</td>
+                <td>When the object becomes unselected</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>StateOn</code></th>
+                <td>Function on</td>
+                <td>Enabling a custom function or mode</td>
+                <td>When the function actually turns on</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>StateOff</code></th>
+                <td>Function off</td>
+                <td>Disabling a custom function or mode</td>
+                <td>When the function actually turns off</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>StateSuccess</code></th>
+                <td>Successful result</td>
+                <td>Saving, submitting or completing a task</td>
+                <td>After a successful result is known</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>StateFailure</code></th>
+                <td>Failed result</td>
+                <td>Failed operation with a recovery path</td>
+                <td>After a failure is known; also show a visible explanation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="example">
+        <h2>Select a custom scene object</h2>
+        <p>
+          Selection feedback communicates a state change. This example chooses Selected/Unselected,
+          with no additional click sound.
+        </p>
+        <button class="object" id="object" aria-pressed="false">Select sculpture</button>
+        <p id="selection-state">Sculpture is unselected.</p>
+        <p class="recommendation" id="selection-sound" role="status">
+          Select the sculpture to inspect the recommendation.
+        </p>
+      </section>
+      <section class="example">
+        <h2>Enable a custom function</h2>
+        <p>
+          On/Off communicates whether inspection mode is enabled. Selecting an object uses a
+          different sound family.
+        </p>
+        <button id="mode" aria-pressed="false">Enable inspection mode</button>
+        <p class="recommendation" id="mode-sound" role="status">Inspection mode is off.</p>
+      </section>
+      <section class="example">
+        <h2>Move a custom object</h2>
+        <p>
+          Buttons represent gesture stages for inspection. In an app, use actual gesture callbacks.
+          Adjustment is a deliberate snap-step example; canceling does not report normal completion.
+        </p>
+        <div class="row">
+          <button id="begin">Start moving</button
+          ><button id="adjust" disabled>Move to next snap point</button
+          ><button id="finish" disabled>Finish placement</button
+          ><button id="cancel" disabled>Cancel movement</button>
+        </div>
+        <p id="move-state">Object at snap point 0.</p>
+        <p class="recommendation" id="move-sound" role="status">
+          Start movement to inspect its sound choices.
+        </p>
+      </section>
+      <section class="example">
+        <h2>Report a real operation result</h2>
+        <p>
+          A Save press does not establish success. Start saving, then simulate a result. In an app,
+          wait for the actual operation outcome.
+        </p>
+        <div class="row">
+          <button id="save">Start saving</button
+          ><button id="success" disabled>Simulate success</button
+          ><button id="failure" disabled>Simulate failure</button>
+        </div>
+        <p class="recommendation" id="save-sound" role="status">No save in progress.</p>
+      </section>
+    </main>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      function recommend(id, sound, reason) {
+        byId(id).textContent =
+          (sound ? 'Recommended: ' + sound + '. ' : 'No additional sound. ') + reason;
+      }
+      let selected = false;
+      byId('object').addEventListener('click', () => {
+        selected = !selected;
+        byId('object').setAttribute('aria-pressed', String(selected));
+        byId('object').textContent = selected ? 'Unselect sculpture' : 'Select sculpture';
+        byId('selection-state').textContent = selected
+          ? 'Sculpture is selected.'
+          : 'Sculpture is unselected.';
+        recommend(
+          'selection-sound',
+          selected ? 'StateSelected' : 'StateUnselected',
+          'The object selection changed.',
+        );
+      });
+      let mode = false;
+      byId('mode').addEventListener('click', () => {
+        mode = !mode;
+        byId('mode').setAttribute('aria-pressed', String(mode));
+        byId('mode').textContent = mode ? 'Disable inspection mode' : 'Enable inspection mode';
+        recommend(
+          'mode-sound',
+          mode ? 'StateOn' : 'StateOff',
+          mode ? 'Inspection mode is now enabled.' : 'Inspection mode is now disabled.',
+        );
+      });
+      let step = 0,
+        startStep = 0;
+      function moving(on) {
+        byId('begin').disabled = on;
+        for (const id of ['adjust', 'finish', 'cancel']) byId(id).disabled = !on;
+      }
+      function position() {
+        byId('move-state').textContent = 'Object at snap point ' + step + '.';
+      }
+      byId('begin').addEventListener('click', () => {
+        startStep = step;
+        moving(true);
+        recommend('move-sound', 'OpDragBegin', 'Movement has actually started.');
+      });
+      byId('adjust').addEventListener('click', () => {
+        step++;
+        position();
+        recommend(
+          'move-sound',
+          'OpDragScale',
+          'The object reached a new snap point; ordinary pointer updates need no repeated sound.',
+        );
+      });
+      byId('finish').addEventListener('click', () => {
+        moving(false);
+        recommend('move-sound', 'OpDragEnd', 'Placement completed normally.');
+      });
+      byId('cancel').addEventListener('click', () => {
+        moving(false);
+        step = startStep;
+        position();
+        recommend(
+          'move-sound',
+          null,
+          'Movement canceled and original position restored; do not emit normal-completion feedback.',
+        );
+      });
+      function saving(on) {
+        byId('save').disabled = on;
+        byId('success').disabled = !on;
+        byId('failure').disabled = !on;
+      }
+      byId('save').addEventListener('click', () => {
+        saving(true);
+        recommend(
+          'save-sound',
+          null,
+          'Saving is in progress. Keep any existing press acknowledgement; the outcome is not known yet.',
+        );
+      });
+      byId('success').addEventListener('click', () => {
+        saving(false);
+        recommend('save-sound', 'StateSuccess', 'Content saved successfully (simulated result).');
+      });
+      byId('failure').addEventListener('click', () => {
+        saving(false);
+        recommend(
+          'save-sound',
+          'StateFailure',
+          'Saving failed (simulated result). Content is retained; start saving to retry.',
+        );
+      });
+    </script>
+  </body>
+</html>

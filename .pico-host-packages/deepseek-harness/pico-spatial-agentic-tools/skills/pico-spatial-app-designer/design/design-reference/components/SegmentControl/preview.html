@@ -1,0 +1,100 @@
+<!-- @dsCard group="Selection" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SegmentControl · Design reference</title>
+<link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+<script src="../../runtime/components.js" defer></script>
+<style>
+.examples{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.examples>div{width:min(100%,300px)}
+h3{margin:0 0 8px}
+sui-segment-control{display:block;width:100%}
+.reading,.postcard{box-sizing:border-box;border-radius:14px;overflow:hidden}
+.reading{background:#f0f4ef;color:#213e32;padding:20px}
+.reading p{margin:18px 0 0}
+.examples>.card-example{width:min(100%,420px)}
+.postcard{background:#fff2df;color:#483324}
+.scene{position:relative;aspect-ratio:8/3;margin:0}
+.scene img,.wash{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.settings{padding:16px;display:grid;gap:8px}
+.settings strong{font-size:13px}
+</style><script id="preview-resources" type="application/json">{"icons": {"ic_list": "../../assets/icons/svg/forms/ic_list.svg", "ic_grid": "../../assets/icons/svg/forms/ic_grid.svg", "ic_image_fill": "../../assets/icons/svg/media/ic_image_fill.svg", "ic_sunrise": "../../assets/icons/svg/weather/ic_sunrise.svg", "ic_sun_outline": "../../assets/icons/svg/weather/ic_sun_outline.svg", "ic_sunset": "../../assets/icons/svg/weather/ic_sunset.svg", "ic_moon_stars": "../../assets/icons/svg/weather/ic_moon_stars.svg", "ic_cloud_rain": "../../assets/icons/svg/weather/ic_cloud_rain.svg", "ic_snowflake": "../../assets/icons/svg/weather/ic_snowflake.svg"}}</script></head>
+<body><nav class="preview-nav"><a href="../../index.html">All components</a><span>SegmentControl</span><a href="README.md">Guidelines</a></nav>
+<header class="preview-intro"><h1>SegmentControl</h1></header>
+<main class="sui-stage"><h2>Basic usage</h2>
+<div class="examples"><div><h3>Small</h3>
+  <sui-segment-control id="small" size="Small" aria-label="Small example">
+    <sui-segment-item><sui-text slot="title" text="Day"></sui-text></sui-segment-item>
+    <sui-segment-item selected><sui-text slot="title" text="Week"></sui-text></sui-segment-item>
+    <sui-segment-item><sui-text slot="title" text="Month"></sui-text></sui-segment-item>
+  </sui-segment-control>
+</div>
+<div><h3>Regular</h3>
+  <sui-segment-control id="regular" size="Regular" aria-label="Regular example">
+    <sui-segment-item><sui-text slot="title" text="Day"></sui-text></sui-segment-item>
+    <sui-segment-item selected><sui-text slot="title" text="Week"></sui-text></sui-segment-item>
+    <sui-segment-item><sui-text slot="title" text="Month"></sui-text></sui-segment-item>
+  </sui-segment-control>
+</div>
+<div><h3>Rich</h3>
+  <sui-segment-control id="rich" size="Rich" aria-label="Rich example">
+    <sui-segment-item selected><sui-icon slot="icon" name="ic_list" size="24" aria-hidden="true"></sui-icon><sui-text slot="title" text="List"></sui-text></sui-segment-item>
+    <sui-segment-item><sui-icon slot="icon" name="ic_grid" size="24" aria-hidden="true"></sui-icon><sui-text slot="title" text="Grid"></sui-text></sui-segment-item>
+    <sui-segment-item><sui-icon slot="icon" name="ic_image_fill" size="24" aria-hidden="true"></sui-icon><sui-text slot="title" text="Gallery"></sui-text></sui-segment-item>
+  </sui-segment-control>
+</div>
+</div>
+<h2>Style adaptation</h2><div class="examples">
+<div><h3>Reading edition</h3><section class="reading">
+  <sui-segment-control id="edition" size="Regular" aria-label="Reading edition" action="changeEdition" background-color="#DCE6DF" item-content-color="#345447" selected-item-container-color="#315C4B" selected-item-content-color="#FFFFFF">
+    <sui-segment-item selected><sui-text slot="title" text="Original (pinyin)"></sui-text></sui-segment-item>
+    <sui-segment-item><sui-text slot="title" text="Translation"></sui-text></sui-segment-item>
+  </sui-segment-control>
+<p id="passage" lang="zh-Latn-pinyin">Shān sè rù hú.</p></section></div>
+<div class="card-example"><h3>Landscape postcard</h3><section class="postcard">
+<figure class="scene" role="img" aria-label="Mountain lake · Dawn · Clear">
+  <img src="../../assets/illustrations/lake-scene.svg" alt="">
+  <span class="wash" style="background-color:#fabb8052"></span>
+  <img id="precipitation" hidden alt="">
+</figure>
+<div class="settings"><strong>Time of day</strong>
+  <sui-segment-control id="time" size="Regular" aria-label="Time of day" action="changeTime" corner-radius="10" background-color="#E8DACA" item-content-color="#503D32" selected-item-container-color="#A04029" selected-item-content-color="#FFFFFF">
+    <sui-segment-item selected><span slot="title" style="display: inline-flex; align-items: center; gap: 4px"><sui-icon name="ic_sunrise" size="16" aria-hidden="true"></sui-icon><sui-text text="Dawn"></sui-text></span></sui-segment-item>
+    <sui-segment-item><span slot="title" style="display: inline-flex; align-items: center; gap: 4px"><sui-icon name="ic_sun_outline" size="16" aria-hidden="true"></sui-icon><sui-text text="Noon"></sui-text></span></sui-segment-item>
+    <sui-segment-item><span slot="title" style="display: inline-flex; align-items: center; gap: 4px"><sui-icon name="ic_sunset" size="16" aria-hidden="true"></sui-icon><sui-text text="Dusk"></sui-text></span></sui-segment-item>
+    <sui-segment-item><span slot="title" style="display: inline-flex; align-items: center; gap: 4px"><sui-icon name="ic_moon_stars" size="16" aria-hidden="true"></sui-icon><sui-text text="Night"></sui-text></span></sui-segment-item>
+  </sui-segment-control>
+<strong>Weather</strong>
+  <sui-segment-control id="weather" size="Regular" aria-label="Weather" action="changeWeather" corner-radius="10" background-color="#E8DACA" item-content-color="#503D32" selected-item-container-color="#A04029" selected-item-content-color="#FFFFFF">
+    <sui-segment-item selected><span slot="title" style="display: inline-flex; align-items: center; gap: 4px"><sui-icon name="ic_sun_outline" size="16" aria-hidden="true"></sui-icon><sui-text text="Clear"></sui-text></span></sui-segment-item>
+    <sui-segment-item><span slot="title" style="display: inline-flex; align-items: center; gap: 4px"><sui-icon name="ic_cloud_rain" size="16" aria-hidden="true"></sui-icon><sui-text text="Rain"></sui-text></span></sui-segment-item>
+    <sui-segment-item><span slot="title" style="display: inline-flex; align-items: center; gap: 4px"><sui-icon name="ic_snowflake" size="16" aria-hidden="true"></sui-icon><sui-text text="Snow"></sui-text></span></sui-segment-item>
+  </sui-segment-control>
+</div></section></div></div></main>
+<script>
+const tints = ['#fabb8052', 'transparent', '#dc694c68', '#15224cb8'];
+const conditions = [null, 'rain.svg', 'snow.svg'];
+let time = 0;
+let weather = 0;
+function renderPostcard() {
+  document.querySelector('.wash').style.backgroundColor = tints[time];
+  const layer = document.querySelector('#precipitation');
+  layer.hidden = weather === 0;
+  if (weather) layer.src = conditions[weather];
+  document.querySelector('.scene').setAttribute('aria-label', 'Mountain lake · ' + ['Dawn', 'Noon', 'Dusk', 'Night'][time] + ' · ' + ['Clear', 'Rain', 'Snow'][weather]);
+}
+document.querySelector('#time').addEventListener('select', function changeTime(event) {
+  time = event.detail.index;
+  renderPostcard();
+});
+document.querySelector('#weather').addEventListener('select', function changeWeather(event) {
+  weather = event.detail.index;
+  renderPostcard();
+});
+document.querySelector('#edition').addEventListener('select', function changeEdition(event) {
+  const original = event.detail.index === 0;
+  const passage = document.querySelector('#passage');
+  passage.lang = original ? 'zh-Latn-pinyin' : 'en';
+  passage.textContent = original ? 'Shān sè rù hú.' : 'The mountains are reflected in the lake.';
+});
+</script></body></html>

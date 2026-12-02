@@ -11,7 +11,7 @@
     {
       "name": "pico-spatial-agentic-tools",
       "source": "pico-spatial-agentic-tools",
-      "version": "0.7.0",
+      "version": "1.0.0",
       "description": "Project Skills for PICO Spatial SDK development. Shared MCP services and Hooks are provided by the user-level general plugin. Helps AI agents assist with Spatial ECS, scene/anchor workflows, device debugging, performance/profiler analysis, emulator and project setup, SDK migration compatibility checks, and PICO CLI device workflows.",
       "tags": [
         "spatial",
@@ -24,7 +24,7 @@
     {
       "name": "pico-unity-agentic-tools",
       "source": "pico-unity-agentic-tools",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "description": "Project Skills and sub-agents for PICO Unity development. Shared MCP services and Hooks are provided by the user-level general plugin. Helps AI agents assist with Unity PICO Spatial setup, Spatial Adapter runtime APIs, PICO XR building blocks, Unity OpenXR setup, the Unity Hub CLI, device debugging, build and deployment workflows, and PICO CLI device workflows.",
       "tags": [
         "unity",
@@ -36,7 +36,7 @@
     {
       "name": "pico-general-agentic-tools",
       "source": "pico-general-agentic-tools",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "description": "Entry plugin for PICO development, installed once per user. Configures the PICO Spatial or Unity platform plugin into each project, and provides the PICO development knowledge MCP, knowledge-graph querying, and PICO CLI usage guidance.",
       "tags": [
         "general"

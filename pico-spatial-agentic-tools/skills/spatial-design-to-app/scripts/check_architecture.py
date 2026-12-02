@@ -5,7 +5,7 @@ Usage:
     python3 -m scripts.check_architecture --target ./generated-spatial-app
     python3 /abs/path/to/check_architecture.py --target ./myapp
 
-Rules enforced (see references/architecture-conventions.md):
+Rules enforced (see app-reference/common/architecture.md):
 
 A1. `Main.kt` ≤ 50 non-blank, non-comment lines (only entry wiring).
 A2. Required packages exist when the module has any UI:
@@ -27,6 +27,7 @@ A8. Non-trivial Screen files must extract reusable / region-level Composables
 Output: `<target>/.scratch/architecture_check_result.json`.
 Exit 0 only when no `error`-level findings.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -115,6 +116,7 @@ def _has_waiver(target: Path) -> tuple[bool, str | None]:
 
 
 # ---------------- rule checks ----------------
+
 
 def check_main_kt(target: Path, report: Report) -> None:
     candidates = (
@@ -242,7 +244,9 @@ def collect_pairs(module_root: Path) -> dict[str, list[Path]]:
             if len(rel.parts) == 2:
                 feature_screens.append(p)
     return {
-        "viewmodels": [p for p in find_files_in(module_root, "ui") if p.name.endswith("ViewModel.kt")],
+        "viewmodels": [
+            p for p in find_files_in(module_root, "ui") if p.name.endswith("ViewModel.kt")
+        ],
         "uistates": [p for p in find_files_in(module_root, "ui") if p.name.endswith("UiState.kt")],
         "screens": feature_screens,
         "repositories_iface": [
@@ -253,7 +257,9 @@ def collect_pairs(module_root: Path) -> dict[str, list[Path]]:
         "repositories_fakes": [
             p for p in find_files_in(module_root, "data") if p.name.startswith("Fake")
         ],
-        "usecases": [p for p in find_files_in(module_root, "domain/usecase") if p.name.endswith("UseCase.kt")],
+        "usecases": [
+            p for p in find_files_in(module_root, "domain/usecase") if p.name.endswith("UseCase.kt")
+        ],
     }
 
 
@@ -350,7 +356,9 @@ def check_no_top_level_mock_in_ui(module_root: Path, report: Report) -> None:
     ui_dir = module_root / "ui"
     if not ui_dir.is_dir():
         return
-    bad = re.compile(r"^\s*(?:private\s+|internal\s+)?val\s+(MOCK_\w+|\w+_MOCK\w*)\s*=", re.MULTILINE)
+    bad = re.compile(
+        r"^\s*(?:private\s+|internal\s+)?val\s+(MOCK_\w+|\w+_MOCK\w*)\s*=", re.MULTILINE
+    )
     for path in ui_dir.rglob("*.kt"):
         src = _read(path)
         for match in bad.finditer(src):
@@ -364,7 +372,9 @@ def check_no_top_level_mock_in_ui(module_root: Path, report: Report) -> None:
             )
 
 
-def check_use_cases_or_repository_minimum(module_root: Path, pairs: dict[str, list[Path]], report: Report) -> None:
+def check_use_cases_or_repository_minimum(
+    module_root: Path, pairs: dict[str, list[Path]], report: Report
+) -> None:
     has_data = (module_root / "data").is_dir()
     has_use_case = bool(pairs["usecases"])
     has_repo_iface = bool(pairs["repositories_iface"])
@@ -390,13 +400,17 @@ def check_use_cases_or_repository_minimum(module_root: Path, pairs: dict[str, li
         )
 
 
-def check_component_file_isolation(module_root: Path, pairs: dict[str, list[Path]], report: Report) -> None:
+def check_component_file_isolation(
+    module_root: Path, pairs: dict[str, list[Path]], report: Report
+) -> None:
     for screen in pairs["screens"]:
         feature_dir = screen.parent
         components_dir = feature_dir / "components"
         component_files = sorted(components_dir.glob("*.kt")) if components_dir.is_dir() else []
         screen_src = _read(screen)
-        composable_count = len(re.findall(r"@Composable\s+(?:internal\s+|private\s+|public\s+)?fun\s+", screen_src))
+        composable_count = len(
+            re.findall(r"@Composable\s+(?:internal\s+|private\s+|public\s+)?fun\s+", screen_src)
+        )
         if components_dir.is_dir() and not component_files:
             report.add(
                 "error",
@@ -413,10 +427,15 @@ def check_component_file_isolation(module_root: Path, pairs: dict[str, list[Path
                 "Keep the Screen file for state wiring and place region-level UI in ui/<feature>/components/.",
                 file=str(screen),
             )
+
+
 # ---------------- main ----------------
 
+
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Architecture conventions checker for spatial-design-to-app.")
+    parser = argparse.ArgumentParser(
+        description="Architecture conventions checker for spatial-design-to-app."
+    )
     parser.add_argument("--target", required=True, help="Path to generated module")
     args = parser.parse_args(argv)
 

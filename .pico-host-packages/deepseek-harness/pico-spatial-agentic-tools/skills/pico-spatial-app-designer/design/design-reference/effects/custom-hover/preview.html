@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Custom Hover · Effects</title>
+    <link rel="stylesheet" href="../../runtime/tokens.css" />
+    <link rel="stylesheet" href="../../runtime/preview.css" />
+    <script src="../../runtime/components.js" defer></script>
+    <style>
+      main {
+        max-width: 1100px;
+        margin: auto;
+      }
+      button,
+      select {
+        font: inherit;
+        padding: 9px 16px;
+        border: 1px solid #a6b1bf;
+        border-radius: 12px;
+        background: #f7f9fc;
+        color: #253247;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.3;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #3377ff;
+        outline-offset: 4px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 28px;
+      }
+      .controls {
+        display: grid;
+        gap: 12px;
+      }
+      .controls label {
+        display: grid;
+        grid-template-columns: 100px 1fr 55px;
+        gap: 8px;
+        align-items: center;
+      }
+      input[type='range'] {
+        width: 100%;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #f7f9fc;
+        padding: 16px;
+        border-radius: 12px;
+        font-size: 13px;
+      }
+      section > h2 {
+        margin-top: 0;
+      }
+      .notice {
+        padding: 12px 20px;
+        border-left: 4px solid #3377ff;
+        background: #f4f7fd;
+      }
+      .row {
+        margin: 12px 0;
+      }
+      .lab-stage {
+        min-height: 250px;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+        overflow: visible;
+      }
+      .collection {
+        width: 240px;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        transform-origin: center;
+        background: #f5f7fa;
+      }
+      .collection strong,
+      .collection > span:last-child {
+        padding: 8px 16px;
+      }
+      .collection > span:last-child {
+        font-size: 13px;
+        padding-top: 0;
+      }
+      .art {
+        display: block;
+        width: 100%;
+        height: 130px;
+        background:
+          linear-gradient(145deg, transparent 48%, #42666a 49%, #a0c0ae 75%),
+          linear-gradient(35deg, #aec6da, #e8dfb8);
+      }
+      .group {
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        width: 260px;
+      }
+      .group-art {
+        height: 100px;
+        width: 100%;
+        background: linear-gradient(155deg, #8eaca0 48%, #d6cfa9 49%, #7299b0 65%);
+        transition: transform 180ms;
+      }
+      .group-caption {
+        padding: 14px;
+        opacity: 0.8;
+        transition: opacity 180ms;
+      }
+      .group:is(:hover, :focus-visible) .group-art {
+        transform: scale(1.04);
+      }
+      .group:is(:hover, :focus-visible) .group-caption {
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .group * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="preview-nav">
+      <a href="../../index.html">Design reference</a><span>Effects / Custom Hover</span
+      ><a href="README.md">Guidelines</a>
+    </nav>
+    <main>
+      <header class="preview-intro">
+        <h1>Custom Hover</h1>
+        <p>Interactive reference · explicit example values</p>
+      </header>
+      <p class="notice">
+        Web approximation. Mouse/focus activation and CSS transitions demonstrate intent; native
+        gaze, ray, compositor effects and spring physics require device validation.
+      </p>
+      <section class="example">
+        <h2>Default and disabled targets</h2>
+        <p>
+          The enabled custom region uses the existing Web helper (approximately 12% white). The
+          disabled region has no enabled feedback.
+        </p>
+        <div class="row">
+          <button id="default-target">Select reading collection</button
+          ><button id="disabled-target" disabled>Unavailable collection</button>
+        </div>
+        <p id="selection-status" class="status" role="status">No collection selected.</p>
+      </section>
+      <section class="example">
+        <h2>Custom parameter lab</h2>
+        <p>
+          Point at or focus the collection. Pin the active state to inspect changes. Slider limits
+          are lab limits, not native recommendations. Inactive values: scale 1, opacity 0.8, offset
+          0, rotation 0, radius 16.
+        </p>
+        <div class="grid">
+          <div>
+            <div class="lab-stage">
+              <button id="custom-target" class="collection">
+                <span class="art" aria-hidden="true"></span><strong>Mountain collection</strong
+                ><span>12 saved routes · Select collection</span>
+              </button>
+            </div>
+            <div class="row">
+              <label><input id="pin-active" type="checkbox" /> Pin active</label
+              ><label><input id="disable-custom" type="checkbox" /> Disable target</label
+              ><button id="reset">Reset values</button>
+            </div>
+            <p id="lab-status" class="status" role="status">Inactive</p>
+          </div>
+          <div class="controls" id="controls">
+            <label
+              >Scale
+              <input id="scale" type="range" min="0.9" max="1.15" step="0.01" value="1.04" /><output
+                for="scale"
+              ></output
+            ></label>
+            <label
+              >Opacity
+              <input id="alpha" type="range" min="0" max="1" step="0.05" value="1" /><output
+                for="alpha"
+              ></output
+            ></label>
+            <label
+              >X (dp)
+              <input id="offset-x" type="range" min="-16" max="16" step="1" value="0" /><output
+                for="offset-x"
+              ></output
+            ></label>
+            <label
+              >Y (dp)
+              <input id="offset-y" type="range" min="-16" max="16" step="1" value="-4" /><output
+                for="offset-y"
+              ></output
+            ></label>
+            <label
+              >Rotate (°)
+              <input id="rotation" type="range" min="-8" max="8" step="1" value="0" /><output
+                for="rotation"
+              ></output
+            ></label>
+            <label
+              >Radius (dp)
+              <input id="radius" type="range" min="0" max="40" step="1" value="24" /><output
+                for="radius"
+              ></output
+            ></label>
+            <label
+              >Time (ms)
+              <input id="duration" type="range" min="0" max="600" step="10" value="180" /><output
+                for="duration"
+              ></output
+            ></label>
+            <label
+              >Delay (ms)
+              <input id="delay" type="range" min="0" max="400" step="10" value="0" /><output
+                for="delay"
+              ></output
+            ></label>
+            <label
+              >Easing
+              <select id="easing">
+                <option value="cubic-bezier(0.4,0,0.2,1)">FastOutSlowIn</option>
+                <option value="linear">Linear</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <pre id="values" aria-label="Chosen example parameters"></pre>
+      </section>
+      <section class="example">
+        <h2>Image and caption respond together</h2>
+        <p>
+          Point at or focus this single target. Its artwork and caption respond as a group. Native
+          group routing is not simulated.
+        </p>
+        <button id="group-target" class="group">
+          <span class="group-art" aria-hidden="true"></span
+          ><span class="group-caption">Coastal collection · Select</span>
+        </button>
+        <p id="group-status" class="status" role="status">No collection selected.</p>
+      </section>
+    </main>
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        const byId = (id) => document.getElementById(id);
+        spatialHoverEffect(byId('default-target'));
+        spatialHoverEffect(byId('disabled-target'));
+        byId('default-target').addEventListener(
+          'click',
+          () => (byId('selection-status').textContent = 'Reading collection selected.'),
+        );
+        const target = byId('custom-target'),
+          ids = [
+            'scale',
+            'alpha',
+            'offset-x',
+            'offset-y',
+            'rotation',
+            'radius',
+            'duration',
+            'delay',
+          ];
+        const initial = Object.fromEntries(ids.map((id) => [id, byId(id).value]));
+        let hovered = false,
+          focused = false;
+        function update() {
+          const disabled = byId('disable-custom').checked,
+            active = !disabled && (hovered || focused || byId('pin-active').checked);
+          const v = Object.fromEntries(ids.map((id) => [id, Number(byId(id).value)]));
+          for (const id of ids)
+            document.querySelector(`output[for="${id}"]`).value = byId(id).value;
+          target.disabled = disabled;
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.style.transitionProperty = 'transform, opacity, border-radius';
+          target.style.transitionDuration = `${reduced ? 0 : v.duration}ms`;
+          target.style.transitionDelay = `${reduced ? 0 : v.delay}ms`;
+          target.style.transitionTimingFunction = byId('easing').value;
+          target.style.transform = active
+            ? `translate(${v['offset-x']}px,${v['offset-y']}px) rotate(${v.rotation}deg) scale(${v.scale})`
+            : 'translate(0,0) rotate(0deg) scale(1)';
+          target.style.opacity = disabled ? '.3' : active ? v.alpha : '.8';
+          target.style.borderRadius = `${active ? v.radius : 16}px`;
+          byId('lab-status').textContent = disabled
+            ? 'Disabled — action and active feedback suppressed'
+            : active
+              ? 'Active'
+              : 'Inactive';
+          byId('values').textContent = JSON.stringify(
+            {
+              inactive: { scale: 1, alpha: 0.8, xDp: 0, yDp: 0, rotationDeg: 0, radiusDp: 16 },
+              active: v,
+              enterAndExit: {
+                durationMs: v.duration,
+                delayMs: v.delay,
+                easing: byId('easing').value,
+              },
+              scope: 'Example values; CSS approximation',
+            },
+            null,
+            2,
+          );
+        }
+        target.addEventListener('pointerenter', () => {
+          hovered = true;
+          update();
+        });
+        target.addEventListener('pointerleave', () => {
+          hovered = false;
+          update();
+        });
+        target.addEventListener('focus', () => {
+          focused = true;
+          update();
+        });
+        target.addEventListener('blur', () => {
+          focused = false;
+          update();
+        });
+        target.addEventListener(
+          'click',
+          () => (byId('lab-status').textContent = 'Mountain collection selected.'),
+        );
+        for (const input of document.querySelectorAll(
+          '#controls input,#controls select,#pin-active,#disable-custom',
+        ))
+          input.addEventListener('input', update);
+        byId('reset').addEventListener('click', () => {
+          for (const id of ids) byId(id).value = initial[id];
+          byId('pin-active').checked = false;
+          byId('disable-custom').checked = false;
+          byId('easing').selectedIndex = 0;
+          hovered = false;
+          focused = false;
+          update();
+        });
+        byId('group-target').addEventListener(
+          'click',
+          () => (byId('group-status').textContent = 'Coastal collection selected.'),
+        );
+        update();
+      });
+    </script>
+  </body>
+</html>

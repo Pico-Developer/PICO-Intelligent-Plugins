@@ -6,6 +6,10 @@ license: 'Apache-2.0'
 
 # PICO Spatial SDK 3D Developer
 
+For bundled Python scripts, load `pico-env-doctor` and follow its Python script readiness
+section before the first invocation. Use verified system or managed uv Python, preserving this
+Skill's installation/network policy, pinned dependencies and any prepared interpreter.
+
 ## When to Use
 
 - PICO Spatial SDK API usage questions (ECS, Entity, Component, System)
@@ -82,6 +86,14 @@ Practical rule:
 
 - Bounded content area; anything outside is clipped.
 - Runs in **Shared Space** (multitasking) or can exist alongside Stage in Full Space.
+
+**A model beside a window needs its own spatial region.** Planar can display 3D
+content, but content outside the window's width, height, or default depth is
+clipped. Volumetric windows allow a configured depth and still clip their content.
+Moving an Entity beyond the main window does not make it a separate object in
+Shared Space. For requests such as “put a cube beside Hello PICO,” load
+[Models beside a window](reference/models-beside-window.md) before choosing
+between an embedded preview, a separate Volume window, and Stage.
 
 **Stage**
 
@@ -256,7 +268,12 @@ boundaries:
 
 ## Investigation Order
 
-Before proposing a new implementation strategy, gather knowledge in this order:
+Before proposing a new implementation strategy, resolve missing facts in the order below.
+Reuse facts already established for the same project and SDK version; a local repair or another
+Builder loop does not restart this investigation. Revisit the relevant steps when dependencies,
+knowledge selection or tooling change, a fact is missing, or observed behavior contradicts the
+previous conclusion. Reusing an API fact does not bypass live activation/restore requirements
+when a new knowledge query is actually needed.
 
 1. Inspect the user's project-local files (build files, version catalogs, manifests, dependency declarations) to identify the exact Spatial SDK BOM, current implementation, and failure signal. Record the declaring file in the answer.
 2. Resolve the effective disk selection with `pico-cli project detect --project <target-dir> --format json`, preserving `--workspace-root <session-root>` when the resource workspace differs. Compare the selected knowledge major-minor line with the BOM; do not confuse disk alignment with the live MCP workspace.
@@ -264,6 +281,11 @@ Before proposing a new implementation strategy, gather knowledge in this order:
 4. Use the general plugin's `knowledge-query` Skill for non-trivial SDK/API facts, version-sensitive behavior, or cross-reference discovery after checking disk version alignment. Pass the engineering `--project <target-dir>` and distinct resource `--workspace-root <session-root>`; follow its live activation, query, and restore protocol rather than calling MCP directly.
 5. Read related bundled references and project-local examples that match the exact SDK version.
 6. Verify current behavior through code inspection, builds, logs, or runtime evidence.
+   When diagnosis needs live EC data—entity/component presence, transforms, visibility,
+   field values or their changes—load `scene-inspector` and use its snapshots/events.
+   Use it for requested runtime field edits with readback verification, then bring the
+   evidence back to the diagnosis. Runtime edits do not replace a source fix; static
+   API questions and source-only work do not require attaching to an app.
 7. Inspect `source.jar` or SDK binaries only as last-resort source validation or exact-symbol checks.
 
 Do not start with `source.jar` when knowledge graph context, higher-level docs, examples, and project evidence are available. Do not replace an existing implementation strategy until the current one is proven incorrect.
@@ -272,6 +294,10 @@ If `pico-dev-knowledge` is unavailable, continue with skill guidance, bundled re
 
 ## SDK Development Safety Rules
 
+- **Preserve the Scene Inspector target.** Keep the current process and installed APK during
+  EC debugging. Do not restart, relaunch, force-stop, reinstall, or redeploy it without explicit
+  user authorization, including indirectly through another Skill or build-and-run. If attach
+  prerequisites or recovery require such a change, follow `scene-inspector`'s recovery guidance.
 - **Prefer ECS for 3D runtime behavior.** For non-trivial 3D content, scene state, animation, interaction, physics, anchors, or entity transforms, design around ECS entities/components/systems rather than using Compose or `SpatialView` recomposition as the primary 3D driver. Use `SpatialView(initial = { ... })` for one-time setup and attachment; keep per-frame or sensor-driven 3D changes inside ECS systems, SDK tracking callbacks, or explicit entity/component updates.
 - **Keep sensing and tracking paths low-latency.** When using `sense`, plane/world/mesh tracking, controller/hand/body/HMD pose data, or other high-frequency spatial input, avoid routing data through 2D UI state and back into 3D from `SpatialView.update`. Prefer direct ECS-side updates, coalesced component writes, or SDK callback-to-entity pipelines with minimal main-thread work.
 - **Lifecycle cleanup is mandatory.** Any code that starts tracking, registers listeners, opens containers, creates ECS entities, loads resources, or launches coroutines must define the matching cleanup path for disposal, app pause/stop, or container close.

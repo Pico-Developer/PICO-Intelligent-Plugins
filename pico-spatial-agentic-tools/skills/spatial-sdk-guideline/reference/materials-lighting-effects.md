@@ -92,8 +92,15 @@ StageStyle interaction (important):
 - `MIXED`: Stage environment lighting is inactive; system prioritizes real-world derived lighting.
 - `PROGRESSIVE`: blend between stage environment lighting and system IBL by immersion.
 
-### Mixing weights
-- `EnvironmentLightingSettingsComponent` controls the weight of environment IBL (default is 0.5).
+### Environment intensity
+- In SDK 6.2.8, `EnvironmentLightingSettingsComponent(scale)` takes an explicit nonnegative
+  intensity multiplier: `0` disables environment IBL, and positive values scale it. The public
+  constructor has no default argument. Check the selected SDK version rather than assuming
+  a `0.5` default or a normalized blend weight.
+- Keep this separate from an explicitly bound local IBL source and its `intensityExponent`.
+  When the intended reflection does not respond, verify the actual receiver/source and isolate
+  the lighting contribution in a native comparison before repeatedly tuning material parameters.
+  Do not infer the local source's behavior solely from the environment setting's name.
 
 ## Opacity control
 

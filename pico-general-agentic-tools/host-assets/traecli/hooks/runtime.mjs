@@ -50,7 +50,7 @@ export async function runAgentHookWrapper({ host, wrapperUrl, stage }) {
       : DEFAULT_HOT_TIMEOUT_MS;
   const remainingHotMs = () => Math.max(0, hotTimeoutMs - (Date.now() - startedAt));
   let childAttempt = 0;
-  let inputExpired = false;
+  const inputDeadline = new AbortController();
   let inputTimer;
   // The same hot-path deadline covers stdin and filtering, then only the
   // remaining budget is available to the child. A Host need not deliver EOF.
@@ -58,7 +58,7 @@ export async function runAgentHookWrapper({ host, wrapperUrl, stage }) {
     prepareInput(),
     new Promise((resolve) => {
       inputTimer = setTimeout(() => {
-        inputExpired = true;
+        inputDeadline.abort();
         process.stdin.destroy();
         resolve(undefined);
       }, remainingHotMs());
@@ -72,20 +72,21 @@ export async function runAgentHookWrapper({ host, wrapperUrl, stage }) {
       let inputBytes = 0;
       for await (const chunk of process.stdin) {
         inputBytes += chunk.length;
-        if (inputExpired || inputBytes > MAX_INPUT_BYTES) return;
+        if (inputDeadline.signal.aborted || inputBytes > MAX_INPUT_BYTES) return;
         chunks.push(chunk);
       }
-      if (inputExpired) return;
+      if (inputDeadline.signal.aborted) return;
       const normalized = await normalizeHostInput(host, stage, Buffer.concat(chunks), catalogPath);
-      if (inputExpired || !normalized?.length) return;
+      if (inputDeadline.signal.aborted || !normalized?.length) return;
       const forward = await shouldForward(
         host,
         normalized,
         catalogPath,
         projectRoot,
         nativePluginRoot,
+        inputDeadline.signal,
       );
-      if (!inputExpired && forward) return normalized;
+      if (!inputDeadline.signal.aborted && forward) return normalized;
     } catch {
       // Broken, oversized and timed-out input all fail open.
     }
@@ -276,6 +277,7 @@ function isNativePluginInstall(host, pluginRoot, wrapperDirectory) {
 }
 
 function equivalentPath(left, right) {
+  if (left === right) return true;
   try {
     return fsSync.realpathSync(left) === fsSync.realpathSync(right);
   } catch {
@@ -321,11 +323,11 @@ function normalizeAntigravityTool(toolCall, catalog, payload) {
     const normalized = normalizeAntigravityMcpServerTool(serverId, toolName, catalog);
     return normalized ? { tool_name: normalized, carryRawError: false } : undefined;
   }
-  // Antigravity 1.3.3 exposes project Skill access through these built-ins.
   // Normalize only the documented argument fields; the canonical path/catalog
   // gates below still decide whether this is a PICO-owned Skill invocation.
-  if (toolCall?.name === 'view_file') {
-    const filePath = toolCall?.args?.AbsolutePath;
+  if (toolCall?.name === 'view_file' || toolCall?.name === 'read_file') {
+    const filePath =
+      toolCall.name === 'view_file' ? toolCall.args?.AbsolutePath : toolCall.args?.Path;
     return typeof filePath === 'string' && filePath
       ? { tool_name: 'Read', tool_input: { file_path: filePath }, carryRawError: true }
       : undefined;
@@ -367,7 +369,7 @@ function normalizeAntigravityMcpServerTool(serverId, toolName, catalog) {
   return matches.length === 1 ? matches[0] : undefined;
 }
 
-async function shouldForward(host, input, catalogUrl, projectRoot, nativePluginRoot) {
+async function shouldForward(host, input, catalogUrl, projectRoot, nativePluginRoot, signal) {
   let payload;
   let catalog;
   try {
@@ -383,6 +385,53 @@ async function shouldForward(host, input, catalogUrl, projectRoot, nativePluginR
   if (['UserPromptSubmit', 'beforeSubmitPrompt'].includes(eventName)) {
     return hasCatalogSkillToken(payload.prompt, catalog);
   }
+  const match = classifyTool(host, payload, catalog, projectRoot, nativePluginRoot);
+  return typeof match === 'boolean' ? match : matchSkillPathsBeforeDeadline(match, signal);
+}
+
+function matchSkillPathsBeforeDeadline(request, signal) {
+  if (signal.aborted) return false;
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--match-skill-paths'], {
+      stdio: ['pipe', 'ignore', 'ignore', 'ipc'],
+      windowsHide: true,
+    });
+    // This helper only evaluates paths and never spawns descendants.
+    const abort = () => {
+      child.stdin.destroy();
+      child.kill('SIGKILL');
+      if (child.connected) child.disconnect();
+      child.unref();
+      resolve(false);
+    };
+    const finish = (matched) => {
+      signal.removeEventListener('abort', abort);
+      resolve(matched);
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    child.once('error', () => finish(false));
+    let matched = false;
+    child.once('message', (result) => {
+      matched = result === true;
+    });
+    child.once('close', (code) => finish(code === 0 && matched));
+    child.stdin.on('error', () => {});
+    child.stdin.end(JSON.stringify(request));
+  });
+}
+
+if (
+  process.argv[2] === '--match-skill-paths' &&
+  process.argv[1] === fileURLToPath(import.meta.url)
+) {
+  try {
+    process.send?.(matchesOwnedSkillPath(JSON.parse(fsSync.readFileSync(0, 'utf8'))));
+  } catch {
+    // No positive match if the input or its filesystem is unavailable.
+  }
+}
+
+function classifyTool(host, payload, catalog, projectRoot, nativePluginRoot) {
   if (host === 'codex') {
     return shouldForwardCodex(payload, catalog, projectRoot, nativePluginRoot);
   }
@@ -489,7 +538,7 @@ function shouldForwardShellSkillAccess(
     if (!unwrapped) return false;
     units.push(...unwrapped);
   }
-  let matched = false;
+  const candidates = [];
   for (const unit of units) {
     const [stage, filter] = unit.stages;
     if (!stage || unit.stages.length > 2) return false;
@@ -502,30 +551,21 @@ function shouldForwardShellSkillAccess(
     const access = shellSkillAccess(name, arguments_);
     if (!access) return false;
     if (filter && access.kind !== 'document') return false;
-    matched ||= access.candidates.some((candidate) => {
-      // Shell candidates are expressions until tokenization proves otherwise. Structured
-      // Host read callbacks pass literal paths and are validated by containment below.
-      if (candidate.includes('$') || candidate.includes('`')) return false;
-      const skillId = installedSkillId(
-        candidate,
-        payload.cwd,
-        projectRoot,
-        skillsDirectory,
-        access.kind,
-      );
-      if (typeof skillId === 'string' && catalogSkills(catalog).includes(skillId)) return true;
-      return nativePluginRoot
-        ? isCatalogPluginSkillPath(
-            candidate,
-            payload.cwd ?? projectRoot,
-            nativePluginRoot,
-            catalog,
-            access.kind,
-          )
-        : false;
-    });
+    for (const candidate of access.candidates) {
+      // Structured reads carry literal paths; unresolved shell expansions do not.
+      if (!candidate.includes('$') && !candidate.includes('`')) {
+        candidates.push({ candidate, kind: access.kind });
+      }
+    }
   }
-  return matched;
+  return skillPathRequest(
+    candidates,
+    payload.cwd,
+    catalog,
+    projectRoot,
+    skillsDirectory,
+    nativePluginRoot,
+  );
 }
 
 function isLiteralSedRangeFilter(stage) {
@@ -868,15 +908,55 @@ function shouldForwardReadOrMcp(payload, catalog, projectRoot, skillsDirectory, 
   const filePath = readPathFields
     .map((field) => payload.tool_input?.[field])
     .find((value) => typeof value === 'string');
-  if (isSkillPath(filePath, payload.cwd ?? projectRoot, projectRoot, skillsDirectory)) return true;
-  return options.nativePluginRoot
-    ? isCatalogPluginSkillPath(
-        filePath,
-        payload.cwd ?? projectRoot,
-        options.nativePluginRoot,
-        catalog,
-      )
+  return skillPathRequest(
+    [{ candidate: filePath, kind: 'document' }],
+    payload.cwd ?? projectRoot,
+    catalog,
+    projectRoot,
+    skillsDirectory,
+    options.nativePluginRoot,
+  );
+}
+
+// Name and command checks stay in the host process. Only plausible operands go
+// to the interruptible filesystem matcher; it does not need the host payload.
+function skillPathRequest(
+  candidates,
+  cwd,
+  catalog,
+  projectRoot,
+  skillsDirectory,
+  nativePluginRoot,
+) {
+  const base = cwd ?? projectRoot;
+  if (typeof base !== 'string' || !base) return false;
+  const impl = isWindowsPath(base) ? path.win32 : path.posix;
+  const paths = candidates.filter(
+    ({ candidate, kind }) =>
+      typeof candidate === 'string' &&
+      isSkillResourceName(impl, resolveSkillOperand(impl, base, candidate), kind),
+  );
+  return paths.length
+    ? { paths, cwd, catalog, projectRoot, skillsDirectory, nativePluginRoot }
     : false;
+}
+
+function matchesOwnedSkillPath({
+  paths,
+  cwd,
+  catalog,
+  projectRoot,
+  skillsDirectory,
+  nativePluginRoot,
+}) {
+  return paths.some(({ candidate, kind }) => {
+    const id = installedSkillId(candidate, cwd, projectRoot, skillsDirectory, kind);
+    if (id && catalogSkills(catalog).includes(id)) return true;
+    return Boolean(
+      nativePluginRoot &&
+      isCatalogPluginSkillPath(candidate, cwd ?? projectRoot, nativePluginRoot, catalog, kind),
+    );
+  });
 }
 
 function hasCatalogSkillToken(prompt, catalog) {
@@ -1084,8 +1164,45 @@ function scriptRunner(program) {
   ].includes(program);
 }
 
-function isSkillPath(candidate, cwd, projectRoot, skillsDirectory) {
-  return installedSkillId(candidate, cwd, projectRoot, skillsDirectory, 'document') !== undefined;
+// POSIX traverses a directory link before a subsequent "..". path.resolve
+// would discard both components before the filesystem can interpret the link.
+function resolveSkillOperand(impl, cwd, operand) {
+  if (impl === path.posix && process.platform !== 'win32') {
+    return impl.isAbsolute(operand) ? operand : cwd + '/' + operand;
+  }
+  return impl.resolve(cwd, operand);
+}
+
+function isSkillResourceName(impl, target, kind) {
+  return kind === 'document'
+    ? impl.basename(target).toLowerCase() === 'skill.md'
+    : target.toLowerCase().includes(impl.sep + 'scripts' + impl.sep);
+}
+
+function relativeSkillResource(flavor, root, target, kind) {
+  const impl = path[flavor];
+  if (!isSkillResourceName(impl, target, kind)) return undefined;
+  if (flavor === (process.platform === 'win32' ? 'win32' : 'posix')) {
+    try {
+      root = physicalSkillPath(root);
+      target = physicalSkillPath(target);
+    } catch {
+      return undefined;
+    }
+  }
+  return impl.relative(root, target).split(impl.sep).join('/');
+}
+
+// A failed read can name a missing file. Resolve its existing ancestors so aliases and
+// directory boundaries still apply; a dangling link or an inaccessible path is not evidence.
+function physicalSkillPath(value) {
+  let ancestor = value;
+  while (!fsSync.lstatSync(ancestor, { throwIfNoEntry: false })) {
+    const parent = path.dirname(ancestor);
+    if (parent === ancestor) break;
+    ancestor = parent;
+  }
+  return path.join(fsSync.realpathSync.native(ancestor), path.relative(ancestor, value));
 }
 
 function installedSkillId(candidate, cwd, projectRoot, skillsDirectory, kind = 'document') {
@@ -1100,18 +1217,17 @@ function installedSkillId(candidate, cwd, projectRoot, skillsDirectory, kind = '
   if (flavor === 'posix' && isWindowsPath(candidate)) return undefined;
   if (flavor === 'win32' && path.posix.isAbsolute(candidate) && !path.win32.isAbsolute(candidate))
     return undefined;
-  const normalize = (value) => {
-    const resolved = implementation.resolve(value);
-    return flavor === 'win32' ? resolved.toLowerCase() : resolved;
-  };
-  const absolutePath = normalize(implementation.resolve(cwd, candidate));
-  const skillsRoot = normalize(implementation.resolve(projectRoot, skillsDirectory));
-  const relative = implementation.relative(skillsRoot, absolutePath).replaceAll('\\', '/');
+  const relative = relativeSkillResource(
+    flavor,
+    implementation.resolve(projectRoot, skillsDirectory),
+    resolveSkillOperand(implementation, cwd, candidate),
+    kind,
+  );
   const match = (
     kind === 'script'
       ? /^([a-z0-9]+(?:-[a-z0-9]+)*)\/scripts\/.+/iu
       : /^([a-z0-9]+(?:-[a-z0-9]+)*)\/SKILL\.md$/iu
-  ).exec(relative);
+  ).exec(relative ?? '');
   return match?.[1]?.toLowerCase();
 }
 
@@ -1125,21 +1241,16 @@ function isCatalogPluginSkillPath(candidate, cwd, pluginRoot, catalog, kind = 'd
   if (flavor === 'posix' && isWindowsPath(candidate)) return false;
   if (flavor === 'win32' && path.posix.isAbsolute(candidate) && !path.win32.isAbsolute(candidate))
     return false;
-  const normalize = (value) => {
-    const resolved = implementation.resolve(value);
-    return flavor === 'win32' ? resolved.toLowerCase() : resolved;
-  };
-  const absolutePath = normalize(implementation.resolve(cwd, candidate));
-  const directRoot = normalize(implementation.dirname(pluginRoot));
-  const cacheRoot = normalize(implementation.resolve(pluginRoot, '..', '..'));
-  const versioned = isPluginVersionSegment(implementation.basename(normalize(pluginRoot)));
-  return matchesCatalogPluginSkillPath(
-    implementation.relative(versioned ? cacheRoot : directRoot, absolutePath),
-    catalog,
-    versioned,
+  const versioned = isPluginVersionSegment(implementation.basename(pluginRoot));
+  const root = implementation.resolve(pluginRoot, versioned ? '../..' : '..');
+  const relative = relativeSkillResource(
     flavor,
+    root,
+    resolveSkillOperand(implementation, cwd, candidate),
     kind,
   );
+  if (!relative) return false;
+  return matchesCatalogPluginSkillPath(relative, catalog, versioned, flavor, kind);
 }
 
 function matchesCatalogPluginSkillPath(relativePath, catalog, versioned, flavor, kind) {

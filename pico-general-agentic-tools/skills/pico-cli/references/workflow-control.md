@@ -2,9 +2,17 @@
 
 Use the installed CLI and the pinned Run's public contracts. Begin with `pico-cli workflow describe <name> --format json`, then `pico-cli workflow run read <run-id> --format json`. Do not edit private checkpoints or Store files.
 
+## Reuse work after a blocked, failed, or partial result
+
+For a Craft Run, read the terminal summary, error, artifacts and evidence with `pico-cli workflow result read <run-id> --format json`. For a native Session, use its own status and artifact commands. Even with an empty artifact list, inspect known project files and reports. Record what is usable and which checks remain. Follow the package's recovery and ownership rules before starting another writer.
+
 ## Observe a Run with a time budget
 
-`run read` and `events read` return one observation. `workflow wait --timeout-ms <milliseconds>` and `events follow` wait for terminal completion; **waiting is not terminal**, so these commands do not hand control back just because a Handoff appears. Use bounded `run read` polling, with a finite overall deadline and a delay between reads. Stop polling to handle `waiting`; report the current Run and Handoff when the budget expires. Do not leave an unbounded background waiter.
+Use `run read` for the current Run and `events read --after <cursor>` for new events, using the previous page's `nextCursor`. For live progress in a browser, use `workflow web <run-id>`.
+
+Use `pico-cli workflow wait <run-id> --timeout 30s --format json` when the current Agent turn or a script needs to wait for a Handoff or Result within a finite budget. A `waiting` observation includes its reason, any Handoff, `nextAction` and `timedOut: false`. A terminal observation returns the published Result. On timeout, report the current Run and next action; wait again only within the remaining budget. `wait` observes the Run, but does not handle the Handoff or change execution.
+
+`workflow events follow` is a deprecated live event stream for terminals and streaming consumers. It keeps following through `waiting`, so do not block a caller that needs to handle a Handoff on this command. Neither `wait` nor `events follow` schedules or wakes an Agent. For observation across turns, use the observing Agent's Host to schedule and deliver a follow-up to that Agent's session. Verify the path before relying on it, then use `run read` and incremental `events read` on each wake-up. Keep the Host running if delivery depends on it. A helper that only starts a Run can return the Run ID to the observer and exit.
 
 For a waiting Run, read `waiting.handoff.kind`, `taskId`, `inputSchema`, and the current `revision`. Business Handoffs use their own schema. A checkpoint-recovery Handoff requires repairing its stated external failure before acknowledging. Cancellation terminates the Run; it is not a resumable pause.
 

@@ -1,26 +1,30 @@
 # SymbolSlider
 
-A `Slider` with an icon inside the start of the track, in `labelPrimary`. Sizes, colors and behavior are the `Slider` ones (default Regular).
+The symbol stays at the start of the track. Dragging moves the thumb. The thumb fades near the start according to its travel distance and the track height.
 
-## Details
-- The icon sits in the thumb area box at the start, padded by `(thumbArea - trackHeight) / 2`.
-- The thumb fades in as it leaves the icon, using the SDK's distance threshold (`trackHeight / 2`). At zero the thumb is hidden and the icon stays visible; once clear of the icon the thumb is fully visible. This is a position-dependent fade, not a change to the icon.
-- Hover changes the progress color; pressing or dragging also shows the thumb glow. The native progress region additionally uses a device spatial hover effect, which the Web preview does not reproduce.
+| SDK parameter | Type | Default | Web and restoration |
+| --- | --- | --- | --- |
+| `value` | Float | Required | Current value in domain units. |
+| `onValueChange` | (Float) → Unit | Required | The page listens for `value-change`. Restore the named `action` as the callback receiving `detail.value`. |
+| `modifier` | Modifier | Modifier | Fixed CSS width maps to `Modifier.width(…)`. Use `width: 100%` for `Modifier.fillMaxWidth()` in a bounded container. Omit for the preset width. |
+| `valueRange` | ClosedFloatingPointRange<Float> | 0f..1f | `min` and `max` in domain units. |
+| `icon` | @Composable () → Unit | Required | Restore the child in `slot="icon"` inside `icon = { … }`. Preserve the resource, requested size and any explicit tint. |
+| `onValueChangeFinished` | (() → Unit)? | null | `value-change-finished` marks completion. The SDK callback takes no argument. |
+| `enabled` | Boolean | true | `disabled` sets `enabled = false`. Track and thumb dim. The symbol retains its tint. |
+| `interactionSource` | MutableInteractionSource | Remembered instance | Native interaction observation. |
+| `sliderSpec` | SliderSpec | SliderDefaults.Regular | `slider-spec` selects `Small`, `Regular` or `Max`. Omit for Regular. |
+| `colors` | SliderColors | SliderDefaults.sliderColors() | Map track, progress and thumb colors and their declared highlights. Use `SliderDefaults.sliderColors().copy(symbolColor = …)` for `symbol-color`. |
 
-## When to use
-- **Use for:** volume, brightness and similar values where the icon names the quantity.
-- **Don't use for:** values without a clear icon (use `Slider`), stepped values (use `SegmentSlider`).
-- **Alternatives:** `Slider`, `SegmentSlider`.
-- **Do:** pick a single-ink glyph.
-- Pair the icon with a visible setting name and a current value when the value matters. Update the readout on `value-change`; keep the same unit and range at the endpoints.
-- **Don't:** change the icon with the value in more than two states.
+## Icon and colors
 
-## Web API
-- `<sui-symbol-slider>` attributes as `Slider` plus `icon` and `symbol-color`.
-- Events: `value-change` (`detail.value`, in the configured range), `value-change-finished`.
+Regular and Max suit a 24dp icon. Their centered icon slots allow up to 24dp and 48dp respectively. Small constrains the slot to 8dp. A child with `size="24"` restores to `Icon(…, modifier = Modifier.size(24.dp))` within those constraints.
 
-## Preview and shared rules
+The child Icon inherits `symbol-color` (theme default `labelPrimary`). The unfilled track uses `track-color`, the filled part uses `progress-color`, and the thumb uses `thumb-color`. Hover, press and drag use `progress-high-color` and `thumb-high-color`. An omitted thumb highlight uses `labelPrimaryLight` even when the resting thumb color is customized.
 
-[Open this family’s preview](preview.html). The first section preserves the reference examples. Any added section is labelled as a Plan recommendation and sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+## Examples
 
-The original Regular sun slider now has a Brightness label, a live percentage readout and 0%/100% endpoint labels. Its default 0–1 value maps to 0–100% in the readout. The added fixed references use Regular, width 240 and range 0–100 at 0%, 5%, 50% and 100%. They are inert snapshots, so inspecting them does not change their stated values. Use the original interactive slider to inspect the transition near zero; it does not change device brightness.
+The Regular and Max volume controls each own their value. Their page handler chooses the mute resource at zero and the speaker resource above zero. The disabled example shows the same slot with a fixed volume.
+
+The darkroom card owns the print and its exposure adjustment. Its slider fills the controls area and sends EV values from −2 to +2 to `setExposure`. The page updates the readout and scales the photo brightness by 2 raised to the EV value.
+
+[Open the preview](preview.html).

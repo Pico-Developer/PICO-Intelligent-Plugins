@@ -11,7 +11,7 @@ description: >-
   invocation, inspect `.pico-cli/config.json`: when
   `pico_unity_init_completed` is `true`, skip initialization and report that it
   has already run; when the field is absent or not `true`, run the initialization
-  once. Empty projects select and copy a PICOXR, OpenXR, or PICOSpatial template;
+  once. Empty projects use pico-cli to create a PICOXR, OpenXR, or PICOSpatial template;
   valid existing Unity projects receive incremental package setup. Record the selected
   development `mode` as `picoxr`, `openxr`, or `picospatial`, prepare Android,
   open the project, and set the completion marker only after success.
@@ -19,6 +19,10 @@ license: 'Apache-2.0'
 ---
 
 # pico-unity-init
+
+For bundled Python scripts, load `pico-env-doctor` and follow its Python script readiness
+section before the first invocation. Use verified system or managed uv Python, preserving this
+Skill's installation/network policy, pinned dependencies and any prepared interpreter.
 
 PICO Unity project one-time initialization wizard. It runs in two ways:
 
@@ -55,10 +59,10 @@ Do not run it for a Unity question that changes no project, such as an API expla
 **Emptiness check first → branch handling**:
 
 - **Valid existing Unity project** (Stage B): do not copy a template; directly **incrementally install the 3 packages** (AI Assistant / Unity MCP Extensions / PICO Unity SDK XR), skipping or upgrading based on existing dependency state.
-- **Empty project** (Stage C → D): preferentially sparse-clone the corresponding template subdirectory (`PICOSpatial` / `PICOXR` / `OpenXR`) from `Pico-Developer/PICO-Unity-Project-Templates` (GitHub) into `$PROJECT_ROOT`; fall back to `pico-cli project create` on failure. Then modify `productName` / `ProjectVersion.txt`, and install the 3 packages.
+- **Empty project** (Stage C → D): call `pico-cli project create` with the selected `mode` as an explicit Unity `--template` and with explicit `$PROJECT_ROOT`. The CLI delegates template acquisition, validation, and copying to Primer. After creation succeeds, modify `productName` / `ProjectVersion.txt` and install the 3 packages.
 - **Incomplete or invalid Unity project layout**: report every missing, wrong-type, or invalid core path and stop before collecting preferences or changing the project. Do not treat it as an empty project and do not attempt automatic repair.
 
-**Shared wrap-up**: both branches finally open the project with `unity open ... --build-target Android`, letting Unity switch the Active Build Target to Android during startup (equivalent to the official Editor launch argument `-buildTarget Android`) — no need to switch manually after opening, and no dependency on MCP tools.
+**Shared wrap-up**: after preparing the Editor and Android modules, both branches run the [shared environment check](references/environment.md) before opening the project with `unity open ... --build-target Android`. Verify Hub availability before Hub guidance, reconcile any required browser login, and separately verify terms and an active Editor license. Confirm the target project opened past those blockers before finalization. These checks do not depend on MCP tools.
 
 ---
 
@@ -110,7 +114,7 @@ A valid existing Unity project does not copy a template, but the config still re
 | --------------- | ------------- | --------------------------------- | ---------------------------------------------- |
 | `mode`          | Single-select | `picoxr`, `openxr`, `picospatial` | Only when it cannot be reused or migrated      |
 | `unity_version` | Single-select | See "Version options" below       | Only when B.1 chose "upgrade / change version" |
-| `devices`       | Multi-select  | `pico swan`, `pico 4 ultra`       | Always (**required, at least one**)            |
+| `devices`       | Multi-select  | `PICO Space Pro`, `pico 4 ultra`  | Always (**required, at least one**)            |
 | `business_type` | Single-select | `Yes`, `No`                       | Always                                         |
 
 > The values and mapping rules for `devices` and `business_type` are the same as in Stage C.
@@ -185,6 +189,7 @@ Refer to [references/unity-versions.md](references/unity-versions.md):
 
 ### B.6 Open the project and write the completed config
 
+- Before registering/opening the project, complete [Before opening Unity](references/environment.md), Steps 1–3. Use `scripts/environment.py` for the probes and any required login. Continue only with `ready_to_open=true`; an already valid license does not require browser login unless the requested operation needs an account.
 - Run `unity projects add $PROJECT_ROOT`; then run:
   ```bash
   unity open $PROJECT_ROOT --build-target Android
@@ -196,8 +201,9 @@ Refer to [references/unity-versions.md](references/unity-versions.md):
   ```
   or directly `.../Unity -projectPath $PROJECT_ROOT -buildTarget Android`.
 - If Unity reports "requested build target is not supported / Android module missing" on startup → go back to B.5 and use `unity install-modules -e <unity_version> -m android` to install Android Build Support, then re-run the `unity open` above.
+- Complete [Before opening Unity](references/environment.md), Step 4: verify the target project actually opened past terms/license blockers, then recheck the environment. An accepted launch alone does not establish completion. Stop without the completion marker when opening fails, is cancelled or cannot be verified.
 - Immediately before finalizing, re-read `Packages/manifest.json` and verify that all three required SDK dependency keys (`com.bytedance.pico.xr`, `com.bytedance.pico.spatialadapter`, and `com.plattar.unitygltf`) are still present. If any is missing, stop and do not write `pico_unity_init_completed: true`.
-- Only after that dependency verification, all other preceding initialization steps have succeeded, and the `unity open` command has accepted the launch, merge `project_name`, `mode`, `unity_version`, `platform` (fixed `android`), `devices`, `business_type`, and `pico_unity_init_completed: true` into `$PROJECT_ROOT/.pico-cli/config.json`. Preserve unrelated existing fields, remove the obsolete `sdk` field if present, and write valid JSON atomically. See [references/config-schema.md](references/config-schema.md). If `.pico-cli/` does not exist, create it first.
+- Only after that dependency verification, all other preceding initialization steps have succeeded, terms and valid license have been reverified, and the target project has opened past those blockers, merge `project_name`, `mode`, `unity_version`, `platform` (fixed `android`), `devices`, `business_type`, and `pico_unity_init_completed: true` into `$PROJECT_ROOT/.pico-cli/config.json`. Preserve unrelated existing fields, remove the obsolete `sdk` field if present, and write valid JSON atomically. See [references/config-schema.md](references/config-schema.md). If `.pico-cli/` does not exist, create it first.
 - Perform that final merge with the bundled `scripts/write_config.py` helper. Resolve the directory containing this `SKILL.md` as `$PICO_INIT_SKILL_DIR`, and pass one `--device` argument for each selected device. For example:
   ```bash
   python3 "$PICO_INIT_SKILL_DIR/scripts/write_config.py" \
@@ -205,8 +211,9 @@ Refer to [references/unity-versions.md](references/unity-versions.md):
     --project-name "$project_name" \
     --mode "$mode" \
     --unity-version "$unity_version" \
-    --device "pico swan" \
-    --business-type "$business_type"
+    --device "PICO Space Pro" \
+    --business-type "$business_type" \
+    --editor-open-verified
   ```
 - If any initialization step fails or the developer cancels/exits at an earlier gate, do **not** write `pico_unity_init_completed: true`; a later run, direct or continued, may resume the one-time initialization.
 
@@ -220,7 +227,7 @@ Refer to [references/unity-versions.md](references/unity-versions.md):
 | --------------- | ------------- | --------------------------------- | ----------------------------------- |
 | `mode`          | Single-select | `picoxr`, `openxr`, `picospatial` | Always                              |
 | `unity_version` | Single-select | See "Version options" below       | Always                              |
-| `devices`       | Multi-select  | `pico swan`, `pico 4 ultra`       | Always (**required, at least one**) |
+| `devices`       | Multi-select  | `PICO Space Pro`, `pico 4 ultra`  | Always (**required, at least one**) |
 | `business_type` | Single-select | `Yes`, `No`                       | Always                              |
 
 > **`devices` is required**: if the developer submits without selecting any device, prompt "Please select at least one target device" and require re-selection; only after validation passes may Stage D begin.
@@ -233,64 +240,36 @@ Refer to [references/unity-versions.md](references/unity-versions.md):
 
 ## Stage D — Batch execution after empty-project submit
 
-### D.1 Pull the template into `$PROJECT_ROOT`
+### D.1 Create the template with `pico-cli`
 
-Based on the form's `mode` selection, map the value to the **subdirectory name** in the upstream templates repo:
-
-- `mode = picoxr` → subdirectory `PICOXR`
-- `mode = openxr` → subdirectory `OpenXR`
-- `mode = picospatial` → subdirectory `PICOSpatial`
-
-**Preferred method (sparse clone, without git history)**: pull only the selected subdirectory's contents and lay them directly into `$PROJECT_ROOT`.
+Before creating any project files, inspect the installed CLI:
 
 ```bash
-TEMPLATE_REPO="https://github.com/Pico-Developer/PICO-Unity-Project-Templates.git"
-TEMPLATE_DIR="PICOXR"   # or "OpenXR" / "PICOSpatial", fill in per mode selection
-
-# Use a temp directory for sparse checkout, taking only the needed subdirectory
-TMP_TPL="$(mktemp -d)"
-git clone --depth 1 --filter=blob:none --sparse "$TEMPLATE_REPO" "$TMP_TPL"
-git -C "$TMP_TPL" sparse-checkout set "$TEMPLATE_DIR"
-
-# Move the subdirectory contents (including hidden files) to $PROJECT_ROOT, then remove the temp dir.
-# The template repo's Git metadata lives at "$TMP_TPL/.git" (the clone root), NOT inside
-# "$TMP_TPL/$TEMPLATE_DIR/", so the glob below never moves any .git into $PROJECT_ROOT.
-# We therefore only ever delete the validated temp directory and NEVER touch
-# "$PROJECT_ROOT/.git" — any pre-existing project Git metadata is preserved.
-shopt -s dotglob 2>/dev/null || true
-mv "$TMP_TPL/$TEMPLATE_DIR/"* "$PROJECT_ROOT/"
-rm -rf "$TMP_TPL"
+pico-cli --version
+pico-cli project create --help
 ```
 
-- Upstream repo structure: three subfolders under the root, `PICOSpatial/`, `PICOXR/`, and `OpenXR/`, each an **independent, openable Unity project** (containing `Assets/`, `Packages/manifest.json`, `ProjectSettings/`, etc.), with the Unity Editor version unified at `6000.0.73f1`.
-- This clone goes over GitHub HTTPS (443), following the network requirements of [Stage D.4](#d4-install-bootstrap-package-dependencies); if the clone fails (no network / SSL issue / GitHub authentication blocked), immediately fall back to the **fallback method** below.
+Confirm that the help exposes Unity `--template` values `picoxr`, `openxr`, or `picospatial`, and `--format json`. If the CLI is missing, either inspection command fails, or these options are unavailable, stop and report the installed version and exact missing capability. Route an installation or upgrade request to `pico-env-doctor`, then retry D.1 only after the supported interface is verified.
 
-**Fallback method (used when the clone fails)**: call the `pico-cli` local template generator.
+Pass the form's selected lowercase `mode` unchanged as the Unity template identifier. Primer maps `picoxr` to `PICOXR`, `openxr` to `OpenXR`, and `picospatial` to `PICOSpatial`:
 
 ```bash
-pico-cli project create --sdk-type unity --template <template> --dir "$PROJECT_ROOT" --name pico --package com.example.app
+pico-cli project create \
+  --sdk-type unity \
+  --template "$mode" \
+  --dir "$PROJECT_ROOT" \
+  --format json
 ```
 
-`<template>` must use the canonical Unity template value mapped from the form's `mode`:
+`pico-cli` delegates Unity creation to its bundled Primer engine. Primer shallow sparse-clones the selected template directory from `https://github.com/Pico-Developer/PICO-Unity-Project-Templates.git`, validates the Unity layout, copies hidden files, preserves existing `.git` and `.pico-cli` metadata, merges `.gitignore`, and cleans its temporary clone. Keep the explicit output directory even when the shell's working directory differs from `$PROJECT_ROOT`. A file conflict is a creation failure; do not add `--force` automatically or delete existing project files.
 
-- `mode = picoxr` → `--template PICOXR`
-- `mode = openxr` → `--template OpenXR`
-- `mode = picospatial` → **not supported by the local generator**: the bundled Primer's
-  `project create` accepts only `OpenXR` and `PICOXR` (`PICOSpatial` returns
-  `Error: Invalid value 'PICOSpatial'. Available options: OpenXR, PICOXR`, exit 1).
-  When the upstream clone fails for `picospatial` mode, do **not** rerun the generator with a
-  different template and do not silently switch the mode — that would swap the developer's chosen
-  SDK variant. Instead stop and report: the PICOSpatial template is only distributed via the
-  upstream GitHub sparse clone; ask the developer to restore GitHub network access and retry this
-  stage, or to explicitly re-choose `OpenXR` or `PICOXR` mode in the form before continuing.
+All three templates depend on GitHub HTTPS and a local Git executable. There is no second shell clone, local-template fallback, or alternate acquisition path in this Skill. On a network, SSL, Git, or GitHub failure, report the Primer/pico-cli diagnostic and retry this stage only after access is restored. Keep the selected mode; do not substitute another template, reproduce the clone manually, or repeat the same GitHub download through a separate shell script.
 
-The explicit `--sdk-type unity` matches the project's configured Unity platform (`project create` rejects a value that conflicts with the configured platform), and `--dir "$PROJECT_ROOT"` targets the intended project from any working directory. The command generates a complete Unity project structure (`Assets/`, `Packages/manifest.json`, `ProjectSettings/`, `UserSettings/`, etc.).
+Continue only when the process exit code is `0` and the parsed JSON result's top-level `tool_status` is `SUCCESS`. On a nonzero exit, `PARTIAL` or `FAILED` result, missing `tool_status`, malformed output, or cancellation, do not continue to D.2-D.6 and do not write `pico_unity_init_completed: true`. Report `errors[0].message` when present; otherwise use `summary` or command stderr.
 
-> ⚠️ If the `pico-cli` command is also not found, tell the developer to install/configure `pico-cli` first (outside the scope of this skill); if both methods fail, have the developer confirm network or CLI status and re-run this skill.
+After CLI success, re-read `$PROJECT_ROOT` using the Stage A core-path and metadata validation. If the generated project is incomplete or invalid, report the exact path/reason and stop with the same failure rules. Otherwise continue to D.2; the selected `unity_version` is applied there regardless of the template's default version.
 
-> 💡 Whether using the preferred method or the fallback, once the output lands in `$PROJECT_ROOT`, the subsequent D.2 uniformly updates `productName` and `ProjectVersion.txt`, and D.4 uniformly writes the 3 package dependencies — templates from both sources converge to the same state via the later stages.
-
-**Re-align the project configuration**: both template sources ship their own `.gitignore`, which replaces the block that `pico-cli project configure` manages. Right after the template lands, run:
+**Re-align the project configuration**: the CLI preserves the managed `.gitignore` block. After verified template creation, retain the existing Host configuration handoff before D.2:
 
 ```bash
 pico-cli project configure --platform unity --agent-tool current --yes --project "$PROJECT_ROOT" --format json
@@ -367,6 +346,8 @@ Re-read the written manifest and verify that all three required SDK dependency k
 
 ### D.5 Register and open the project (switch to Android on startup)
 
+Before registering/opening the project, complete [Before opening Unity](references/environment.md), Steps 1–3. Use `scripts/environment.py` for the probes and any required login. Continue only with `ready_to_open=true`; an already valid license does not require browser login unless the requested operation needs an account.
+
 ```
 unity projects add /path/to/$PROJECT_ROOT
 unity open /path/to/$PROJECT_ROOT --build-target Android
@@ -387,13 +368,15 @@ unity open /path/to/$PROJECT_ROOT --build-target Android
 >
 > After adding it, re-run `unity open ... --build-target Android`.
 
+Complete [Before opening Unity](references/environment.md), Step 4: verify the target project actually opened past terms/license blockers, then recheck the environment. An accepted launch alone does not establish completion. Stop without the completion marker when opening fails, is cancelled or cannot be verified.
+
 ### D.6 Write the completed config
 
 Immediately before finalizing, re-read `Packages/manifest.json` and verify that all three required SDK dependency keys (`com.bytedance.pico.xr`, `com.bytedance.pico.spatialadapter`, and `com.plattar.unitygltf`) are still present. If any is missing, stop and do not write `pico_unity_init_completed: true`.
 
-Only after that dependency verification, D.1-D.5 have succeeded, and the `unity open` command has accepted the launch, merge `project_name`, `mode` (`picoxr`, `openxr`, or `picospatial`), `unity_version`, `platform` (fixed `android`), `devices`, `business_type`, and `pico_unity_init_completed: true` into `$PROJECT_ROOT/.pico-cli/config.json`. Preserve unrelated existing fields, remove the obsolete `sdk` field if present, and write valid JSON atomically. See [references/config-schema.md](references/config-schema.md). If `.pico-cli/` does not exist, create only the directory needed for `config.json`; do not create `downloads/`.
+Only after that dependency verification, D.1-D.5 have succeeded, terms and valid license have been reverified, and the target project has opened past those blockers, merge `project_name`, `mode` (`picoxr`, `openxr`, or `picospatial`), `unity_version`, `platform` (fixed `android`), `devices`, `business_type`, and `pico_unity_init_completed: true` into `$PROJECT_ROOT/.pico-cli/config.json`. Preserve unrelated existing fields, remove the obsolete `sdk` field if present, and write valid JSON atomically. See [references/config-schema.md](references/config-schema.md). If `.pico-cli/` does not exist, create only the directory needed for `config.json`; do not create `downloads/`.
 
-Use the bundled `scripts/write_config.py` helper as shown in B.6, passing the empty-project form's selected `mode` and one `--device` argument per selected device.
+Use the bundled `scripts/write_config.py` helper as shown in B.6, passing the empty-project form's selected `mode`, one `--device` argument per selected device, and `--editor-open-verified` only after verifying the actual open result.
 
 If any initialization step fails or the developer cancels/exits at an earlier gate, do **not** write `pico_unity_init_completed: true`; a later run, direct or continued, may resume the one-time initialization.
 
@@ -414,10 +397,11 @@ do not reset the completion marker or rerun initialization to repair a completed
 Give the developer a brief report:
 
 - Project type (empty / valid existing / incomplete or invalid Unity project layout);
-- For an empty project, the **template source**: "GitHub sparse-clone `PICOSpatial|PICOXR|OpenXR`" or "fallback `pico-cli project create --template ...`";
+- For an empty project, the **template source**: the selected `picospatial|picoxr|openxr` GitHub template created by `pico-cli project create` through Primer, including the explicit output directory;
 - Unity version (if `ProjectVersion.txt` was rewritten, note the adjustment from `xxx` to the selected version);
 - Handling result of the 3 packages: AI Assistant (**newly installed / already present, skipped / upgraded to 2.17.0-pre.1**), MCP Extensions (**newly installed / already present, skipped**), PICO SDK XR (including gltf-exporter and SpatialAdapter, 3 git dependencies total) (**newly installed / ≥6.0.0 skipped / <6.0.0 upgrade-overwritten / version unknown, skipped**);
 - Target platform: switched by Unity on startup via `unity open ... --build-target Android`, noting whether it was "switched to Android by the CLI argument this time / switched to Android after installing Android Build Support and reopening";
 - Selected devices and business type (`toB` / `toC`);
 - Selected mode (`picoxr` / `openxr` / `picospatial`);
+- Hub detection and any CLI/Hub guidance, local login outcome, verified terms/license state, and evidence that the target project opened past those blockers. Distinguish any recovered login timeout from an unverified upstream failure;
 - The path where `config.json` was written and confirmation that `pico_unity_init_completed` is `true`.

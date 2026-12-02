@@ -112,7 +112,7 @@ measureThreeSceneAabb({ root: sceneRoot, stateId: 'fully-assembled' })
 - Build Entities according to the source scene's parent-child relationships; do not flatten all
   objects.
 - All 3D lengths ultimately use meters.
-- Handle Stage front as `-Z`.
+- Use target Stage axes consistently: `+X` right, `+Y` up, and `+Z toward the user`.
 - `units_to_meters` expresses only real unit conversion; window adaptation uses an independent
   dimensionless `uniform_scale`, and the two must not be mixed into one empirical coefficient.
 - The unified scale for each layout profile is computed as

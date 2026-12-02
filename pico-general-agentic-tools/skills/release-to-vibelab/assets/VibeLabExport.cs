@@ -12,6 +12,14 @@ public static class VibeLabExport
     {
         try
         {
+            string expectedVersion = Environment.GetEnvironmentVariable("VIBELAB_UNITY_VERSION");
+            if (Application.unityVersion != expectedVersion)
+            {
+                throw new InvalidOperationException(
+                    "Unity Editor version does not match ProjectVersion.txt: "
+                    + Application.unityVersion + " != " + expectedVersion);
+            }
+
             string output = Environment.GetEnvironmentVariable("VIBELAB_EXPORT_DIR");
             if (string.IsNullOrWhiteSpace(output))
             {

@@ -1,23 +1,30 @@
 # PageControl
 
-Dots for the position in a short set of pages. Item 32x24 (dot radius 4, spacing 12, vertical padding 8), `labelPrimaryLight` for the current dot, `fillSecondary` for the others.
+| Web | SDK | Default or behavior |
+| --- | --- | --- |
+| `total-dots` | `totalDots: Int` | Required, greater than zero. |
+| `current-index` | `currentIndex: Int` | Required, zero-based. Out-of-range indices are clamped for display. |
+| `action` and `select.detail.index` | `onClickAction: (Int) -> Unit` | Required callback. Bind the named action on the page. Clicking the current dot does not dispatch. |
+| `slot="select-icon"` | `selectIcon` | Optional. Only the current dot is replaced. A child Icon inherits the highlight color. |
+| `selected-color`, `unselected-color` | `pageControlColors(highLightColor = …, normalColor = …)` | Theme labelPrimaryLight and fillSecondary. |
+| `dot-radius`, `dot-space`, `vertical-padding` | `PageControlDefaults.Spec.copy(dotRadius = …, dotSpace = …, verticalPadding = …)` | Defaults 4, 12 and 8dp. Item width is twice (radius + dotSpace), height is twice (radius + verticalPadding). |
+| `max-display-count` | `maxDisplayCount` | Default 9. The limit is at least 5; smaller page sets show only their actual dots. |
+| `disabled` | `enabled = false` | Enabled by default. |
 
-## Details
-- Up to 9 dots are shown (`NormalMax`), 16 for `ProgressPageControl`, never fewer than 5. With more pages the window slides and the dots at the edges shrink to 0.75 and 0.5.
-- `ProgressPageControl` turns the current dot into a 16x8 pill that fills as the page scrolls. A custom icon can replace the current dot.
-- Tapping another dot reports it; the dots have no hover or pressed color except the 12% pressed overlay on non-selected dots.
+[Basic preview](preview.html) compares default dots, a selected icon, a sliding window for 14 pages, and a disabled control. The neutral backdrop makes the default light dots visible. The five-step example changes the displayed instruction when a dot is activated.
 
-## When to use
-- **Use for:** a carousel or onboarding with a handful of pages.
-- **Don't use for:** navigation between app sections (use `TabBar`), long lists (use `ScrollIndicator`), progress of a task (use `LinearProgress`).
-- **Alternatives:** `SegmentControl` when the pages have names.
-- **Do:** center it under the content it controls; use the progress style when the pages scroll continuously.
-- **Don't:** use it for a single page.
+ProgressPageControl is a separate component with a progress value and no selected-icon slot.
 
-## Web API
-- `<sui-page-control>` and `<sui-progress-page-control>` attributes: `count`, `index`, `progress` (progress style), `max-display-count`, `disabled`, `selected-color`, `unselected-color`.
-- Events: `select` (`detail.index`).
+## Wetland postcards
 
-## Preview and shared rules
+The three dots select Boardwalk, Creek Bank and Far Bank in that order. Each page pairs an image with its place name. The card owns the 16dp corners, dark teal background and cropped 2:1 photo. PageControl sits below the caption and overrides only the dot colors (selected `#FFE59A`, others `#71898B`).
 
-[Open this family’s preview](preview.html). The first section preserves the reference examples. Any added section is labelled as a Plan recommendation and sets its overrides explicitly. See [general rules](../../general-rules.md), [local icons](../../assets/icons/README.md), and [browser/native limitations](../../runtime/README.md#browsernative-differences).
+The preview binds `action="showPostcard"` to the zero-based `select.detail.index`. In Compose, store that index once and use it for the image, caption and `currentIndex`. Use the existing boardwalk.webp, creek-bank.webp and far-bank.webp assets as painters.
+
+## ProgressPageControl
+
+Declare `total-dots`, zero-based `current-index` and `current-progress` explicitly. For example, index 2 and progress 0.5 mark page three as halfway through. The SDK reads `currentProgress = { 0.5f }` for a snapshot or a lambda reading observable playback state. The caller controls playback and page changes. The optional Preview action receives the clicked page index through the select event and maps to onClickAction(Int).
+
+The current marker fills from one dot diameter at 0% to two at 100%. Selected-color paints the fill; unselected-color paints both the remaining track and other dots. The visible count defaults to 16. This variant has no selected-icon slot.
+
+[Progress preview](preview.html#progresspagecontrol) includes three manual progress presets and a museum label with a static playback value.

@@ -7,13 +7,21 @@
    by the work it owns. Loading a Skill or using a 3D capability does not start a
    Run. Keep work on the same target inside its active managed Run when that Run
    owns the write.
-2. Prefer direct execution whenever the current task and available tools can
-   satisfy the complete request. This can include planning, batches, async
-   operations, and iterative fixes. Object count, tool choice, and implementation
-   terminology do not select an execution mode.
-3. For Editor work, start a new managed Run only when the user's prompt or an upstream
-   app Agent's delegation prompt explicitly requests the Editor workflow. Required evidence,
-   dependencies or recovery properties cannot supply missing workflow selection.
+2. Honor explicit execution preferences. A request to use the Editor workflow selects it
+   even for a small task; explicit direct execution or a request not to use Editor
+   overrides the Editor default. Continue Run-owned writes through the current Handoff.
+3. For Editor work without an explicit execution preference, use the workflow for complete
+   scene creation from scratch or an overall scene rebuild, including complete environment
+   delegation from an app Agent. The task owns overall composition, layout and a verified
+   visual result, normally coordinating assets, structure, placement, materials/effects and
+   scene review. Not every stage or packaging is required. Existing designs and primitive-only
+   construction still qualify; no literal "workflow" wording is needed.
+   Judge the whole requested deliverable before setup, not just its first small step.
+   For this path, verify workflow registration and start the Run before standalone Editor
+   provisioning; workflow initialize owns setup. `ensure_editor_ready` does not start a Run.
+   Scoped edits and single-asset operations default to direct execution, including batches,
+   async operations and iterative fixes. An empty scene, object count or App delegation alone
+   does not select a Run. Inspect the target when the scope is unclear.
    For code-owned work, start a managed 3D Run when explicitly requested, when the deliverable needs
    formal Run evidence, or when a required dependency, handoff, or recovery
    property cannot reliably be satisfied directly and the Run supplies it. Name

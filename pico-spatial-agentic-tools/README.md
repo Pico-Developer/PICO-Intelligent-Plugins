@@ -30,18 +30,21 @@ Follow this flow before asking your AI agent to use the PICO Spatial skills.
 
 Install Node.js 20+ and at least one supported agent host CLI.
 
-| Host            | `--agent-tool` | Required CLI                          | User-level setup status                                                                                                                                              |
-| --------------- | -------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code     | `claude-code`  | `claude`                              | `pico-cli setup` can register the marketplace and install the general plugin.                                                                                        |
-| Cursor          | `cursor`       | Cursor IDE                            | `pico-cli setup` is supported today; it installs the general plugin locally using `.cursor-plugin` manifests because public Cursor marketplace flow is not used yet. |
-| Codex           | `codex`        | `codex`                               | `pico-cli setup` registers the `.agents/plugins/marketplace.json` marketplace and installs or updates the general plugin.                                            |
-| GitHub Copilot  | `copilot`      | `copilot`                             | `pico-cli setup` can register or refresh the marketplace and install or update the general plugin.                                                                   |
-| Trae CLI        | `traecli`      | `traecli`                             | `pico-cli setup` can add the local marketplace and install or update the general plugin through Trae CLI marketplace commands.                                       |
-| OpenCode V2     | `opencode2`    | `opencode2` or verified V2 `opencode` | `pico-cli setup` writes Skills and MCP configuration into the OpenCode configuration it already uses, rather than installing a host plugin.                          |
-| CodeBuddy Code  | `codebuddy`    | `codebuddy`                           | `pico-cli setup` adds the local marketplace and installs or updates the general plugin for the current user.                                                         |
-| Qoder CLI       | `qoder`        | `qoder`                               | `pico-cli setup` installs or updates the general plugin from a prepared local bundle.                                                                                |
-| Antigravity CLI | `antigravity`  | `agy`                                 | `pico-cli setup` installs or updates the general plugin from a prepared local bundle.                                                                                |
-| Grok CLI        | `grok`         | `grok`                                | `pico-cli setup` installs or updates the general plugin from a prepared local bundle as a trusted plugin so its Skills and MCP servers activate.                     |
+| Host             | `--agent-tool`                   | Required CLI                          | User-level setup status                                                                                                                                              |
+| ---------------- | -------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code      | `claude-code`                    | `claude`                              | `pico-cli setup` can register the marketplace and install the general plugin.                                                                                        |
+| Cursor           | `cursor`                         | Cursor IDE                            | `pico-cli setup` is supported today; it installs the general plugin locally using `.cursor-plugin` manifests because public Cursor marketplace flow is not used yet. |
+| Codex            | `codex`                          | `codex`                               | `pico-cli setup` registers the `.agents/plugins/marketplace.json` marketplace and installs or updates the general plugin.                                            |
+| GitHub Copilot   | `copilot`                        | `copilot`                             | `pico-cli setup` can register or refresh the marketplace and install or update the general plugin.                                                                   |
+| Trae CLI         | `traecli`                        | `traecli`                             | `pico-cli setup` can add the local marketplace and install or update the general plugin through Trae CLI marketplace commands.                                       |
+| OpenCode V2      | `opencode2`                      | `opencode2` or verified V2 `opencode` | `pico-cli setup` writes Skills and MCP configuration into the OpenCode configuration it already uses, rather than installing a host plugin.                          |
+| CodeBuddy Code   | `codebuddy`                      | `codebuddy`                           | `pico-cli setup` adds the local marketplace and installs or updates the general plugin for the current user.                                                         |
+| Qoder CLI        | `qoder`                          | `qoder`                               | `pico-cli setup` installs or updates the general plugin from a prepared local bundle.                                                                                |
+| Qwen Code        | `qwen-code` (alias `qwen`)       | `qwen`                                | `pico-cli setup` installs the General native extension; project configuration installs platform Skills and MCP.                                                      |
+| Antigravity CLI  | `antigravity`                    | `agy`                                 | `pico-cli setup` installs or updates the general plugin from a prepared local bundle.                                                                                |
+| Grok CLI         | `grok`                           | `grok`                                | `pico-cli setup` installs or updates the general plugin from a prepared local bundle as a trusted plugin so its Skills and MCP servers activate.                     |
+| DeepSeek Harness | `deepseek-harness` (alias `dsh`) | `dsh`                                 | `pico-cli setup` installs the user-level General bundle; project configuration installs platform Skills.                                                             |
+| Kimi Code        | `kimi-code` (alias `kimi`)       | `kimi`                                | `pico-cli setup` installs the General plugin through Kimi’s local API; project configuration installs platform Skills.                                               |
 
 `claude` is accepted as a compatibility alias for `claude-code` and is normalized
 before setup or diagnostic work begins. Generated commands should use the canonical
@@ -93,9 +96,17 @@ plugin's `pico-project-setup` skill detects the platform), or configure it direc
 pico-cli project configure --platform spatial --project /absolute/path/to/project --agent-tool claude-code --yes
 ```
 
-`project configure` writes the project's skills and managed `AGENTS.md` routing
-for the Hosts that already have the general plugin. Missing optional host CLIs are skipped with
-guidance; install that host later, rerun setup for it, and configure the project again.
+`project configure` selects eligible Hosts from the persisted user-level setup records. When
+`--agent-tool` is omitted or set to `all`, it selects only Hosts recorded with the general plugin.
+If no such Host or no valid region is recorded, it fails with `SETUP_REQUIRED`. If an explicitly
+selected Host lacks the general plugin record, it fails before writing project resources with
+`AGENT_HOST_NOT_SET_UP`. Run the setup command shown in the error, then configure the project again.
+
+For a recorded Host, project configuration continues even if its CLI is unavailable. It uses the
+plugin source selected by setup to write the project's Skills, managed `AGENTS.md` routing, and
+project-level Host record. A Host result of `configured` means these resources were written
+successfully. Verify separately that the Host can start and load them, following `hostActions` for
+trust and resource discovery.
 
 Each Host stores project resources in its own project layout, so this plugin is not registered in a
 Host marketplace.
@@ -187,16 +198,18 @@ Distributable assets live under `skills/` (each host's `plugin.json` points to t
 
 - `skills/threejs-to-spatial/`: Migration workflow for converting a native Three.js, WebGL, or WebXR frontend project into a new PICO Spatial SDK Android/Kotlin app. It inventories the complete page experience, admits only version-verified Spatial mappings, freezes a measurable conversion contract, runs a lossless optimization pass with performance budgets, and verifies the generated app without retaining a web runtime.
 - `skills/porting-android-app/`: Porting an Android app to PICO OS with Spatial SDK, including code refactoring, SDK integration, dependency resolution, and UI adaption.
-- `skills/spatial-app-onboarding/`: Reusable onboarding skill for creating or continuing a first working Spatial SDK app from templates, especially empty-directory quickstarts, new Spatial apps, and 3D model starter demos.
+- `skills/spatial-app-onboarding/`: Create a Spatial SDK project and get it running for the first time. This can include displaying a supplied 3D model. Use `spatial-app-dev-workflow` to build app features such as selecting a model or changing its color.
 - `skills/spatial-sdk-guideline/`: Day-to-day PICO Spatial SDK 3D development guide (Stage/WindowContainer, ECS, asset loading, materials/lighting, animation, physics, interaction, coordinates/units, performance budgets, etc.). For non-trivial SDK/API facts, use `pico-dev-knowledge` MCP as the primary retrieval source when available; use curated pages under `skills/spatial-sdk-guideline/reference/` for workflow guidance, stable examples, and fallback context. Includes the `skills/spatial-sdk-guideline/playbooks/scene-surface-placement.md` sub-flow for placing content onto detected real-world surfaces (walls, tables, floors).
-- `skills/spatial-design-to-app/`: UI design interpretation, source extraction, Compose implementation and visual verification guidance, consumed by development stages as needed. The existing standalone UI flow remains available when explicitly selected or continuing a Run. It does not automatically own a whole app request or launch from a one-line intent. Figma extraction requires the external `codin-d2c-figma-to-code` MCP server.
-- `skills/pico-spatial-app-designer/`: Design-package production and repair, directly or for an upstream caller. It composes and reviews Preview, records Spec, and returns actual visual assets and evidence. Managed callers retain their real receipt contract; direct callers do not need a synthetic Handoff.
-- `skills/spatial-app-dev-workflow/`: Development backbone for new and existing apps, including UI and behavior changes. It loads onboarding and specialist guidance as needed, coordinates implementation/review/verification and supports direct execution or an explicitly selected managed dev workflow. Managed execution may increase Token usage and elapsed time.
+- `skills/spatial-design-to-app/`: Shared application implementation knowledge for Spec, extracted Figma information, screenshots and combined sources, plus focused component/API questions. `app-reference/` provides mappings and Kotlin examples; Spec selection and applicable verification are optional tools for the corresponding task.
+- `skills/pico-spatial-app-designer/`: Application design, Figma extraction and design knowledge. Keeps the six-stage method and current `design/` library, with Figma-specific source instructions in `figma/`; agents choose source combinations and artifacts for the task. Figma extraction uses an available source tool; the external `codin-d2c-figma-to-code` server is not installed by this plugin.
+- `skills/spatial-quality-review/`: Application composition specialist; evidence-backed quality review, scoped audits and refactor parity.
+- `skills/spatial-app-dev-workflow/`: Development backbone for new and existing apps, including UI and behavior changes. For a new authorized app-development task, choose direct or managed execution from the task context; explicit choices and existing execution are preserved. The caller reports managed progress and possible time/Token costs, and can stop the Run for direct development while preserving existing work.
 - `skills/spatial-accessibility/`: Contract-driven A11Y authoring and model/panel operation through one-call `interact act`, ordered batch, and cross-surface route execution.
 - `skills/spatial-sdk-update/`: PICO Spatial SDK version update/migration assistant (with risk notes and constraints).
-- `skills/spatial-editor/`: Managed Spatial Editor authoring package split into `SKILL.md` for workflow/task decomposition, `contracts.md` for public Handoff forms, and `recovery.md` for rejected submissions, error codes, interruptions, and blockers.
+- `skills/spatial-editor/`: Editor authoring guidance that discovers `spatial-editor-workflow` and follows its active node contracts.
 - `skills/spatial-bundle-scene-reader/`: On-demand reading of an existing Editor handoff. Covers manifest field inventory, scoped name lookup, bounded subtree extraction, mapping a manifest path to level-by-level runtime traversal, and the manifest's known gaps (empty `components`, runtime-unstable `entityId`, non-key `path`).
 - `skills/spatial-sdk-scene-builder/`: Kotlin/Spatial SDK Entity scene implementation and repair skill for code-owned hierarchy, asset loading, transforms, bounds-aware placement, SpatialView/WindowContainer clipping, and runtime validation. Explicit offline transform plans remain supported as intermediate artifacts; editor-authored scene or asset content stays with `spatial-editor`.
+- `skills/scene-inspector/`: Live EC snapshots, field events and edits, and Scene Export through PICO CLI.
 - general’s `pico-env-doctor`: Verify-first environment workflow for tasks that execute `pico-cli`, query MCP, install/update plugin hosts, or start emulator/device workflows. It checks whether `pico-cli` is installed/current, discovers supported setup/plugin/MCP commands before doctor-style checks, allows short-term session reuse of healthy results, and requires explicit authorization before running repair commands.
 - general’s `pico-cli-device-target`: Reusable target-classification gate that distinguishes real PICO hardware from an emulator before device-specific workflows.
 - general’s `pico-cli-screenshot`: Screenshot-only `pico-cli` workflow that consumes target classification and selects flat or spatial capture with PNG validation.
@@ -204,8 +217,6 @@ Distributable assets live under `skills/` (each host's `plugin.json` points to t
 - general’s `pico-emulator-usage`: Emulator-specific `pico-cli` supplement for real emulator/device workflows, including emulator lifecycle, APK install/launch, file transfer, recordings, and log/logcat workflows.
 - `skills/spatial-app-performance-workflow/`: Entry for Spatial performance capture, analysis, repair, and diagnosis, using native Profiler Workflows or the installed Craft adapter and routing deeper evidence analysis.
 - `skills/spatial-app-performance-analysis/`: Downstream evidence analysis invoked by the performance Workflow Skill, using supplied Trace data and findings for topic-level diagnosis and reports.
-- `skills/spatial-ui-ability/`: SpatialUI capability lookup for focused API questions, production-ready Kotlin snippets, and the on-demand capability-resolution phase inside `spatial-design-to-app`, covering gestures, Vibrant, hover effects, window constraints, depth layout, glass materials, Z offsets, 3D transforms, and Augment-style windows.
-- `skills/spatial-ui-design-style/`: SpatialUI application-side design-system and code-admission contract for focused UI questions and the mandatory pre-build/verification phases inside `spatial-design-to-app`, covering PicoTheme usage, token and typography role selection, built-in component preference, and custom Compose UI that matches native SpatialUI interaction conventions.
 - `skills/spatialml/`: Kotlin Spatial SDK workflow for creating, extending, or debugging SpatialML-enabled apps after completing Kotlin SDK setup. Its focused references cover beginner natural-language app creation, Pipeline Zoo discovery/adaptation/Kotlin loading, and implementation workflows such as camera-to-model inference, operator selection, 2D-to-3D placement, Spatial output, synchronization, and readback. Exact SDK APIs come from `pico-dev-knowledge`, not project-local copies of SDK documentation.
 
 ## Manual Entry Points
@@ -217,10 +228,13 @@ The recommended path is `pico-cli setup` followed by `pico-cli project configure
 - Cursor: `.cursor-plugin/plugin.json`
 - GitHub (Copilot/Workflow integrations): `.github/plugin/plugin.json`
 - CodeBuddy Code: `.codebuddy-plugin/plugin.json`
+- Qwen Code: `qwen-extension.json` generated by setup from the shared payload; no extra author-maintained manifest
 - Qoder CLI: `.qoder-plugin/plugin.json`
 - Grok CLI: `.grok-plugin/plugin.json`; Grok discovers `skills/` and MCP by convention, so its manifest declares only plugin identity
 - Antigravity CLI: the plugin-level `plugin.json` at this directory's root
 - Trae CLI: project resources written by `pico-cli project configure` / `pico-cli plugin update`
+- DeepSeek Harness: standard npm bundles generated from shared plugin assets during packaging
+- Kimi Code: `kimi.plugin.json` generated from shared assets in setup staging; managed by the native local plugin API
 - OpenCode V2: no plugin manifest; `pico-cli project configure` writes project Skills into the Host's project layout
 - Plugin MCP source: none; the user-level general plugin declares all three shared PICO MCP servers
 
@@ -236,18 +250,17 @@ npx -y @picoxr/pico-cli editor:bootstrap
 
 The `pico-dev-knowledge` server (`npx -y @picoxr/pico-cli knowledge:server`) belongs to the general plugin `pico-general-agentic-tools`, which `pico-cli setup` installs once per user. It serves the knowledge version selected for this project.
 
-The gateway exposes one public `spatial-3d-generation` root Workflow. Use
-`start_3d_generation_workflow` with `backendPreference="editor"` or `"codegen"` for the
-backend-neutral lifecycle. `spatial-editor` continues to use `start_editor_workflow`,
-which is a compatible wrapper fixed to the Editor Child. Resume, status, wait, and
-cancel always use the root Run ID and latest root Handoff; callers cannot start or
-control either Child directly. The Workflow Service owns root/Child lifecycle and
-Handoff arbitration. Editor Domain Drivers own runtime-selected Editor capabilities,
-while the Codegen Child owns bounded Kotlin source authoring, controlled Gradle build,
-and source/build evidence. Editor download channels are selected by the pico-cli build
-policy and are not user-configurable.
+The gateway exposes the public `spatial-3d-generation` root Workflow for
+`backendPreference="codegen"`. Resume, status, wait and cancel use the root Run ID
+and latest Handoff. The Codegen Child owns bounded Kotlin source authoring,
+controlled Gradle build and source/build evidence.
 
-This platform plugin provisions no MCP servers. `pico-spatial-editor` comes from general at the user level. The Figma route in `skills/spatial-design-to-app/` additionally needs the `codin-d2c-figma-to-code` MCP server (`d2c_get_figma_data`, `d2c_download_icons`, `d2c_verify_code`, `d2c_cleanup_temp`) configured in your own host. Without it, that skill re-routes a Figma request to a screenshot/mockup flow or reports BLOCKED rather than generating unverified code — see `AGENTS.md` → "External MCP prerequisites".
+Editor authoring uses `spatial-editor-workflow` through CLI workflow commands. The maintained
+package is included in current public and internal CLI builds; verify its registration in
+the CLI used for this task before starting. Its active node
+Skills own native Editor operations, independent review and packaging.
+
+This platform plugin provisions no MCP servers. `pico-spatial-editor` comes from general at the user level. Designer's `figma/` reference describes extraction through an available source tool, including the external `codin-d2c-figma-to-code` server. Missing source access is reported explicitly; supplied screenshots or exports can support the task with reduced evidence. Optional D2C code review belongs to application implementation.
 
 Installing `pico-cli` is still the recommended setup path because setup/update commands and MCP server configuration expect the `pico-cli` command on `PATH`. When setup, plugin visibility, skill loading, or MCP connectivity is suspect, use the `pico-env-doctor` verify-first workflow before environment-dependent CLI or MCP work. It is not required for purely local code reading or static project analysis.
 
@@ -313,3 +326,10 @@ Use `spatialml-debugging` (`skills/spatialml-debugging/`) for verbose service lo
 operator failure diagnosis, and explicit global tensor inspection. The workflow checks the actual
 SDK and service mode, correlates execution with values, and disables all debug flags afterward.
 It explains the service readback permission bypass and resource cleanup.
+
+## Application quality review
+
+Use `spatial-quality-review` for a scoped application diff review, project quality audit, delivery review or behaviour-preserving refactor. It composes domain guidance and returns evidence to the current caller; it does not start a managed Run or replace SDK, accessibility or performance owners.
+
+Read [the specialist Skill](skills/spatial-quality-review/SKILL.md). This is an application composition
+layer in the existing Spatial distribution, above reusable SDK and device capabilities.

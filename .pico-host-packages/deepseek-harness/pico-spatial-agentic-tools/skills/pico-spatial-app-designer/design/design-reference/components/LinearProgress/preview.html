@@ -1,0 +1,64 @@
+<!-- @dsCard group="Feedback" height=540 subtitle="Progress sizes, ends and download colors" -->
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinearProgress · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .pair{display:flex;flex-wrap:wrap;gap:24px}
+    .pair section{width:min(100%,360px)}
+    .sample,.file{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+    .panel{padding:20px;border-radius:12px}
+    .panel{background:#546478;display:grid;gap:20px}
+    .transfer{overflow:hidden;border-radius:14px}
+    .transfer img{display:block;width:100%;height:88px;object-fit:cover}
+    .file{padding:16px 20px 20px}
+    .transfer-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  </style>
+</head><body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>LinearProgress</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>LinearProgress</h1></header>
+  <main class="sui-stage">
+    <h2>Basic usage · 60% progress</h2>
+    <div class="pair">
+      <section>
+        <h3>Bar thickness</h3>
+        <p>Both bars have rounded ends.</p>
+        <div class="panel">
+          <div class="sample"><sui-text text="4dp · Small (default)" color="#FFFFFF"></sui-text><sui-linear-progress id="progress-small" progress="0.6" semantic-label="4dp rounded bar"></sui-linear-progress></div>
+          <div class="sample"><sui-text text="8dp · Regular" color="#FFFFFF"></sui-text><sui-linear-progress id="progress-regular" progress="0.6" height="Regular" semantic-label="8dp rounded bar"></sui-linear-progress></div>
+        </div>
+      </section>
+      <section>
+        <h3>End shape</h3>
+        <p>Both bars are 8dp thick.</p>
+        <div class="panel">
+          <div class="sample"><sui-text text="Rounded ends (default)" color="#FFFFFF"></sui-text><sui-linear-progress id="round-ends" progress="0.6" height="Regular" edge-style="RoundCorner" semantic-label="Rounded ends"></sui-linear-progress></div>
+          <div class="sample"><sui-text text="Flat ends" color="#FFFFFF"></sui-text><sui-linear-progress id="flat-ends" progress="0.6" height="Regular" edge-style="Flat" semantic-label="Flat ends"></sui-linear-progress></div>
+        </div>
+      </section>
+    </div>
+    <h2>Style adaptation</h2>
+    <div class="pair">
+      <section><h3>Film export · Custom colors</h3>
+        <div class="transfer" style="background:#392640">
+          <img src="../Toolbar/film-review-stills.webp" alt="">
+          <div class="file">
+            <div class="transfer-head"><sui-text text="Exporting rough cut" text-style="titleMedium" color="#FFF4EC"></sui-text><sui-text text="60%" color="#FFB677"></sui-text></div>
+            <sui-linear-progress id="download-active" progress="0.6" background-color="#795B74" indicator-color="#FFB677" semantic-label="Rough cut export"></sui-linear-progress>
+          </div>
+        </div>
+      </section>
+      <section><h3>Offline trail · Custom colors and full width</h3>
+        <div class="transfer" style="background:#ECF3E9">
+          <img src="../AttachmentPanel/boardwalk.webp" alt="">
+          <div class="file">
+            <div class="transfer-head"><sui-text text="Saving boardwalk map" text-style="titleMedium" color="#203D32"></sui-text><sui-text text="60%" color="#17664B"></sui-text></div>
+            <sui-linear-progress id="download-full" progress="0.6" background-color="#B9D1BE" indicator-color="#17664B" style="width:100%" semantic-label="Boardwalk map download"></sui-linear-progress>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body></html>

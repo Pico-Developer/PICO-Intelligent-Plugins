@@ -1,6 +1,6 @@
 <!-- @dsCard group="Selection" height=560 subtitle="States and partial selection" -->
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,45 +13,68 @@
     .section-title{margin:0 0 12px;font-size:14px;line-height:20px;font-weight:600}
     .state-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
     .checkbox-row{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;line-height:20px;cursor:pointer}
-    .checkbox-row>span{min-width:0}
+    .checkbox-row>sui-text{min-width:0}
     .checkbox-row sui-checkbox,.checkbox-row sui-tri-state-checkbox{flex:none}
     .checkbox-row.is-disabled{cursor:default}
     .selection-group{max-width:280px}
     .selection-children{padding-left:24px}
     @media(max-width:600px){.checkbox-gallery{max-width:calc(100% - 32px);margin:0 16px;padding:16px}.state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .checkbox-gallery h2{font-size:22px;margin:0 0 16px}.case{margin-top:16px;border-radius:14px;padding:18px}.album{background:#f7efe4;color:#3e291c}.stems{background:#e0eee9;color:#183c35}
   </style>
 </head>
 <body>
   <nav class="preview-nav"><a href="../../index.html">All components</a><span>Checkbox</span><a href="README.md">Guidelines</a></nav>
   <header class="preview-intro"><h1>Checkbox</h1><p>States, clickable labels and partial selection</p></header>
   <div class="sui-stage checkbox-gallery">
-    <section aria-labelledby="states-title">
-      <h2 id="states-title" class="section-title">States and sizes</h2>
+    <section id="checkbox">
+      <h2>Checkbox</h2>
+      <h3 class="section-title">Basic usage</h3>
       <div class="state-grid">
-        <div class="checkbox-row"><sui-checkbox semantic-label="Unchecked"></sui-checkbox><span>Unchecked</span></div>
-        <div class="checkbox-row"><sui-checkbox checked semantic-label="Checked"></sui-checkbox><span>Checked</span></div>
-        <div class="checkbox-row"><sui-tri-state-checkbox state="indeterminate" semantic-label="Indeterminate"></sui-tri-state-checkbox><span>Indeterminate</span></div>
-        <div class="checkbox-row"><sui-checkbox size="small" semantic-label="Small unchecked"></sui-checkbox><span>Small · unchecked</span></div>
-        <div class="checkbox-row"><sui-checkbox size="small" checked semantic-label="Small checked"></sui-checkbox><span>Small · checked</span></div>
-        <div class="checkbox-row is-disabled"><sui-checkbox checked disabled semantic-label="Disabled checked"></sui-checkbox><span>Disabled · checked</span></div>
+        <div class="checkbox-row"><sui-checkbox  semantic-label="Regular"></sui-checkbox><sui-text text="Regular" text-style="bodyMedium"></sui-text></div>
+        <div class="checkbox-row"><sui-checkbox content-size="small" semantic-label="Small"></sui-checkbox><sui-text text="Small" text-style="bodyMedium"></sui-text></div>
+        <div class="checkbox-row"><sui-checkbox checked semantic-label="Checked"></sui-checkbox><sui-text text="Checked" text-style="bodyMedium"></sui-text></div>
+        <div class="checkbox-row"><sui-checkbox checked disabled semantic-label="Disabled"></sui-checkbox><sui-text text="Disabled" text-style="bodyMedium"></sui-text></div>
       </div>
-    </section>
-    <section aria-labelledby="selection-title">
-      <h2 id="selection-title" class="section-title">Select all and partial selection</h2>
-      <div class="selection-group" role="group" aria-labelledby="selection-title">
-        <div class="checkbox-row"><sui-tri-state-checkbox id="select-all" state="indeterminate" semantic-label="Select all"></sui-tri-state-checkbox><span>Select all</span></div>
-        <div class="selection-children">
-          <div class="checkbox-row"><sui-checkbox id="select-photos" checked semantic-label="Photos"></sui-checkbox><span>Photos</span></div>
-          <div class="checkbox-row"><sui-checkbox id="select-videos" semantic-label="Videos"></sui-checkbox><span>Videos</span></div>
+      <article id="custom-colors" class="case album">
+        <h3 class="section-title">Style adaptation · Photo album</h3>
+        <div class="checkbox-row"><sui-checkbox id="captions" action="setIncludeCaptions" checked background-color="#714631" content-color="#FFFFFF" border-color="#86573B" semantic-label="Include captions"></sui-checkbox><sui-text text="Include captions" text-style="bodyMedium"></sui-text></div>
+        <div class="checkbox-row"><sui-checkbox  background-color="#714631" content-color="#FFFFFF" border-color="#86573B" semantic-label="Include dates"></sui-checkbox><sui-text text="Include dates" text-style="bodyMedium"></sui-text></div>
+        <div role="status"><sui-text id="export-summary" text="Captions included in export" text-style="bodySmall"></sui-text></div>
+      </article>
+      <article class="case stems" id="checkmark-colors">
+        <h3 class="section-title">Checkmark color</h3>
+        <div class="state-grid">
+          <div class="checkbox-row"><sui-checkbox checked background-color="#205447" content-color="#FFFFFF" border-color="#205447" semantic-label="White checkmark"></sui-checkbox><sui-text text="White" text-style="bodyMedium"></sui-text></div>
+          <div class="checkbox-row"><sui-checkbox checked background-color="#205447" content-color="#FFE795" border-color="#205447" semantic-label="Pale yellow checkmark"></sui-checkbox><sui-text text="Pale yellow" text-style="bodyMedium"></sui-text></div>
         </div>
-      </div>
+      </article>
+    </section>
+    <section id="tri-state-checkbox">
+      <h2>TriStateCheckbox</h2>
+      <article id="stem-export" class="case stems">
+        <h3 id="selection-title" class="section-title">Style adaptation · Export audio tracks</h3>
+        <div class="selection-group" role="group" aria-labelledby="selection-title">
+        <div class="checkbox-row"><sui-tri-state-checkbox id="select-all" action="toggleAllTracks" aria-controls="vocals drums" state="indeterminate" background-color="#206253" content-color="#FFFFFF" border-color="#387365" semantic-label="Select all tracks"></sui-tri-state-checkbox><sui-text text="Select all tracks" text-style="bodyMedium"></sui-text></div>
+          <div class="selection-children">
+        <div class="checkbox-row"><sui-checkbox id="vocals" checked background-color="#206253" content-color="#FFFFFF" border-color="#387365" semantic-label="Vocals"></sui-checkbox><sui-text text="Vocals" text-style="bodyMedium"></sui-text></div>
+        <div class="checkbox-row"><sui-checkbox id="drums" background-color="#206253" content-color="#FFFFFF" border-color="#387365" semantic-label="Drums"></sui-checkbox><sui-text text="Drums" text-style="bodyMedium"></sui-text></div>
+          </div>
+        </div>
+      </article>
     </section>
   </div>
   <script>
     customElements.whenDefined('sui-checkbox').then(() => {
       const gallery = document.querySelector('.checkbox-gallery');
-      const all = document.getElementById('select-all');
-      const children = [document.getElementById('select-photos'), document.getElementById('select-videos')];
+
+      const captions = gallery.querySelector('sui-checkbox[action="setIncludeCaptions"]');
+      function setIncludeCaptions(checked) {
+        document.getElementById('export-summary').setAttribute(
+          'text', checked ? 'Captions included in export' : 'Captions omitted from export'
+        );
+      }
+      captions.addEventListener('checked-change', event => setIncludeCaptions(event.detail.checked));
+      setIncludeCaptions(captions.hasAttribute('checked'));
 
       // Labels and row space activate the same control; direct clicks already toggle it.
       gallery.addEventListener('click', event => {
@@ -64,23 +87,25 @@
         checkbox.click();
       });
 
-      function setChecked(control, checked) {
-        control.setAttribute('state', checked ? 'on' : 'off');
-        control.toggleAttribute('checked', checked);
-      }
+      for (const all of gallery.querySelectorAll('sui-tri-state-checkbox[action="toggleAllTracks"][aria-controls]')) {
+        const children = all.getAttribute('aria-controls').trim().split(/\s+/)
+          .map(id => document.getElementById(id));
+        if (!children.every(control => control?.matches('sui-checkbox'))) continue;
 
-      function updateParent() {
-        const count = children.filter(control => control.state === 'on').length;
-        all.setAttribute('state', count === children.length ? 'on' : count === 0 ? 'off' : 'indeterminate');
-        all.toggleAttribute('checked', count === children.length);
-      }
+        function updateParent() {
+          const count = children.filter(control => control.state === 'on').length;
+          all.setAttribute('state', count === 0 ? 'off' : count === children.length ? 'on' : 'indeterminate');
+        }
 
-      all.addEventListener('checked-change', event => {
-        children.forEach(control => setChecked(control, event.detail.checked));
+        function toggleAllTracks() {
+          const select = children.some(control => control.state !== 'on');
+          children.forEach(control => control.toggleAttribute('checked', select));
+          updateParent();
+        }
+        all.addEventListener('checked-change', toggleAllTracks);
+        children.forEach(control => control.addEventListener('checked-change', updateParent));
         updateParent();
-      });
-      children.forEach(control => control.addEventListener('checked-change', updateParent));
-      updateParent();
+      }
     });
   </script>
 </body>

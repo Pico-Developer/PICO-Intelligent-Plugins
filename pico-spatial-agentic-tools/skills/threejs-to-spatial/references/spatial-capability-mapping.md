@@ -192,7 +192,8 @@ Both Three.js and Spatial 3D coordinates can be treated as metric right-handed s
 project's units must not be assumed to be meters. The migration contract must state:
 
 - Evidence of the source units and the target metric ratio.
-- The conversion from the source forward axis and the model forward axis to the target Stage forward `-Z`.
+- The conversion from the source forward axis and the model forward axis into target Stage coordinates
+  (`+X` right, `+Y` up, and `+Z toward the user`).
 - The source scene AABB for the fully assembled state and all range-changing states.
 - The clipped AABB measured at runtime for the target 3D space region under the current container and
   full page layout (the current probe implementation covers the actual `SpatialView` 3D render region).

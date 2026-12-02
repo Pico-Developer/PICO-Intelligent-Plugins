@@ -21,6 +21,34 @@ the requested media passes visual inspection, or until repeated fresh evidence s
 and identifies a concrete non-recoverable blocker. Keep retries bounded and evidence-driven: never
 repeat the same rectangle, probe distance, or stale frame after it has already failed.
 
+## Initial Orbit Distance
+
+For the first target frame, a complete subject that is merely larger than the requested composition
+does not trigger an automatic retreat from a parallax estimate. It stays at the measured current
+radius; only a fresh post-move semantic `refine` can authorize a retreat.
+
+For an animated target (`--animated`), the initial fit also never approaches: a probe-time rectangle
+cannot prove clearance while the subject keeps moving toward the camera. The radius stays at the
+measured reference distance and `geometry.framing.adjustment` reports `hold`. Use a fresh post-move
+rectangle with `refine: true` to authorize any new composition, and inspect the preserved recording
+because a fitted pivot and acknowledged poses do not prove continuous visibility.
+
+## Probe Reference Consistency
+
+For views requiring a validation ray, collect the initial and wider probes from the same
+reference view before moving to the prepared front or orbit view. Use each returned frame's
+actual `pose` with that frame's rectangles. A shared top-level `originalPose` is the session's
+restoration reference; it does not prove that two probe runs began at the same current pose.
+Check the origin frames, not only this shared field, when combining observations.
+
+For example, initial probe → centered front move → wider probe mixes two reference views.
+If this produces a lateral-axis rejection, restore the intended reference or reacquire a coherent
+probe set from one current view; do not rotate or rewrite recorded poses to make validation pass.
+Reinspect the subject if deployment, window placement or animation changed in between.
+A valid held target can still serve later views in the same unchanged session: this check does
+not require fresh probes before every screenshot or repeated view. Keep acquisition, movement
+and selected captures together in the reusable plan/script when preparing repeated observations.
+
 ## Target Schema
 
 ```json
@@ -51,3 +79,11 @@ repeat the same rectangle, probe distance, or stale frame after it has already f
 ```
 
 Example values demonstrate the schema; derive all members and poses from current-session images.
+
+## Target Reuse and Stale Geometry
+
+For a new or invalidated target, complete grounding and composition from fresh visual evidence without
+precomputed rectangles, Poses, pivots, radii from an unverified earlier camera session. A change of
+Agent alone does not invalidate a target: reuse the validated target and plan in the same unchanged
+camera session, checking the actual subject and requested view. Reground when the subject, placement,
+reference pose or session has changed; do not transfer stale geometry across those changes.

@@ -9,8 +9,11 @@ Platform plugins are configured into each project from here, so one setup covers
 - **Skills** (`skills/`):
   - `pico-project-setup` — detects whether the working directory is a Spatial or Unity project, configures the matching platform plugin into the project for the current agent host with `pico-cli project configure`, and continues the original task in the same session.
   - `pico-cli` — generic `pico-cli` usage: command discovery, command-family selection, output formats, device targeting, safe defaults, managed sub-CLIs, and command-level emulator, device, app, capture, log, perf, and SpatialML usage.
+  - `pico-app-function` — system-level App Function operations over ADB: capability discovery, prepare/restore, recentering, capture setup, and text input. Real-device artifacts use ordinary PNG screenshot and recording commands.
+  - `pico-project-icon` — application launcher artwork, background/foreground PNG preparation and local icon/SDF integration through `pico-cli project icon create`, shared across frameworks. Current resource writes target an Android Gradle module, including Unity Android exports, without requiring a Spatial platform plugin.
   - `pico-aps-cli` — regional APS credit balance, recharge-page, and transaction-history workflows.
-  - `pico-auth-cli` — safe regional PICO browser authorization, login-state, refresh, and logout workflows.
+  - `pico-auth-cli` — safe regional PICO browser authorization, pending-flow recovery, login-state, refresh, and logout workflows.
+  - `pico-openusd-mesh` — precise procedural static meshes as USD, USDZ and GLB from one MeshSpec; pinned OpenUSD is installed on demand into a workspace venv using an existing Python.
   - `pico-sgs-cli` — guarded regional PICO Spatial Generation Service workflows for 3D and image generation, task status, monitoring, and artifact downloads.
   - `pico-release-cli` — regional VibeLab app configuration, asset, draft, deploy-key, review, status, offlining, and deletion workflows.
   - `release-to-vibelab` — end-to-end project detection, publishing-asset preparation, GitHub repository and Deploy Key setup, VibeLab draft upload, legal confirmation, and review submission across Auth and Release.
@@ -46,7 +49,7 @@ resources land where the session actually loads them. Switching knowledge versio
 `pico-cli knowledge pull <version>` and `pico-cli knowledge use <version>` and needs no setup
 re-run.
 
-See the marketplace root README for the supported agent hosts, the `--agent-tool` values, and each host's install mechanism.
+For Kimi Code and other host-specific setup commands, see [Host Integration Points](#host-integration-points) below. The [marketplace setup guide](https://github.com/Pico-Developer/PICO-Intelligent-Plugins#recommended-developer-setup) covers CLI installation and region selection.
 
 ## Host Integration Points
 
@@ -57,10 +60,13 @@ The recommended path is `pico-cli setup`. If you manually inspect or import this
 - Cursor: `.cursor-plugin/plugin.json`
 - GitHub Copilot (and GitHub Workflow integrations): `.github/plugin/plugin.json`
 - CodeBuddy Code: `.codebuddy-plugin/plugin.json`
+- Qwen Code: `pico-cli setup --agent-tool qwen` installs the native extension. Install the official Qwen CLI first and reload Qwen after setup.
 - Qoder CLI: `.qoder-plugin/plugin.json`
 - Grok CLI: `.grok-plugin/plugin.json`; Grok discovers `skills/` and MCP by convention, so its manifest declares only plugin identity
 - Antigravity CLI: the plugin-level `plugin.json` at this directory's root
 - Trae CLI: local marketplace installation driven by `pico-cli setup` / `pico-cli plugin update`
+- DeepSeek Harness: `pico-cli setup --agent-tool dsh` installs the generated native npm bundle into the selected DSH profile.
+- Kimi Code: install the `kimi` CLI first. Then `pico-cli setup --agent-tool kimi-code` (alias `kimi`) installs the native plugin through the local Kimi API. Run `/reload` or begin a new session after setup or update.
 - OpenCode V2: no plugin manifest; `pico-cli setup` writes Skills and MCP entries into the OpenCode configuration
 - Plugin MCP source: `.mcp.json`; the Host loads the public defaults, while `pico-cli setup` materializes channel- and region-specific values for managed installations. Do not directly import an internal-channel `.mcp.json` as a portable ROW/US configuration.
 
@@ -89,7 +95,7 @@ Apache-2.0
 
 ## Shared device and environment tools
 
-General also owns `pico-env-doctor`, `pico-emulator-usage`, `pico-cli-device-target`, `pico-cli-screenshot`, and `capture-camera`. They support standalone tools and configured Spatial or Unity projects. Device operations require a compatible target; they do not require the Spatial platform plugin. SDK implementation still belongs to the project’s platform plugin.
+General also owns `pico-env-doctor`, `pico-emulator-usage`, `pico-cli-device-target`, `pico-cli-screenshot`, `pico-app-function`, and `capture-camera`. They support standalone tools and configured Spatial or Unity projects. Device operations require a compatible target; they do not require the Spatial platform plugin. SDK implementation still belongs to the project’s platform plugin.
 
 ### Updating an existing installation after this migration
 

@@ -1,0 +1,108 @@
+<!-- @dsCard group="Pickers" height=220 subtitle="SDK-aligned" -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DatePicker · Design reference</title>
+  <link rel="stylesheet" href="../../runtime/tokens.css">
+  <link rel="stylesheet" href="../../runtime/preview.css">
+  <script src="../../runtime/components.js" defer></script>
+  <style>
+    .date-trigger{display:inline-flex;align-items:center;gap:16px;min-height:52px;padding:0 18px;border:0;border-radius:12px;background:#eceef1;color:#282c30;font:inherit}
+    .date-trigger time{font-variant-numeric:tabular-nums;font-weight:600}
+    .birthday{background:#ffecda;color:#653d2b}.departure{background:#ecf0e7;color:#294d42}
+  </style>
+</head>
+<body>
+  <nav class="preview-nav"><a href="../../index.html">All components</a><span>DatePicker</span><a href="README.md">Guidelines</a></nav>
+  <header class="preview-intro"><h1>DatePicker</h1><p>Reference examples · original defaults unless explicitly overridden</p></header>
+  <div class="sui-stage stack" style="gap:40px;align-items:flex-start">
+    <h2>Basic usage</h2>
+    <div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:32px;width:100%">
+      <section class="stack" aria-label="Inline calendar with navigation header" style="gap:16px">
+        <p class="muted" style="margin:0">Inline · Navigation</p>
+        <sui-date-picker id="date-navigation" selected="2026-10-13"></sui-date-picker>
+      </section>
+      <section class="stack" aria-label="Inline calendar with dropdown header" style="gap:16px">
+        <p class="muted" style="margin:0">Inline · Dropdown</p>
+        <sui-date-picker id="date-dropdown" header-style="Dropdown" selected="2026-10-13"></sui-date-picker>
+      </section>
+    </div>
+    <section aria-labelledby="field-visit-heading" style="width:min(100%,456px)">
+      <h2 id="field-visit-heading">Style adaptation · Field visit</h2>
+      <div style="background:#E7EFE8;padding:20px;border-radius:16px">
+        <sui-date-picker id="field-visit" selected="2026-10-13" style="max-width:100%"
+          primary-content-color="#203E35" week-text-color="#476458" inactive-date-color="#4A6156"
+          today-background-color="#235B49" today-text-color="#FFFFFF"
+          selected-date-background-color="#A7D5B7"></sui-date-picker>
+      </div>
+    </section>
+  </div>
+  <section id="date-picker-dialog-examples" class="sui-stage stack" style="align-items:flex-start;gap:24px">
+    <h2>DatePickerDialog</h2>
+    <section aria-labelledby="default-dialog-heading">
+      <h3 id="default-dialog-heading">Default usage</h3>
+      <button type="button" class="date-trigger" aria-controls="date-dialog" aria-haspopup="dialog">Choose date <time datetime="2026-10-14">2026-10-14</time></button>
+    </section>
+    <section aria-labelledby="custom-dialog-heading">
+      <h3 id="custom-dialog-heading">Style adaptation</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:16px">
+        <button type="button" class="date-trigger birthday" aria-controls="birthday-dialog" aria-haspopup="dialog">
+          <span>Birthday</span><time datetime="1998-06-15">1998-06-15</time><span aria-hidden="true">✎</span>
+        </button>
+        <button type="button" class="date-trigger departure" aria-controls="departure-dialog" aria-haspopup="dialog">
+          <span>Departure</span><time datetime="2026-11-23">2026-11-23</time><span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+    <sui-date-picker-dialog id="date-dialog" hidden>
+      <sui-text slot="title" text="Choose a date"></sui-text>
+      <sui-date-picker slot="content" selected="2026-10-14"></sui-date-picker>
+      <sui-button slot="negative-button" action="cancelDate" container-color="var(--fill-semilight-alpha)" content-color="var(--label-darkest-alpha)"><sui-text text="Cancel"></sui-text></sui-button>
+      <sui-button slot="positive-button" action="saveDate"><sui-text text="Confirm"></sui-text></sui-button>
+    </sui-date-picker-dialog>
+    <sui-date-picker-dialog id="birthday-dialog" surface-tint="#FFE5CFEC" hidden>
+      <sui-text slot="title" text="Edit birthday"></sui-text>
+      <sui-date-picker slot="content" selected="1998-06-15" header-style="Navigation" selected-date-background-color="#EDBC98"></sui-date-picker>
+      <sui-button slot="negative-button" action="cancelBirthday" container-color="var(--fill-semilight-alpha)" content-color="var(--label-darkest-alpha)"><sui-text text="Cancel"></sui-text></sui-button>
+      <sui-button slot="positive-button" action="saveBirthday" container-color="#77472F" content-color="#FFFFFF"><sui-text text="Save"></sui-text></sui-button>
+    </sui-date-picker-dialog>
+    <sui-date-picker-dialog id="departure-dialog" surface-image="departure-map.svg" corner-radius="20" hidden>
+      <sui-text slot="title" text="Choose departure date"></sui-text>
+      <sui-date-picker slot="content" selected="2026-11-23" selected-date-background-color="#AECFBA"></sui-date-picker>
+      <sui-button slot="negative-button" action="cancelDeparture" container-color="#51695D" content-color="#FFFFFF"><sui-text text="Cancel"></sui-text></sui-button>
+      <sui-button slot="positive-button" action="saveDeparture" container-color="#31594E" content-color="#FFFFFF"><sui-text text="Save"></sui-text></sui-button>
+    </sui-date-picker-dialog>
+  </section>
+  <script>
+    for (const trigger of document.querySelectorAll('.date-trigger')) {
+      const dialog = document.getElementById(trigger.getAttribute('aria-controls'));
+      const picker = dialog.querySelector('[slot="content"]');
+      const saved = trigger.querySelector('time');
+      function close() {
+        dialog.hidden = true;
+        trigger.focus();
+      }
+      trigger.addEventListener('click', () => {
+        const [year, month] = saved.dateTime.split('-');
+        picker.setAttribute('selected', saved.dateTime);
+        picker.removeAttribute('month');
+        picker.setAttribute('year', year);
+        picker.setAttribute('month', month);
+        dialog.hidden = false;
+        dialog.shadowRoot.querySelector('.panel').focus();
+      });
+      dialog.addEventListener('dismiss-request', event => {
+        if (event.target === dialog) close();
+      });
+      dialog.querySelector('[slot="negative-button"]').addEventListener('click-action', close);
+      dialog.querySelector('[slot="positive-button"]').addEventListener('click-action', () => {
+        saved.dateTime = picker.getAttribute('selected');
+        saved.textContent = saved.dateTime;
+        close();
+      });
+    }
+  </script>
+</body>
+</html>

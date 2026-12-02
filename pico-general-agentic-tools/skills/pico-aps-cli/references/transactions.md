@@ -37,13 +37,13 @@ without an offset, ask for its time zone before querying.
 Start with:
 
 ```bash
-pico-aps-cli-cn transactions --json
+<aps-command> transactions --json
 ```
 
 For one business request, pair `--app-id` with `--request-id`. For example:
 
 ```bash
-pico-aps-cli-cn transactions --app-id '<appId>' --request-id '<requestId>' --json
+<aps-command> transactions --app-id '<appId>' --request-id '<requestId>' --json
 ```
 
 ## Interpret the result

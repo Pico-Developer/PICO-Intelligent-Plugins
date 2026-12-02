@@ -10,17 +10,18 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from environment import check_environment
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--project-root", required=True, type=Path)
     parser.add_argument("--project-name", required=True)
-    parser.add_argument(
-        "--mode", required=True, choices=("picoxr", "openxr", "picospatial")
-    )
+    parser.add_argument("--mode", required=True, choices=("picoxr", "openxr", "picospatial"))
     parser.add_argument("--unity-version", required=True)
     parser.add_argument("--device", action="append", dest="devices", required=True)
     parser.add_argument("--business-type", required=True, choices=("toB", "toC"))
+    parser.add_argument("--editor-open-verified", action="store_true")
     return parser.parse_args()
 
 
@@ -62,6 +63,13 @@ def write_atomic(config_path: Path, config: dict[str, Any]) -> None:
 
 def main() -> None:
     args = parse_args()
+    if not args.editor_open_verified:
+        raise ValueError("Verify the target Editor opened past terms/license blockers first")
+    environment = check_environment(args.unity_version)
+    if not environment["ready_to_open"]:
+        raise ValueError(
+            "Unity terms and valid Editor license must be reverified before completion"
+        )
     config_path = args.project_root.resolve() / ".pico-cli" / "config.json"
     config = read_existing_config(config_path)
     config.pop("sdk", None)

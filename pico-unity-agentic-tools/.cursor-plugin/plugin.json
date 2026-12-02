@@ -2,7 +2,7 @@
   "$schema": "https://cursor.com/schemas/cursor-plugin/plugin.json",
   "name": "pico-unity-agentic-tools",
   "description": "Project Skills for PICO Unity development. Shared MCP services and Hooks are provided by the user-level general plugin. Helps AI agents assist with Unity project setup, the Unity Hub CLI, device debugging, build and deployment workflows, and PICO CLI device workflows.",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "author": {
     "name": "PICO Immersive Pte. Ltd."
   },

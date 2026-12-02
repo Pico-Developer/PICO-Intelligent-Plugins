@@ -6,6 +6,10 @@ license: 'Apache-2.0'
 
 # Three.js To Spatial
 
+For bundled Python scripts, load `pico-env-doctor` and follow its Python script readiness
+section before the first invocation. Use verified system or managed uv Python, preserving this
+Skill's installation/network policy, pinned dependencies and any prepared interpreter.
+
 Convert a native Three.js project into a new PICO Spatial SDK Android/Kotlin
 project by rebuilding supported semantics. This is a gated, lossy migration, not
 source-to-source translation. Pursue complete source-visible behavior and page

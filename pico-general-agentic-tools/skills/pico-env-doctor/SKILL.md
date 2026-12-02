@@ -1,8 +1,8 @@
 ---
 name: pico-env-doctor
-description: Diagnoses PICO CLI, plugin, Host, MCP, and shared-tool readiness across Spatial, Unity, and standalone use. Use when verifying or repairing the PICO environment, updating tooling, reconnecting MCP, or another Skill needs readiness for live CLI, knowledge, emulator, or device work. NOT for help/version discovery, static code edits, architecture discussion, or application SDK upgrades. Use pico-cli for help/version discovery.
+description: Diagnoses PICO CLI, plugin, Host, MCP, and shared-tool readiness across Spatial, Unity, and standalone use. Use when verifying or repairing the PICO environment, reconnecting MCP, or explicitly refreshing the recorded user-level general plugin and selected project's platform plugin together. NOT for help/version discovery, static code edits, architecture discussion, application SDK upgrades, or project platform configuration. Use pico-cli for help/version discovery and pico-project-setup for project configuration.
 license: 'Apache-2.0'
-allowed-tools: Bash(node --version) Bash(npm --version) Bash(command -v:*) Bash(pico-cli:*)
+allowed-tools: Bash(node --version) Bash(npm --version) Bash(command -v:*) Bash(pico-cli:*) Bash(uv:*) Bash(python:*) Bash(python3:*) Bash(py:*)
 ---
 
 # pico-env-doctor — Verify-first PICO environment workflow
@@ -12,6 +12,7 @@ allowed-tools: Bash(node --version) Bash(npm --version) Bash(command -v:*) Bash(
 - Verifying the PICO agent environment before running pico-cli or MCP queries
 - Diagnosing plugin, Host, or MCP connection failures
 - Setting up, updating, or repairing PICO tooling integration
+- Explicitly refreshing the recorded user-level general plugin and current project platform plugin
 - The user asks to health-check, doctor, or verify the PICO environment
 
 ## When NOT to Use
@@ -59,14 +60,29 @@ Treat a broken or stale environment as the default assumption when the user ment
 - Requests to verify, doctor, health-check, repair, set up, update, or reconnect
   the PICO Spatial agent environment.
 
+## Bundled Python scripts
+
+Before invoking a bundled Python helper, load [Python script readiness](references/python-scripts.md).
+Verify the selected interpreter once and reuse it while the environment is unchanged.
+A Windows Store alias or missing system Python routes to setup-provided uv; an installed uv
+binary alone does not prove that its managed interpreter or required dependencies are ready.
+
 ## Default developer path
 
 For the first real environment-dependent task in a session, run the comprehensive root doctor
-with the actual project/resource roots and Host. Inspect the whole report, including CLI/plugin
-freshness and shared tools, even when only one capability is needed. Report unrelated findings
-with a next action; do not hide them or install every optional dependency to make the report green.
-Only a failure that affects the requested task blocks that task. A timeout, offline check, or skipped
-probe means readiness is unverified, not healthy; continue only work with sufficient independent evidence.
+with the actual project path in `--project <path>` and the current Host in
+`--agent-tool <host>`. When the resource root is separate from the project path, also pass it in
+`--workspace-root <resource-root>`:
+
+```bash
+pico-cli doctor --format json --project <path> --agent-tool <host>
+```
+
+Inspect the whole report, including CLI/plugin freshness and shared tools, even when only one
+capability is needed. Report unrelated findings with a next action; do not hide them or install
+every optional dependency to make the report green. Only a failure that affects the requested task
+blocks that task. A timeout, offline check, or skipped probe means readiness is unverified, not
+healthy; continue only work with sufficient independent evidence.
 
 Strongly recommend the latest compatible CLI in the user's existing distribution/release channel
 and its matching plugin release. Follow Step 2 for freshness checks and Step 4 for plugin updates.
@@ -130,7 +146,7 @@ Permission denial takes precedence over retry, repair, and reconnect guidance. S
   check when setup is suspect.
 - Running `pico-cli doctor`, `pico-cli knowledge doctor`, or `pico-cli primer doctor`
   without first confirming the installed CLI exposes those commands.
-- Using legacy `pico-cli plugin doctor --fix` on an older CLI instead of following
+- Using the removed legacy plugin repair command instead of following
   the finding-specific `nextAction`.
 - Declaring MCP fixed from changed `.mcp.json` alone without verifying the actual
   Host-visible tools, or requiring a session restart when the tools already work.
