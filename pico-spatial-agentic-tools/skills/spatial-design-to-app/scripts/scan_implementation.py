@@ -590,7 +590,7 @@ def check_root_change_guard(target: Path, generation_mode: str) -> dict[str, Any
     for manifest in manifests:
         try:
             completed = subprocess.run(
-                ["git", "show", f"HEAD:./{manifest.relative_to(target)}"],
+                ["git", "show", f"HEAD:./{manifest.relative_to(target).as_posix()}"],
                 cwd=target,
                 text=True,
                 stdout=subprocess.PIPE,
