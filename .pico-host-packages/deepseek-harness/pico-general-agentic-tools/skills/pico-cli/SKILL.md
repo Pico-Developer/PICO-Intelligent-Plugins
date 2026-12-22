@@ -41,6 +41,12 @@ Workflow telemetry is not enabled by default in this release input: no Workflow 
 | `references/troubleshooting.md`        | CLI installation, unknown commands, missing devices, command discovery, or first-pass diagnosis                     |
 | `references/workflow-observation.md`   | Exporting one Workflow Run as paginated JSON, checking observation coverage, or recomputing a fixed offline summary |
 
+Before choosing a command for a particular SDK or device, read
+`pico-cli <command path> -h --json` (for example, `pico-cli app-function screenshot -h --json`).
+Match the SDK and device separately, then check the listed prerequisites. For a delegated
+operation, inspect the selected tool or Workflow. On older CLI builds, use command help and
+the owning Skill.
+
 ## When To Use
 
 Use this skill for requests like:
@@ -87,9 +93,8 @@ at its parent, or drop either path from a copied recovery command.
 6. For destructive or long-running actions, confirm intent before proceeding.
 7. Report actual command results and next smallest useful step.
 
-Root doctor is diagnostic by default but not unconditionally read-only; load
-`command-families.md` for its conditional catalog-cache effects and the strictly
-read-only fallback.
+Root doctor uses a local plugin catalog snapshot by default. Load
+`command-families.md` for `--refresh-plugin-catalog` and static inspection guidance.
 
 ## Quick Command-Family Map
 
@@ -100,6 +105,7 @@ Use this summary for routing; load `command-families.md` for details.
 | Broad environment/plugin/MCP diagnostics  | `pico-cli doctor --format json`; `pico-cli doctor --fix` for supported repairs                 |
 | Install or refresh agent plugins          | `pico-cli setup` once per user; `pico-cli plugin update` to refresh                            |
 | Detect or configure a project             | `pico-cli project detect --format json`; configuration goes through `pico-project-setup`       |
+| Find a workflow and check its inputs      | `pico-cli workflow list`; `pico-cli workflow describe <name>`                                  |
 | Check emulator prerequisites or lifecycle | `pico-cli emulator ...`                                                                        |
 | Inspect connected devices                 | `pico-cli device ...`                                                                          |
 | Install/launch/inspect app packages       | `pico-cli app ...`                                                                             |
@@ -113,6 +119,17 @@ Use this summary for routing; load `command-families.md` for details.
 | SpatialML project and Pipeline Zoo work   | `pico-cli spatialml ...`; start with `spatialml onboard`, `doctor`, or `pipeline search`       |
 | Run a managed sub-CLI prepared by setup   | `pico-cli tool list`; catalog `command` or `tool exec` fallback                                |
 | Raw device escape hatch                   | `pico-cli adb ...` or `pico-cli shell ...` only when high-level commands do not cover the need |
+
+For an ordinary real-device current-view screenshot, use `.jpeg`/`.jpg` or omit `--out`; capture
+uses App Function native JPEG. Emulator capture uses ADB native PNG, so use `.png` or omit `--out`.
+The target selects the route, and the path must match the native product. `--spatial` is an explicit
+raw spatial PNG capture. An eligible App Function call failure falls back only to the spatial ADB
+PNG; artifact-stage failures are reported with the retained `devicePath`. Convert formats outside
+pico-cli if needed.
+
+Choose a candidate from the summaries in `workflow list`. Use its description to confirm its purpose,
+input requirements, and prerequisites before starting. See [Workflow control](references/workflow-control.md)
+for observing and controlling a Run.
 
 Use already-discovered platform accessibility guidance when the task needs app-side implementation.
 For shared accessibility inspection/actions in general-only or Unity sessions, discover `pico-cli interact --help` and the

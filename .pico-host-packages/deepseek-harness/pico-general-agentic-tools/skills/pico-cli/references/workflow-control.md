@@ -6,6 +6,31 @@ Use the installed CLI and the pinned Run's public contracts. Begin with `pico-cl
 
 For a Craft Run, read the terminal summary, error, artifacts and evidence with `pico-cli workflow result read <run-id> --format json`. For a native Session, use its own status and artifact commands. Even with an empty artifact list, inspect known project files and reports. Record what is usable and which checks remain. Follow the package's recovery and ownership rules before starting another writer.
 
+## Inspect a child Run
+
+```bash
+pico-cli workflow run read <parent-run-id> --children --format json
+pico-cli workflow run read <child-run-id> --format json
+pico-cli workflow events read <child-run-id> --format json
+pico-cli workflow guidance targets <child-run-id> --format json
+```
+
+Choose the entry in `children` for the relevant `nodeId` and `attempt`. Use its
+`childRunId` for the following commands. An empty child list means the Run
+currently has no recorded direct children. Submit guidance only to a target
+returned for that same Run with `valid: true`.
+
+## Find a role session
+
+```bash
+pico-cli workflow run read <run-id> --sessions --format json
+```
+
+Match the role (`agentId`) and recorded Host (`agentHost`, when available)
+to the session ID. Restores can repeat a session ID. Check `retained` to see
+whether the Run still holds the session. This read-only query uses Run records
+without opening the Host or reading its conversations.
+
 ## Observe a Run with a time budget
 
 Use `run read` for the current Run and `events read --after <cursor>` for new events, using the previous page's `nextCursor`. For live progress in a browser, use `workflow web <run-id>`.
@@ -43,18 +68,16 @@ For `unknown`, query the same request ID and **do not resend**. Uncertain ACP st
 Only generated checkpoint-enabled serial LangGraph supports caller pause. Check `workflow describe` → `control.pause.supported` and `beforeNodes`. Domain active pause is unsupported; the public catalog now includes spatial-app-dev-workflow@4.0.0 with generated checkpoint-enabled LangGraph, plus four Domain packages. The public dev supports adopted safe-boundary pause; the four Domain packages do not. Check the installed descriptor and actual pause state.
 
 ```sh
-pico-cli workflow pause <run-id> --revision <observed-revision> --request-id pause-1 --format json
+pico-cli workflow pause <run-id> --revision <observed-revision> --format json
 ```
 
 Omitting `--before` requests the next safe root-node boundary. A named target must be in `beforeNodes` and not already dispatched; cyclic targets are unavailable. Active tools and the current node can finish before the pause takes effect. `requested` is not proof of stopping; bounded-read until `waiting` with `taskId: system:pause` and use that new revision.
 
-Create `empty-object.json` containing `{}`, then:
-
 ```sh
-pico-cli workflow resume <run-id> --task system:pause --revision <waiting-revision> --input empty-object.json --format json
+pico-cli workflow resume <run-id> --revision <waiting-revision> --format json
 ```
 
-Resume preserves the Run and completed work. Verify the first continuation or next public Handoff instead of treating acceptance as completion. Retry the same pause request identity after an uncertain acknowledgement. Nonempty correction is not a generic replacement for guidance: it requires an explicitly adopted package validation/application contract; do not invent private-state edits or submit a correction to an undeclared package.
+Resume preserves the Run and completed work. Verify the first continuation or next public Handoff instead of treating acceptance as completion. `workflow pause` takes no request ID: after an uncertain acknowledgement, read the Run and judge by its state and revision. To give the interrupted node's Agent an instruction, add `--input pause-input.json` containing `{"feedback":"..."}`. This is not a replacement for guidance and does not edit private state.
 
 ## Model selection and current Host boundaries
 
@@ -78,20 +101,25 @@ The root Run's pause/cancel does not automatically stop an independent asset own
 
 For a timed-out or interrupted LangGraph Run, read
 `pico-cli workflow run read <run-id> --format json` for its current revision and
-failure reason. If it is waiting at `system:checkpoint-recovery`, use
+failure reason. A Run whose Worker died is published as `waiting` at
+`system:checkpoint-recovery` once the Worker's claim has expired (30 seconds by
+default). If it is waiting at `system:checkpoint-recovery`, use
 `pico-cli workflow resume <run-id> --revision <current-revision> --format json`.
-Resume supplies the system acknowledgement; no task or input file is needed.
-Normal pause and business Handoffs still require paired `--task` and `--input`.
+No input file is needed. Pause and business Handoffs use the same command; a
+business reply goes through `--input` and the Handoff's published input schema.
 
-If the Run remains `running` because cleanup was not confirmed, Resume reports
-why it cannot retry yet. After confirming old ACP/tools/external work stopped and
-reviewing saved outputs and side effects, use
+Resume checks the recorded processes of the interrupted node before it retries
+that node. When none is alive, the retry starts without confirmation. When a
+recorded process is still alive or cannot be identified, Resume refuses with a
+cleanup failure report that lists what it knows. Stop the processes it lists,
+confirm external work has stopped, then use
 `pico-cli workflow resume <run-id> --revision <current-revision> --confirm-stopped --format json`.
-This validates ownership and the pinned checkpoint, prepares recovery and launches
-the retry through the same Resume path. An expired claim alone does not prove
-stopping. Active ownership, cancellation, terminal state and invalid checkpoints
-cannot be overridden. If the command is interrupted, read the Run before retrying;
-a prepared recovery Handoff remains usable with its current revision.
+The confirmation admits the retry and returns the same facts as a warning. An
+expired claim alone does not prove stopping. Active ownership, cancellation,
+terminal state and invalid checkpoints cannot be overridden. If the command is
+interrupted, read the Run before retrying; a prepared recovery Handoff remains
+usable with its current revision. A retried node finds the workspace as the
+interrupted attempt left it; files already written are not rolled back.
 
 New builds default to a two-hour managed task deadline; guidance continuations
 share that budget. Old pinned packages retain their embedded limits. There is no

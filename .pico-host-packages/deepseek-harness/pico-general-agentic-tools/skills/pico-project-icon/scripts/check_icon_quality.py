@@ -19,7 +19,16 @@ except ImportError:
                 "errors": [
                     {
                         "code": "MISSING_PILLOW",
-                        "message": "Use a Python environment with the Skill's requirements.txt installed.",
+                        "message": (
+                            "Quality checks were not executed. Stop generation or build/delivery. "
+                            "Use a prepared Python environment with the Skill's requirements.txt, "
+                            "or, when installation is allowed, run uv run --no-project "
+                            "--managed-python --python 3.11 --with-requirements "
+                            f'"{Path(__file__).resolve().parents[1] / "requirements.txt"}" '
+                            f'python "{Path(__file__).resolve()}" <stage> <arguments>. '
+                            "Preserve offline/no-install/no-python-download restrictions; "
+                            "do not install into global Python."
+                        ),
                     }
                 ],
             }

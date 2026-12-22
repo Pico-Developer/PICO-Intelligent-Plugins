@@ -130,9 +130,9 @@ Complete the compatibility preflight without modifying `Packages/manifest.json`.
 Use the validated dependency snapshot retained by Stage A to determine every package action before writing anything:
 
 1. **AI Assistant (`com.unity.ai.assistant`)**:
-   - Not present → plan to add version `2.17.0-pre.1`.
-   - Present at another version → plan to upgrade to `2.17.0-pre.1`.
-   - Already at `2.17.0-pre.1` → plan no change.
+   - Present with a non-empty dependency value → preserve it; capture that value as `expected_ai_assistant_version` before any bootstrap write. Do not downgrade an existing version to a Skill example.
+   - Not present → plan to add `2.17.0-pre.1`, the fallback for an existing project without a template baseline; capture it as `expected_ai_assistant_version`. This fallback does not override the version supplied by a new-project template.
+   - If package resolution later rejects the preserved or fallback version for the selected Editor, stop and report the compatibility error without writing the completion marker.
 2. **Unity MCP Extensions (`com.bytedance.pico.mcp-extensions`)**:
    - Not present → select the dependency address now: SSH by default; if the developer has not configured a GitHub SSH key, use HTTPS as described in Stage D.4. Plan to add that selected address.
    - Already present and pointing to that repository → plan no change and preserve its existing address and ref.
@@ -159,7 +159,7 @@ This phase is read-only: do not write AI Assistant or MCP Extensions first and d
 
 Build one complete dependency delta in memory from the original validated manifest and the resolved preflight decisions:
 
-- Set `com.unity.ai.assistant` to `2.17.0-pre.1` only when the preflight planned an add or upgrade.
+- Add `com.unity.ai.assistant` with the captured `expected_ai_assistant_version` only when missing; preserve the preflight value when already present.
 - Add `com.bytedance.pico.mcp-extensions` with the selected SSH or HTTPS address only when it is missing.
 - Apply each required SDK dependency decision independently, using these values only for a key whose preflight action was add or replace:
   ```json
@@ -202,9 +202,9 @@ Refer to [references/unity-versions.md](references/unity-versions.md):
   or directly `.../Unity -projectPath $PROJECT_ROOT -buildTarget Android`.
 - If Unity reports "requested build target is not supported / Android module missing" on startup → go back to B.5 and use `unity install-modules -e <unity_version> -m android` to install Android Build Support, then re-run the `unity open` above.
 - Complete [Before opening Unity](references/environment.md), Step 4: verify the target project actually opened past terms/license blockers, then recheck the environment. An accepted launch alone does not establish completion. Stop without the completion marker when opening fails, is cancelled or cannot be verified.
-- Immediately before finalizing, re-read `Packages/manifest.json` and verify that all three required SDK dependency keys (`com.bytedance.pico.xr`, `com.bytedance.pico.spatialadapter`, and `com.plattar.unitygltf`) are still present. If any is missing, stop and do not write `pico_unity_init_completed: true`.
+- Immediately before finalizing, re-read `Packages/manifest.json`, verify AI Assistant still equals the value captured before bootstrap changes, and verify that all three required SDK dependency keys (`com.bytedance.pico.xr`, `com.bytedance.pico.spatialadapter`, and `com.plattar.unitygltf`) are still present. If any is missing, stop and do not write `pico_unity_init_completed: true`.
 - Only after that dependency verification, all other preceding initialization steps have succeeded, terms and valid license have been reverified, and the target project has opened past those blockers, merge `project_name`, `mode`, `unity_version`, `platform` (fixed `android`), `devices`, `business_type`, and `pico_unity_init_completed: true` into `$PROJECT_ROOT/.pico-cli/config.json`. Preserve unrelated existing fields, remove the obsolete `sdk` field if present, and write valid JSON atomically. See [references/config-schema.md](references/config-schema.md). If `.pico-cli/` does not exist, create it first.
-- Perform that final merge with the bundled `scripts/write_config.py` helper. Resolve the directory containing this `SKILL.md` as `$PICO_INIT_SKILL_DIR`, and pass one `--device` argument for each selected device. For example:
+- Perform that final merge with the bundled `scripts/write_config.py` helper. It checks all five bootstrap dependencies and the captured AI Assistant version before writing; a mismatch leaves the config unchanged. Do not recapture the expected version from the final manifest to bypass a mismatch. Resolve the directory containing this `SKILL.md` as `$PICO_INIT_SKILL_DIR`, and pass one `--device` argument for each selected device. For example:
   ```bash
   python3 "$PICO_INIT_SKILL_DIR/scripts/write_config.py" \
     --project-root "$PROJECT_ROOT" \
@@ -213,6 +213,7 @@ Refer to [references/unity-versions.md](references/unity-versions.md):
     --unity-version "$unity_version" \
     --device "PICO Space Pro" \
     --business-type "$business_type" \
+    --expected-ai-assistant-version "$expected_ai_assistant_version" \
     --editor-open-verified
   ```
 - If any initialization step fails or the developer cancels/exits at an earlier gate, do **not** write `pico_unity_init_completed: true`; a later run, direct or continued, may resume the one-time initialization.
@@ -309,19 +310,20 @@ Same as Stage B.5:
 
 ### D.4 Install bootstrap package dependencies
 
-After the empty-project template is generated, `Packages/manifest.json` already exists. **Write the following 5 keys directly into `dependencies` (merging with the template's existing dependencies; do not overwrite other non-conflicting dependencies in the template)**:
+After the empty-project template is generated, use its `Packages/manifest.json` as the dependency baseline. Before any bootstrap write, capture the non-empty `com.unity.ai.assistant` value as `expected_ai_assistant_version`. If it is missing or invalid, stop and report the template error. Preserve that exact value; the existing-project fallback in B.3 does not apply to a new template.
+
+**Add only missing entries from the following four keys; preserve every dependency already supplied by the template, including its address and ref.** If no key is missing, skip the manifest write. When additions are needed, use the atomic update procedure in B.3.3:
 
 > **Bounded exception (same as B.3):** writing these keys straight into the manifest is allowed only because the Unity Editor is not open yet and the `pico_xr_package` MCP tool is not available during init bootstrap. After initialization completes and the Editor/MCP bridge is running, all package changes must go through `pico_xr_package` — do not hand-edit the manifest post-init.
 
 ```json
-"com.unity.ai.assistant": "2.17.0-pre.1",
 "com.bytedance.pico.mcp-extensions": "git@github.com:Pico-Developer/Unity-MCP-Extensions.git",
 "com.bytedance.pico.spatialadapter": "https://github.com/Pico-Developer/PICO-Unity-SDK.git?path=/SpatialAdapter#main",
 "com.bytedance.pico.xr": "https://github.com/Pico-Developer/PICO-Unity-SDK.git?path=/XR#main",
 "com.plattar.unitygltf": "https://github.com/Pico-Developer/gltf-exporter.git?path=package/com.plattar.unitygltf#master"
 ```
 
-Re-read the written manifest and verify that all three required SDK dependency keys (`com.bytedance.pico.xr`, `com.bytedance.pico.spatialadapter`, and `com.plattar.unitygltf`) are present. If any is missing, report it and stop before opening Unity or writing the completion marker.
+Re-read the written manifest, verify that AI Assistant still equals `expected_ai_assistant_version`, and verify that all three required SDK dependency keys (`com.bytedance.pico.xr`, `com.bytedance.pico.spatialadapter`, and `com.plattar.unitygltf`) are present. If any is missing, report it and stop before opening Unity or writing the completion marker.
 
 > **MCP Extensions address note**: SSH by default (`git@github.com:...`); if the developer has not configured a GitHub SSH key, or the local network blocks SSH port 22, switch to HTTPS:
 >
@@ -372,7 +374,7 @@ Complete [Before opening Unity](references/environment.md), Step 4: verify the t
 
 ### D.6 Write the completed config
 
-Immediately before finalizing, re-read `Packages/manifest.json` and verify that all three required SDK dependency keys (`com.bytedance.pico.xr`, `com.bytedance.pico.spatialadapter`, and `com.plattar.unitygltf`) are still present. If any is missing, stop and do not write `pico_unity_init_completed: true`.
+Immediately before finalizing, re-read `Packages/manifest.json`, verify AI Assistant still equals the value captured before bootstrap changes, and verify that all three required SDK dependency keys (`com.bytedance.pico.xr`, `com.bytedance.pico.spatialadapter`, and `com.plattar.unitygltf`) are still present. If any is missing, stop and do not write `pico_unity_init_completed: true`.
 
 Only after that dependency verification, D.1-D.5 have succeeded, terms and valid license have been reverified, and the target project has opened past those blockers, merge `project_name`, `mode` (`picoxr`, `openxr`, or `picospatial`), `unity_version`, `platform` (fixed `android`), `devices`, `business_type`, and `pico_unity_init_completed: true` into `$PROJECT_ROOT/.pico-cli/config.json`. Preserve unrelated existing fields, remove the obsolete `sdk` field if present, and write valid JSON atomically. See [references/config-schema.md](references/config-schema.md). If `.pico-cli/` does not exist, create only the directory needed for `config.json`; do not create `downloads/`.
 
@@ -383,6 +385,10 @@ If any initialization step fails or the developer cancels/exits at an earlier ga
 ---
 
 ## After completion
+
+For dependent MCP work, follow [Unity MCP relay recovery](../pico-unity-buildingblocks/references/mcp-recovery.md)
+when only recovery status or missing native tools remain. Keep a completed
+project's initialization marker and resume the original request after recovery.
 
 For dependent Unity MCP work, a missing relay may expose only `get_unity_relay_status` (discover
 its exact advertised name). This is recovery status, not Unity Editor readiness or an operation tool.
@@ -399,7 +405,7 @@ Give the developer a brief report:
 - Project type (empty / valid existing / incomplete or invalid Unity project layout);
 - For an empty project, the **template source**: the selected `picospatial|picoxr|openxr` GitHub template created by `pico-cli project create` through Primer, including the explicit output directory;
 - Unity version (if `ProjectVersion.txt` was rewritten, note the adjustment from `xxx` to the selected version);
-- Handling result of the 3 packages: AI Assistant (**newly installed / already present, skipped / upgraded to 2.17.0-pre.1**), MCP Extensions (**newly installed / already present, skipped**), PICO SDK XR (including gltf-exporter and SpatialAdapter, 3 git dependencies total) (**newly installed / ≥6.0.0 skipped / <6.0.0 upgrade-overwritten / version unknown, skipped**);
+- Handling result of the 3 packages: AI Assistant (**newly installed / existing or template version preserved**, report the captured and final versions), MCP Extensions (**newly installed / already present, skipped**), PICO SDK XR (including gltf-exporter and SpatialAdapter, 3 git dependencies total) (**newly installed / ≥6.0.0 skipped / <6.0.0 upgrade-overwritten / version unknown, skipped**);
 - Target platform: switched by Unity on startup via `unity open ... --build-target Android`, noting whether it was "switched to Android by the CLI argument this time / switched to Android after installing Android Build Support and reopening";
 - Selected devices and business type (`toB` / `toC`);
 - Selected mode (`picoxr` / `openxr` / `picospatial`);

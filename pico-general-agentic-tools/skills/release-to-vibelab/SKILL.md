@@ -28,6 +28,8 @@ Resolve mode and scope before mutation. Complete preflight/Auth, then Stage 2 so
 
 ## Provider routing
 
+Load installed providers before calls; preserve region, credential context, IDs, and receipts.
+
 Load each provider only when the workflow reaches its responsibility:
 
 | Need                                    | Provider                                                                                                                                                             | Load point                                                                       |
@@ -38,6 +40,7 @@ Load each provider only when the workflow reaches its responsibility:
 | Spatial video readiness                 | `spatial-accessibility` from the configured Spatial platform plugin                                                                                                  | Before recording an interactive Spatial scenario                                 |
 | Interactive Spatial video actions       | [`pico-app-interaction`](../pico-app-interaction/SKILL.md)                                                                                                           | After the recorder reports ready, before the first application action            |
 | Stage 2 release preparation             | [`stage-2-release-preparation.md`](references/stage-2-release-preparation.md)                                                                                        | When entering Stage 2                                                            |
+| GitHub publication and US APK release   | [`stage-2-github-publication.md`](references/stage-2-github-publication.md)                                                                                          | Before the first Release `add` in Stage 2                                        |
 | Unity Android repository export         | [`unity-android-export.md`](references/unity-android-export.md)                                                                                                      | After Unity detection in Stage 2                                                 |
 | Application layer/SDF resources         | [`pico-project-icon`](../pico-project-icon/SKILL.md) and [application icon readiness](references/application-icon-readiness.md)                                      | In Stage 2 after resolving the application module, before final APK/media review |
 | Source build readiness                  | [`source-build-readiness.md`](references/source-build-readiness.md)                                                                                                  | After resolving the Stage 2 publish root                                         |
@@ -151,8 +154,7 @@ For application layer/SDF readiness, follow [application-icon-readiness.md](refe
    pico-cli tool list --format json
    ```
 
-5. If the catalog region is US, report that the managed Release CLI is unavailable and stop before
-   authentication or publishing preparation. Do not switch regions or use an old launcher.
+5. Keep the catalog region (CN, ROW, or US) for authentication and publishing.
    Require compatible, `ready` `pico-auth` and `pico-release` entries. If either entry reports
    `status: "unavailable"`, stop before any further command and relay the reported message and
    compatibility action. If an entry is `not-installed`, guide the
@@ -160,8 +162,8 @@ For application layer/SDF readiness, follow [application-icon-readiness.md](refe
    `pico-cli auth` through the provider Skill. Throughout this document `<pico-release-cli>` is
    the catalog-selected `pico-release` command (CN currently resolves it to `pico-release-cli-cn`).
    Never hardcode a regional suffix; always substitute the resolved Release command.
-   The catalog's top-level `region` also fixes the required application and publishing
-   language: `cn` requires Simplified Chinese; `row` requires English.
+   Apply [the shared language mapping](references/publishing-metadata.md#required-language-by-region)
+   to runtime UI and publishing copy: `cn` requires Simplified Chinese; `row` and `us` require English. In `us`, VibeLab accepts only `public` GitHub repositories (skip Stage 3 Deploy Key; never silently make an existing `private` repo public or switch region without explicit user consent).
 6. For Auth, follow the provider Skill's `pico-cli auth` entry and its direct path only for
    child-only options. For Release, run the exact catalog
    command when it is on `PATH`. Only when that ready entry is not on `PATH`, or the exact Release
@@ -258,7 +260,7 @@ pico-cli auth status --format json
 ## Stage 2 - Prepare configuration, assets, and GitHub
 
 1. Follow [release preparation](references/stage-2-release-preparation.md) to resolve the publish root, initialize configuration, prepare assets, and verify metadata, the APK, and region-language alignment; apply the authorized signing-repair gates when needed.
-2. Once those checks pass, follow [GitHub source publication](references/stage-2-github-publication.md) through Release `add` and source SHA verification. Enter Stage 3 only after the applicable first-release or existing-app checks pass.
+2. Once those checks pass, follow [GitHub source publication](references/stage-2-github-publication.md) through Release `add` and source SHA verification. In the `us` region, the repository must be `public` (skip Stage 3), and first releases or version updates must upload a signed, non-debuggable release APK to GitHub Releases before Release `commit`. Enter Stage 3 only after the applicable first-release or existing-app checks pass.
 
 ## Stage 3 - Install the Private-Repository Deploy Key
 
@@ -462,17 +464,14 @@ Resume observation without resubmitting:
 
 ## Verification
 
-- [ ] Both role-scoped acquisition choices are recorded; device access occurred only for an asset
-      role explicitly delegated as `agent-captured`.
-- [ ] Every user-captured source remains unchanged; only validated final publishing files appear in
-      `<publish-root>/assets/` and `vibelab.yaml`.
+- [ ] Both role-scoped acquisition choices are recorded; device access occurred only for an asset role explicitly delegated as `agent-captured`.
+- [ ] Every user-captured source remains unchanged; only validated final publishing files appear in `<publish-root>/assets/` and `vibelab.yaml`.
 - [ ] Each derived asset records its source, transformation summary, final path, and content hash.
 - [ ] Template identity, layer/SDF integration and the separate JPEG upload icon pass their direct gates; the current release APK and approved metadata pass their existing Stage 2 checks.
-- [ ] Required images and any included video pass the asset checklist and structured Release
-      validation.
+- [ ] Required images and any included video pass the asset checklist and structured Release validation.
+- [ ] In the `us` region (first release or version update), the public repository has a GitHub Release tagged `version.name` targeting the final pushed commit with a signed, non-debuggable `.apk` asset (`android:debuggable` not `true`) larger than zero bytes, and on version updates its signer matches the prior GitHub Release `.apk` or uses a compatible rotation lineage (unless the user explicitly accepted a signer change).
 - [ ] Stage durations and retries are reported separately without inventing upload or token usage.
-- [ ] The selected draft, submit, or wait end state is verified from the corresponding Provider
-      receipt or readback.
+- [ ] The selected draft, submit, or wait end state is verified from the corresponding Provider receipt or readback.
 
 ## Final report
 
@@ -482,9 +481,9 @@ Report:
 - detected project type and delegated conversion result, if any;
 - selected region, required language, and runtime-language evidence;
 - Auth status without credential material;
-- validated repository-relative local and retained `uri:` asset references, without signed URLs or
-  developer-specific absolute paths;
+- validated repository-relative local and retained `uri:` asset references, without signed URLs or developer-specific absolute paths;
 - credential-free GitHub URL, visibility, branch, pushed SHA, and Deploy Key fingerprint/status;
+- in the `us` region (first release or version update), the verified GitHub Release URL and uploaded signed release APK filename;
 - cloud clone status (`unverified`, `verified`, or `failed`) with its provider evidence; absent
   explicit checkout or successful terminal-build evidence, report `unverified`;
 - Release `commit` mode, `app_id`, `version_id`, update type, preview URL availability, and

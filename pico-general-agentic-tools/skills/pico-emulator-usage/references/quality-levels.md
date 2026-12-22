@@ -46,7 +46,8 @@ blurry asset becomes sharp.
    for complete exit, starts the same AVD, and verifies target readback. When
    it is false, the CLI verifies the level in place and returns `restarted: false`.
    Both branches require matching readback. SpatialCraft does not store a
-   pending/default level.
+   pending/default level; before the write the CLI records the previous effective
+   level in a host-side restore marker (see below).
 
 4. On `PARTIAL`, report which step the receipt confirms and which remains unknown. An
    accepted write or a summary saying "saved" does not establish the effective level.
@@ -55,6 +56,31 @@ blurry asset becomes sharp.
    Confirm any claimed restart separately from lifecycle evidence. If the Test Server
    is unavailable, report the version and readback error and leave the write pending
    verification. Do not repeat the write to find out what happened.
+
+### Restoring the Previous Level
+
+`emulator config set quality` records the effective level before the change in
+`~/.pico/cli/quality-restore/<avd>.json`. The marker is host state, not an
+emulator setting, and survives emulator restarts. Repeated `set quality` calls
+keep the earliest recorded level, so one restore returns to the pre-workflow
+level.
+
+- After a temporary high-quality capture, restore with:
+
+  ```bash
+  pico-cli emulator config restore quality --avd <name> \
+    --location <emulator-bundle> --format json -y
+  ```
+
+- Without `--avd`, the command restores the only marker and fails with
+  `EMULATOR_QUALITY_RESTORE_TARGET_REQUIRED` when several exist.
+- `marker: none` means no CLI quality change is outstanding; the command does not
+  touch the emulator.
+- A verified restore removes the marker. `PARTIAL` keeps it for a retry.
+- A recorded `custom` level cannot be applied by the CLI; the command reports
+  `EMULATOR_QUALITY_RESTORE_CUSTOM_UNSUPPORTED` and keeps the marker so the level
+  can be set manually and the marker deleted.
+- The restore follows the same restart and readback rules as `set quality`.
 
 ### Clearer Media Composition
 
@@ -71,9 +97,12 @@ When a user asks for clearer media after an unclear result:
 
 ### Boundaries
 
-- `emulator config reset` supports background only. Restore the default graphics
-  level with `pico-cli emulator config set quality medium --format json -y`,
-  retaining any explicit AVD and bundle location from the workflow above.
+- `emulator config reset` supports background only. Restore the level recorded by
+  `emulator config set quality` with
+  `pico-cli emulator config restore quality --format json -y`, retaining any
+  explicit AVD and bundle location from the workflow above. If no marker exists,
+  set the intended level explicitly with
+  `pico-cli emulator config set quality medium --format json -y`.
 - Do not run quality-level control on a physical headset.
 - Do not infer effective quality from screenshot dimensions alone; use graphics
   level readback, then use the image only as visual evidence.
@@ -86,4 +115,5 @@ When a user asks for clearer media after an unclear result:
 - [ ] The final readback reports the requested effective level.
 - [ ] If `restartRequired` is true, lifecycle evidence confirms the same AVD and bundle restarted.
 - [ ] If `restartRequired` is false, the receipt confirms in-place readback and `restarted: false`.
+- [ ] A temporary quality change is followed by `emulator config restore quality` and a final level readback.
 - [ ] A clearer-media workflow verifies the new artifact separately from level readback.

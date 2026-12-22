@@ -41,6 +41,12 @@ These colors describe the default theme. Follow [default and custom colors](../.
 - By default, the Tab Bar shares the parent window's Z-axis position. When expanded on hover, it moves 16dp forward along the Z axis relative to the parent window.
 - Center the Tab Bar horizontally relative to the parent window. The default spacing between the Tab Bar and the parent window is 24dp. When expanded, the Tab Bar keeps its top edge fixed and expands downward, reducing the gap between it and the parent window.
 
+In an application Web Preview, place `sui-tab-bar` outside `sui-planar-window` in a shared
+attachment wrapper, following the [example](preview.html). The window shell clips its contents;
+an internal navigation row does not represent this attachment. The `for` attribute identifies
+the owning window but does not position the Web component. Reserve space above the window in
+the wrapper, not inside the page. Native placement remains WindowContainer-owned.
+
 ## Use cases
 
 1. **Primary module navigation:** keep navigation items at the same hierarchy level, with clearly differentiated purposes and a stable order. Prioritize frequently visited primary areas, such as switching between stable, peer-level destinations like Home, Library, and Favorites.
@@ -67,6 +73,7 @@ These colors describe the default theme. Follow [default and custom colors](../.
 
 - Verify that each tab represents a peer-level destination and that no actions are mixed into the navigation.
 - Verify that the component has 2-7 items, labels no longer than 48 characters, and the specified placement and movement behavior.
+- In a Planar Preview, verify placement against the entire window shell, not an inset page frame: the collapsed bar is outside and above the window, horizontally centered, with a 24px gap. Static preflight rejects a TabBar nested inside `sui-planar-window`; it does not verify rendered alignment or spacing.
 - Verify that context is preserved when users return to an area.
 - Badges are defined by Spatial UI and must not be changed unless explicitly specified.
 - Use the documented roles and tokens for default styling. For a custom style, use the supported component settings and check foreground contrast and selection visibility against the actual background.
@@ -97,6 +104,8 @@ The text example uses only `main-content` and stays 64dp high on hover. The sepa
 In the basic filter example, select Specimens and hover over the bar to reveal the 40dp habitat filter. Riverbank shows the two riverside entries; All restores the full list. The owner retains the filter when switching pages.
 
 The Cyanotype exhibition uses forest green for the owning window and the selected item, with warm ivory text and icons. The inactive item has a transparent background and forest-green content. Apply the background modifier only to the selected item and use the same foreground for its icon and label. The outer rim keeps its system material. Exhibition displays the photograph. Catalogue shows the print record. Both are destinations in the owning window.
+
+The Cyanotype example leaves item widths unset, using the SDK's 64dp minimum and equal-width measurement from the widest icon/label content and its padding. Each item has a centered 20dp icon in `main-content`. Its label uses `slot="support-content"`, appears below the icon after the hover delay, and inherits the selected labelMedium or unselected bodySmall typography. The bar is 64dp high when collapsed and 88dp when expanded. Keep the destination's accessible name available while its visible label is hidden.
 
 TabBar has no public container background color or container modifier. The SDK draws the bar surface. Style an individual item with its modifier, and style content inside the extra row through that content’s own layout or controls. The page background belongs to the owning window.
 

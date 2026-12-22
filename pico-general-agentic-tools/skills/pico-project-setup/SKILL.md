@@ -47,11 +47,11 @@ Classify the original request first — do not jump straight to detection.
 
 ### Route A — Develop a Spatial SDK app (build/extend a Kotlin Spatial project)
 
-Creating a PICO Spatial app, adding scenes/ECS code, SpatialML pipelines, or integrating into an
+Creating a PICO Spatial app, adding scenes/ECS code, SpatialML pipelines, migrating a Three.js/WebGL/WebXR or 2D Android app to PICO Spatial, or integrating into an
 existing Kotlin Spatial project. Resolve the roots in sections 2–3, then detect (4) → decide (5) →
 configure spatial (6) → continue (7), and hand off complete app development to the
 configured Spatial plugin's `spatial-app-dev-workflow` skill. A scaffold-only request
-belongs to that plugin's `spatial-app-onboarding` skill. Preserve the original request and any scoped caller when returning from setup;
+belongs to that plugin's `spatial-app-onboarding` skill. For migrating a Three.js/WebGL/WebXR repository to PICO Spatial, resolve a separate **new Spatial output directory** before Sections 2–3 (never fall back to the Three.js source session directory or run `project configure` on it), then hand off directly to `threejs-to-spatial` from `continuation.skills[]`. For porting a 2D Android repository to PICO Spatial, confirm the output choice before Sections 2–3 when unspecified — a new Spatial output directory (protective default) or an explicit in-place Spatial flavor/module in the existing Android repository — configure only that confirmed target directory, then hand off directly to `porting-android-app` from `continuation.skills[]` while preserving the confirmed choice for its Step 0. Preserve the original request and any scoped caller when returning from setup;
 configuring the platform does not itself start a managed Workflow Run.
 
 ### Route B — Develop a Unity + PICO XR app
@@ -106,7 +106,12 @@ Generic Android apps, non-PICO OpenXR C++ projects, pure backend work, or anythi
 intent: this Skill's supported scope is PICO Spatial SDK projects, PICO Unity projects, and the
 global PICO MCP capabilities. State the boundary plainly and offer the two real options —
 create a new PICO project (routes A/B) or integrate the PICO SDK into the existing app (porting
-guidance) — without silently configuring the project as `spatial`.
+guidance) — without silently configuring the project as `spatial`. When the user explicitly asks
+to migrate a Three.js/WebGL/WebXR repository to PICO Spatial, treat it as Route A targeting the
+new Spatial output directory rather than configuring the source repository. When the user
+explicitly asks to port a 2D Android repository to PICO Spatial, treat it as Route A using the
+user's chosen output location (a separate Spatial output directory, or the current Android
+repository when they explicitly choose an in-place Spatial flavor/module).
 
 ## 2. Session workspace root
 
@@ -133,6 +138,19 @@ Default: the directory where the Agent session was opened. Otherwise use the dir
 named (an existing project to configure, or the directory where they want a new project
 created). Resolve it to an absolute path. Keep the same value in detect, configure, and any
 later `project create --dir`.
+
+**Migration exception (never fall back to a non-PICO source session directory):**
+
+- **Three.js/WebGL/WebXR migration:** if the session was opened inside the Three.js source
+  repository and the request omitted an output path, do not fall back to the session directory.
+  Establish or ask for a separate new absolute output directory before running `detect` or
+  `configure`.
+- **2D Android porting:** if the user has not explicitly specified the output location, confirm
+  the output choice before running `detect` or `configure` — a separate new Spatial output
+  directory (protective default) or an explicit in-place Spatial flavor/module in the current
+  Android repository. Never silently default `<target-dir>` to the Android source repository on
+  omission or silence; configure only the confirmed target directory and pass that confirmed
+  choice to `porting-android-app` Step 0 so it is reused without asking again.
 
 `project configure` requires an existing directory. If the user authorized creating a new project
 at a missing target, create only that directory (`mkdir -p "<target-dir>"`) before detect/configure.
@@ -173,8 +191,12 @@ section 7 for dependent platform operations. Do not force a reload for file/CLI-
      exactly one platform; otherwise show `ambiguousEvidence` and ask which SDK this task targets.
 2. `platform` is `unknown`: there is no PICO SDK evidence in the target directory. Infer the SDK
    only from **explicit PICO intent** in the request:
-   - Explicit PICO Spatial intent (PICO Spatial SDK, SpatialUI on PICO devices, PICO ECS) →
-     `spatial`. A generic "create a PICO app" request does not identify this SDK.
+   - Explicit PICO Spatial intent (PICO Spatial SDK, SpatialUI on PICO devices, PICO ECS, or
+     migrating a Three.js/WebGL/WebXR or 2D Android project to PICO Spatial) →
+     `spatial` (for Three.js/WebGL/WebXR migrations, target the new Spatial output directory and
+     never configure the source repository; for 2D Android porting, use the user's chosen output
+     directory, whether a new directory or an explicit in-place Spatial flavor/module in the
+     existing Android repository). A generic "create a PICO app" request does not identify this SDK.
    - Explicit Unity XR intent (Unity project, C#, URP, Building Blocks, Spatial Adapter) →
      `unity`.
    - Generic Android/Kotlin/Gradle or ECS project mentions, with no PICO evidence in the
@@ -273,7 +295,8 @@ gate project configuration on this guidance. Route C does not require this prepa
 
 ## 8. Prepare the project before the original task
 
-- Spatial: when the user asked to create or scaffold a project and the directory has no project
+- Spatial: for a Three.js/WebGL/WebXR migration, continue directly with `threejs-to-spatial` from
+  `continuation.skills[]` (it owns source analysis and runs `pico-cli project create --sdk-type spatial --dir <target-dir>` into that configured target directory once the contract is frozen; setup files written by `project configure` do not block creation). For 2D Android porting, continue directly with `porting-android-app` from `continuation.skills[]`, carrying the output choice confirmed before section 3 into its Step 0 without re-asking or forcing a separate output directory when in-place was explicitly chosen. Otherwise, when the user asked to create or scaffold a project and the directory has no project
   files, continue with the creation Skill from `continuation.skills[]`. It runs
   `pico-cli project create --dir <target-dir>` and the first build, where `<target-dir>` is the
   same directory resolved in section 3.

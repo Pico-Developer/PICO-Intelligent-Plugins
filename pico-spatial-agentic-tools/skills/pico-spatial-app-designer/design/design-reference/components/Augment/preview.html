@@ -5,6 +5,7 @@
 <title>Augment · Design reference</title>
 <link rel="stylesheet" href="../../runtime/tokens.css"><link rel="stylesheet" href="../../runtime/preview.css">
 <script defer src="../../runtime/components.js"></script>
+<script type="application/json" id="preview-resources">{"icons":{"ic_player_pause":"../../assets/icons/svg/media/ic_player_pause.svg","ic_player_play":"../../assets/icons/svg/media/ic_player_play.svg","ic_volume_loud":"../../assets/icons/svg/media/ic_volume_loud.svg","ic_volume_slash":"../../assets/icons/svg/media/ic_volume_slash.svg","ic_info_circle":"../../assets/icons/svg/text/ic_info_circle.svg"}}</script>
 <style>
 main{max-width:880px;margin:auto;padding:20px}
 section{margin-block:32px}
@@ -15,6 +16,32 @@ section{margin-block:32px}
 .sky img{width:100%;height:100%;object-fit:cover}
 .sky-title{position:absolute;left:16px;top:16px}
 .atlas{width:clamp(108px,18vw,196px);max-width:100%}
+.game-stage{--game-material:rgba(202,202,202,.78);--game-shadow:0 18px 54px rgba(0,0,0,.2),inset 0 0 0 1px rgba(255,255,255,.3);padding:104px 16px 32px;background:radial-gradient(ellipse at 18% 12%,#e5eadb,transparent 58%),linear-gradient(125deg,#b8c5bc,#d5d6c5 65%,#aebbb0)}
+.game-window{width:min(100%,440px);margin:auto;padding:24px;gap:20px}
+.game-window,.game-tools sui-button::part(root),.game-tools sui-icon-button::part(root){background:var(--game-material);backdrop-filter:blur(40px) saturate(1.3);-webkit-backdrop-filter:blur(40px) saturate(1.3);box-shadow:var(--game-shadow)}
+#game-augment::part(surface){overflow:visible}
+.game-tools{display:flex;align-items:center;justify-content:center;gap:8px}
+.game-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.game-title{--sui-text-font:700 clamp(36px,7vw,52px)/1 monospace;--sui-text-color:#35463c;letter-spacing:-3px}
+.game-scores{display:flex;gap:16px;text-align:right}
+.game-scores>div{display:flex;flex-direction:column;gap:2px}
+.game-scores sui-text:last-child{font-variant-numeric:tabular-nums}
+.game-board-wrap{position:relative}
+.game-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px;border-radius:20px;background:#59695826;touch-action:none}
+.game-tile{display:grid;place-items:center;aspect-ratio:1;min-width:0;border-radius:12px;background:#ffffff26;color:#485347;font-variant-numeric:tabular-nums}
+.game-tile[data-value="2"]{background:#eff0e4}.game-tile[data-value="4"]{background:#e1e6ce}
+.game-tile[data-value="8"]{background:#d0dbb4}.game-tile[data-value="16"]{background:#b5c88e}
+.game-tile[data-value="32"]{background:#91ae6d}.game-tile[data-value="64"]{background:#658948;color:#fffaf0}
+.game-tile[data-value="128"]{background:#d4a052;color:#fffaf0}.game-tile[data-value="256"]{background:#bd803b;color:#fffaf0}
+.game-tile[data-value="512"]{background:#a6682e;color:#fffaf0}.game-tile[data-value="1024"]{background:#845020;color:#fffaf0}
+.game-tile sui-text{--sui-text-font:700 clamp(18px,4vw,28px)/1.2 var(--font-sans);letter-spacing:-1px}
+.game-tile[data-value="1024"] sui-text{--sui-text-font:700 clamp(16px,3.5vw,23px)/1.2 var(--font-sans)}
+.game-board:focus-visible{outline:3px solid #46673b;outline-offset:4px}
+.game-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;border-radius:20px;background:#e9ede2eb;text-align:center;pointer-events:none}
+.game-overlay[hidden]{display:none}
+.game-footer{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+@media(max-width:480px){.game-window{padding:16px;gap:16px}.game-board{gap:8px;padding:8px}.game-scores{gap:10px}}
+@media(max-width:383px){.game-stage{padding-top:168px}.game-tools{flex-wrap:wrap}}
 </style></head><body>
 <nav class="preview-nav"><a href="../../index.html">All components</a><span>Augment</span><a href="README.md">Guidelines</a></nav>
 <main><h1>Augment</h1>
@@ -29,6 +56,38 @@ section{margin-block:32px}
     <div slot="content" style="display:flex; flex-direction:row; align-items:center; gap:12px; padding:8px 12px">
       <sui-text text="Playback" text-style="titleSmall"></sui-text>
       <sui-button id="play" size="small"><sui-text text="Play"></sui-text></sui-button>
+    </div>
+  </sui-augment>
+</div></section>
+<section id="recommended-game"><h2>Recommended · 1024 mini game</h2>
+<p>A transparent Augment floats 16dp above the game WindowContainer. Undo, pause, sound and info buttons each use the same Regular glass material as the main panel.</p>
+<div class="stage game-stage">
+  <sui-planar-window id="game-window" class="game-window" role="region" aria-label="1024 game">
+    <header class="game-header">
+      <sui-text class="game-title" text="1024"></sui-text>
+      <div class="game-scores">
+        <div><sui-text text="SCORE" text-style="labelSmall" color="#53604D"></sui-text><sui-text id="game-score" text="960" text-style="titleLarge"></sui-text></div>
+        <div><sui-text text="BEST" text-style="labelSmall" color="#53604D"></sui-text><sui-text id="game-best" text="2368" text-style="titleLarge"></sui-text></div>
+      </div>
+    </header>
+    <div class="game-board-wrap">
+      <div id="game-board" class="game-board" tabindex="0" role="group" aria-label="Game board. Use arrow keys or swipe to merge tiles."></div>
+      <div id="game-overlay" class="game-overlay" hidden>
+        <sui-text id="game-overlay-title" text="Paused" text-style="headlineLarge" color="#35463C"></sui-text>
+        <sui-text id="game-overlay-body" text="Press the play button to continue." text-style="bodyMedium" color="#53604D"></sui-text>
+      </div>
+    </div>
+    <footer class="game-footer">
+      <sui-text text="Arrow keys or swipe · Merge to reach 1024" text-style="labelMedium" color="#53604D"></sui-text>
+      <sui-text id="game-status" text="Your next move." text-style="labelSmall" color="#53604D" role="status" aria-live="polite"></sui-text>
+    </footer>
+  </sui-planar-window>
+  <sui-augment id="game-augment" for="game-window" anchor="TopFront" alignment="BottomCenter" offset="0 -16 0" enable-material-background="false" window-size-behaviors="MatchContainerWidth">
+    <div slot="content" class="game-tools" role="group" aria-label="Game controls">
+      <sui-button id="game-undo" size="small" custom-height="56" corner-radius="28" material="regular" container-color="var(--game-material)" content-color="#35463C" semantic-label="Undo 3 moves" title="Undo 3 moves" disabled><sui-text text="Undo 3"></sui-text></sui-button>
+      <sui-button id="game-pause" size="small" custom-height="56" corner-radius="28" material="regular" container-color="var(--game-material)" content-color="#35463C" leading-icon="ic_player_pause" semantic-label="Pause" title="Pause"><sui-text text="Pause"></sui-text></sui-button>
+      <sui-icon-button id="game-sound" size="regular" custom-width="56" custom-height="56" material="regular" container-color="var(--game-material)" content-color="#35463C" icon="ic_volume_loud" semantic-label="Mute sound" title="Mute sound"></sui-icon-button>
+      <sui-icon-button id="game-info" size="regular" custom-width="56" custom-height="56" material="regular" container-color="var(--game-material)" content-color="#35463C" icon="ic_info_circle" semantic-label="Game info" title="Game info"></sui-icon-button>
     </div>
   </sui-augment>
 </div></section>
@@ -57,6 +116,134 @@ section{margin-block:32px}
   </sui-augment>
 </div></section></main>
 <script>
+const gameBoard = document.querySelector('#game-board');
+const gameStatus = document.querySelector('#game-status');
+let tiles = [128,64,8,8,64,32,4,0,16,8,4,0,2,2,0,0];
+let score = 960, best = 2368, paused = false, info = false, sound = true, audio;
+const history = [];
+function renderGame() {
+  gameBoard.replaceChildren(...tiles.map(value => {
+    const tile = document.createElement('div');
+    tile.className = 'game-tile';
+    tile.dataset.value = value;
+    tile.setAttribute('aria-label', value ? String(value) : 'Empty');
+    if (value) {
+      const text = document.createElement('sui-text');
+      text.setAttribute('text', String(value));
+      text.setAttribute('color', 'inherit');
+      tile.append(text);
+    }
+    return tile;
+  }));
+  document.querySelector('#game-score').setAttribute('text', score);
+  document.querySelector('#game-best').setAttribute('text', best);
+  document.querySelector('#game-undo').toggleAttribute('disabled', !history.length);
+  const overlay = document.querySelector('#game-overlay');
+  overlay.hidden = !paused && !info;
+  document.querySelector('#game-overlay-title').setAttribute('text', info ? 'How to play' : 'Paused');
+  document.querySelector('#game-overlay-body').setAttribute('text', info ? 'Move with arrow keys or swipe. Equal tiles merge once per move. Reach 1024 to win. Tap info again to return.' : 'Press the play button to continue.');
+}
+function moveGame(direction) {
+  if (paused || info || tiles.includes(1024)) return;
+  const next = tiles.slice();
+  let points = 0;
+  for (let line = 0; line < 4; line++) {
+    const indices = Array.from({length:4}, (_, i) => {
+      if (direction === 'ArrowLeft') return line * 4 + i;
+      if (direction === 'ArrowRight') return line * 4 + 3 - i;
+      if (direction === 'ArrowUp') return i * 4 + line;
+      return (3 - i) * 4 + line;
+    });
+    const values = indices.map(i => tiles[i]).filter(Boolean), merged = [];
+    for (let i = 0; i < values.length; i++) {
+      if (values[i] === values[i + 1]) {
+        const value = values[i++] * 2;
+        merged.push(value);
+        points += value;
+      } else merged.push(values[i]);
+    }
+    indices.forEach((index, i) => { next[index] = merged[i] || 0; });
+  }
+  if (next.every((value, i) => value === tiles[i])) return;
+  history.push({tiles:tiles.slice(), score});
+  tiles = next;
+  score += points;
+  best = Math.max(best, score);
+  const empty = tiles.flatMap((value, i) => value ? [] : [i]);
+  if (empty.length && !tiles.includes(1024)) tiles[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < .9 ? 2 : 4;
+  const canMove = tiles.some((value, i) => !value || (i % 4 < 3 && value === tiles[i + 1]) || (i < 12 && value === tiles[i + 4]));
+  gameStatus.setAttribute('text', tiles.includes(1024) ? '1024! You made it.' : !canMove ? 'No moves left. Undo to try another move.' : points ? '+' + points + ' · Nice merge.' : 'Keep going.');
+  renderGame();
+  if (sound) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio) {
+      audio ||= new Audio();
+      audio.resume().catch(() => {});
+      const note = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
+      note.type = 'sine';
+      note.frequency.setValueAtTime(points ? 660 : 440, now);
+      gain.gain.setValueAtTime(.04, now);
+      gain.gain.exponentialRampToValueAtTime(.001, now + .1);
+      note.connect(gain).connect(audio.destination);
+      note.start(now);
+      note.stop(now + .1);
+    }
+  }
+}
+gameBoard.addEventListener('keydown', event => {
+  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {
+    event.preventDefault();
+    moveGame(event.key);
+  }
+});
+let swipe;
+gameBoard.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  swipe = {x:event.clientX, y:event.clientY};
+  gameBoard.setPointerCapture(event.pointerId);
+  gameBoard.focus({preventScroll:true});
+});
+gameBoard.addEventListener('pointerup', event => {
+  if (!swipe) return;
+  const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+  swipe = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  moveGame(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'ArrowRight' : 'ArrowLeft' : dy > 0 ? 'ArrowDown' : 'ArrowUp');
+});
+gameBoard.addEventListener('pointercancel', () => { swipe = null; });
+document.querySelector('#game-undo').addEventListener('click-action', () => {
+  const steps = Math.min(3, history.length);
+  if (!steps) return;
+  const previous = history.splice(history.length - steps, steps)[0];
+  tiles = previous.tiles;
+  score = previous.score;
+  gameStatus.setAttribute('text', 'Undid ' + steps + (steps === 1 ? ' move.' : ' moves.'));
+  renderGame();
+});
+function updateGameControl(id, icon, label) {
+  const button = document.querySelector(id);
+  button.setAttribute(button.localName === 'sui-button' ? 'leading-icon' : 'icon', icon);
+  button.setAttribute('semantic-label', label);
+  button.setAttribute('title', label);
+  button.querySelector('sui-text')?.setAttribute('text', label);
+}
+document.querySelector('#game-pause').addEventListener('click-action', () => {
+  paused = !paused;
+  updateGameControl('#game-pause', paused ? 'ic_player_play' : 'ic_player_pause', paused ? 'Resume' : 'Pause');
+  gameStatus.setAttribute('text', paused ? 'Game paused.' : 'Game resumed.');
+  renderGame();
+});
+document.querySelector('#game-sound').addEventListener('click-action', () => {
+  sound = !sound;
+  updateGameControl('#game-sound', sound ? 'ic_volume_loud' : 'ic_volume_slash', sound ? 'Mute sound' : 'Enable sound');
+  gameStatus.setAttribute('text', sound ? 'Sound on.' : 'Sound off.');
+});
+document.querySelector('#game-info').addEventListener('click-action', () => {
+  info = !info;
+  updateGameControl('#game-info', 'ic_info_circle', info ? 'Close game info' : 'Game info');
+  renderGame();
+});
+renderGame();
 document.querySelector('#play').addEventListener('click-action', event => {
   const text = event.currentTarget.querySelector('sui-text');
   text.setAttribute('text', text.getAttribute('text') === 'Play' ? 'Pause' : 'Play');

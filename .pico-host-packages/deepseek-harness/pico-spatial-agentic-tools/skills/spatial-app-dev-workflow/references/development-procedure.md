@@ -86,6 +86,24 @@ may own its own app task; two active workflows must not write the same app or
 operate its device concurrently. Separate worktrees alone do not isolate the
 installed package or emulator.
 
+### Complete UI app design
+
+For a complete new or redesigned UI app, complete or reuse a compatible design handoff before
+UI implementation. In direct execution, the developer follows the Designer's
+[complete design method](../../pico-spatial-app-designer/references/complete-design.md) and
+[Results](../../pico-spatial-app-designer/SKILL.md#results). In managed execution, Builder consumes
+the current Designer handoff without repeating completed design or starting another Run.
+Scaffolding a runnable baseline does not complete this design responsibility.
+
+Use [Preview region handoff](../../pico-spatial-app-designer/references/preview-region-handoff.md)
+for the reviewed app Preview, current region index and functional notes covering the delivered
+pages and key states. Link these materials and actual review results from the existing design
+entry for `spatial-design-to-app`. If a required artifact or observation is unavailable, report
+design as incomplete and continue authorized work that does not depend on it.
+
+Focused knowledge lookups, small/local direct edits and behavior-only repairs retain the
+Designer’s scoped exceptions; update an affected existing handoff when applicable.
+
 ## 2. Build Before Runtime Verification
 
 After each implemented increment, run the bundled experimental API consistency
@@ -173,6 +191,13 @@ configuration and observation conditions remain applicable; expand checks for ch
 state, interfaces or persistence. The delivery requirements below remain in force and need not
 all be repeated after every internal loop.
 
+For a complete UI app, keep the [design handoff](#complete-ui-app-design) current and follow
+[`spatial-design-to-app` verification](../../spatial-design-to-app/SKILL.md#verification).
+The direct developer compares the reviewed pages and key states with actual runtime evidence.
+In managed execution, Builder performs necessary local development checks; Critic owns systematic
+runtime/design comparison and acceptance. A full visual review is not a Builder handoff prerequisite.
+Update the affected design materials for intentional changes; report unavailable evidence as incomplete.
+
 Use a concrete checklist:
 
 - Build passed: `./gradlew assembleDebug` succeeded.
@@ -257,7 +282,7 @@ For each requirement, report the actual result in this order:
 
 1. **Changed**: files and behavior implemented.
 2. **Verified**: exact commands that passed.
-3. **Runtime evidence**: target device/emulator, launch result, screenshot/recording/log paths.
+3. **Design and runtime evidence**: target device/emulator, launch result, screenshot/recording/log paths; for complete UI app delivery, link the design handoff and name incomplete artifacts or observations.
 4. **Crash/log status**: whether any fatal errors were observed; if fixed, summarize root cause and fix.
 5. **Blocked or remaining**: only if something could not be completed, with the exact blocker and next command/action.
 6. **Next suggestions**: 1–3 state-aware follow-up options.

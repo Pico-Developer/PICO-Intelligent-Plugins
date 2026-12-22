@@ -43,6 +43,15 @@ General owns `pico-env-doctor`, `pico-emulator-usage`, `pico-cli-device-target`,
 
 ## Task Routing
 
+- For Kotlin Spatial budget creation, reuse or revision, load `spatial-sdk-guideline`
+  and follow its `Project performance budget branch` (read its required main Kotlin
+  Performance Profile and seven-step budget procedure; read Visual Rendering Performance
+  only for 3D/visual or multi-asset XR work, and the Blender appendix only when Blender
+  is selected). Restore `<project-root>/docs/performance/app-budget.md` before
+  relevant changes, keep its applicable blocks in the current Plan, and record recovery
+  outside managed sections of the application's `AGENTS.md`. Report unsaved
+  proposals explicitly; preserve the current task and execution ownership.
+
 - For standalone application launcher icon generation, design, review, or identity changes, load `pico-spatial-app-designer` and read its `design/design-reference/app-icon.md` before drawing or requesting generated images. Use its focused launcher-icon route to deliver and validate layered artwork; icon-only requests do not require an app scaffold or the full app-generation workflow.
 - Use `spatial-quality-review` for code review of the latest commit, a scoped app diff/PR, pre-merge delivery readiness, a project quality audit or behaviour-preserving refactor. In a PICO Spatial app this includes generic requests such as "review my latest commit" or "do a code review" without repeating the platform name. Load the Skill before inspecting code for these requests. It composes domain guidance and returns evidence to the current caller; standalone source review needs no device or managed Run.
 
@@ -82,7 +91,7 @@ a new Agent or Run; preserve actual application, asset and device ownership.
 - Use `pico-emulator-usage` when the task becomes an emulator/device workflow: preparing the machine, creating/starting a PICO emulator, checking devices, installing/launching APKs, diagnosing app startup crashes or flash exits, moving files, collecting recordings, reading logcat, or cleaning up resources. Screenshot requests are routed to `pico-cli-screenshot`. A request to install, launch, and diagnose a crashing APK routes here even when it mentions a physical device rather than an emulator.
 - Use `spatial-app-performance-workflow` for Spatial app performance diagnose, including performance data capture, analysis, source code repair, and verification, including jank, frame drops, and high CPU/GPU load. The Skill composes the required stages and delegates detailed evidence analysis to specialist Skills.
 - Use `spatial-design-to-app` for focused SpatialUI implementation/API questions: gestures, Vibrant animation, hover diagnosis, window constraints/material, depth/layout3D, Z offsets and transforms. Read its selected app-reference materials directly; a lookup needs no project, design package or Workflow. Use its applicable validate_app.py checks for implementation tasks.
-- Use `spatialml` for Kotlin Spatial SDK SpatialML/SecureMR/OpenMR setup and implementation, custom pipeline/package edits, Pipeline Zoo, and LiteRT/TFLite model inspection. Runtime service logs, global probes, zero/stale tensors, and readback permission failures start with `spatialml-debugging`, including requests that mention tensor mappings or execution order. Also activate when the user asks to inspect a concrete `.tflite`/LiteRT model — requesting input/output tensor names, dtypes, shapes, quantization, or metadata — even without the word "SpatialML". Do not trigger it for platform capabilities or generic AI features without model inference, or for conceptual model I/O discussion that names no concrete model file. In particular, do not activate for pure passthrough/VST display, camera configuration, or any camera/VST-feed access that does not involve model inference.
+- Use `spatialml` for Kotlin Spatial SDK SpatialML/SecureMR/OpenMR setup and implementation, custom pipeline/package edits, Pipeline Zoo, and LiteRT/TFLite model inspection. Runtime service logs, global probes, zero/stale tensors, and readback permission failures start with `spatialml-debugging`, including requests that mention tensor mappings or execution order. Also activate when the user asks to inspect a concrete `.tflite`/LiteRT model — requesting input/output tensor names, dtypes, shapes, quantization, or metadata — even without the word "SpatialML". Do not trigger it for platform capabilities or generic AI features without model inference, or for conceptual model I/O discussion that names no concrete model file. Keep camera/VST access using only parent-SDK APIs in the parent workflow. Explicit SpatialML graph/sample work, including SpatialMLHelloApp without a model and fixed CPU/GPU/NPU data processing, belongs to `spatialml`.
 - Unity SpatialML belongs to the external **PICO Unity Agentic Tools** plugin. Hand implementation requests to that plugin's `spatialml` skill and runtime service diagnostics to its `spatialml-debugging` skill; do not apply this plugin's Kotlin workflow. A project holds one platform, so if the Unity plugin is not configured, report `BLOCKED` and continue `pico-project-setup` with the intended Unity engineering and resource roots. Read the returned continuation guidance and Skills in the current session; verify native Unity MCP tools before implementation, using only the affected MCP reconnect when required.
 - Use the general plugin's `knowledge-query` Skill for cross-platform Q&A via subagent. Its `pico-dev-knowledge` MCP serves the knowledge version selected for this project.
 
@@ -109,13 +118,20 @@ Choose execution in this order:
    An explicit request not to use Spatial Editor takes precedence over the Editor default.
 3. Otherwise, default to `spatial-editor` for a complete scene created from scratch or an
    overall scene rebuild, including an upstream app agent's complete environment delegation.
-4. Use native Editor tools directly for scoped operations.
+4. Use native Editor tools directly for scoped operations. For direct material edits, follow the material routes in [3D execution choice](skills/spatial-editor/references/3d-execution.md).
 
 Complete scene work owns the overall composition, layout and verified visual result. It
 normally coordinates asset generation/import, structure, placement, materials/effects and
 scene review; it need not require every stage or packaging. An existing design or a
 primitive-only implementation does not make complete scene construction a scoped operation.
 No literal "workflow" wording is needed for this default.
+
+`spatial-editor-workflow` delivers an authored scene package (`.bundle`, `.scenes.json`, and
+`.handoff.md`), not a standalone runnable Spatial SDK app or APK. When a short or one-sentence
+prompt (for example, "make a solar system") does not state whether the user wants a scene
+package or a runnable Spatial SDK app, clarify deliverable scope before launching a scene-only
+Editor Run (or state the scene-bundle deliverable upfront and route runnable Stage app delivery
+through `spatial-app-dev-workflow`).
 
 Material/transform edits, adding a few primitives, single-model generation/import, inspection,
 capture, saving or packaging existing content default to direct execution. Installing pico-cli,
@@ -173,7 +189,7 @@ Check the live tool list before promising a route that needs one of these. If MC
 - **Project-local authority wins.** The user's project-local `AGENTS.md`, Gradle files, manifests, source tree, and explicit requirements override generic plugin guidance.
 - **Ground advice in the project's actual version.** Identify the Spatial SDK version from project-local declarations before giving API advice. Do not assume latest-version behavior applies to an older project.
 - **Use public APIs only.** Do not recommend internal, hidden, unstable, or decompiled-only SDK APIs unless the user explicitly asks and the risk is stated. Do not fabricate SDK classes, methods, Gradle coordinates, or lifecycle behavior.
-- **Verify before claiming success.** Do not claim an implementation works unless verified by build result, test result, emulator/device run, log evidence, screenshot, or direct code-path inspection.
+- **Verify before claiming success.** Do not claim an implementation works unless verified by build result, test result, emulator/device run, log evidence, screenshot, or direct code-path inspection. For formal Spatial Editor visual review or acceptance evidence, `get_viewport_screenshot` must use `capture_mode="offscreen"` with explicit `width`, `height` (for example `1280x720` or `1024x1024`), and explicit camera parameters, preserving raw output files unmodified; GUI window `capture_mode="viewport"` carries editor gizmos/light icons and varies with window dimensions, so it is strictly for interactive debugging and never valid as formal pass proof.
 - **SpatialUI is mandatory for generated apps.** Build all 2D UI with SpatialUI (`com.pico.spatial.ui.*`) wrapped in `PicoTheme`. Material/Material3 is forbidden.
 
 ## Example Routing
@@ -190,6 +206,7 @@ These examples select a skill only. Their subjects, quantities, relationships, d
 - "Upgrade this project to the newest PICO Spatial SDK" -> `spatial-sdk-update`.
 - "Use the Spatial Editor workflow to create and package this scene" -> `spatial-editor`.
 - "Create a complete furnished room scene from scratch" -> `spatial-editor`.
+- "Make a solar system" (short prompt without explicit scene-bundle vs runnable-app scope) -> clarify whether the user wants a packaged Editor scene (`spatial-editor`) or a runnable Spatial SDK app (`spatial-app-dev-workflow`) before starting a scene-only Run.
 - "Change this scene material / add a few primitives" -> native Editor tools; use `pico-cli` for command discovery, without starting a workflow.
 - "Which entities exist in this packaged scene, or what is under `Root/Vegetation`?" -> `spatial-bundle-scene-reader`.
 - "Create this complete scene using Kotlin Entities" -> `spatial-sdk-scene-builder`.

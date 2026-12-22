@@ -9,13 +9,13 @@ Platform plugins are configured into each project from here, so one setup covers
 - **Skills** (`skills/`):
   - `pico-project-setup` — detects whether the working directory is a Spatial or Unity project, configures the matching platform plugin into the project for the current agent host with `pico-cli project configure`, and continues the original task in the same session.
   - `pico-cli` — generic `pico-cli` usage: command discovery, command-family selection, output formats, device targeting, safe defaults, managed sub-CLIs, and command-level emulator, device, app, capture, log, perf, and SpatialML usage.
-  - `pico-app-function` — system-level App Function operations over ADB: capability discovery, prepare/restore, recentering, capture setup, and text input. Real-device artifacts use ordinary PNG screenshot and recording commands.
+  - `pico-app-function` — system-level App Function operations over ADB: capability discovery, prepare/restore, recentering, capture setup, and text input. Ordinary real-device screenshots use App Function JPEG; an explicit `.png` output selects spatial ADB PNG. Recordings use MP4.
   - `pico-project-icon` — application launcher artwork, background/foreground PNG preparation and local icon/SDF integration through `pico-cli project icon create`, shared across frameworks. Current resource writes target an Android Gradle module, including Unity Android exports, without requiring a Spatial platform plugin.
   - `pico-aps-cli` — regional APS credit balance, recharge-page, and transaction-history workflows.
   - `pico-auth-cli` — safe regional PICO browser authorization, pending-flow recovery, login-state, refresh, and logout workflows.
   - `pico-openusd-mesh` — precise procedural static meshes as USD, USDZ and GLB from one MeshSpec; pinned OpenUSD is installed on demand into a workspace venv using an existing Python.
   - `pico-sgs-cli` — guarded regional PICO Spatial Generation Service workflows for 3D and image generation, task status, monitoring, and artifact downloads.
-  - `pico-release-cli` — regional VibeLab app configuration, asset, draft, deploy-key, review, status, offlining, and deletion workflows.
+  - `pico-release-cli` — regional VibeLab app configuration, asset, draft, deploy-key, review, and status workflows.
   - `release-to-vibelab` — end-to-end project detection, publishing-asset preparation, GitHub repository and Deploy Key setup, VibeLab draft upload, legal confirmation, and review submission across Auth and Release.
   - `knowledge-query` — interactive knowledge-graph lookup for PICO development questions. It uses the requested or configured knowledge target and asks only when a choice is needed, then delegates the whole query flow to a disposable subagent so the main conversation's context window stays clean.
 - **MCP** (`.mcp.json`):

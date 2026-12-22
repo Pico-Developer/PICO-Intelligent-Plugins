@@ -12,17 +12,31 @@ import './preview-components.js';
 
 export const { segmentProps, validate: validateComponentProps } = globalThis.PicoPreviewComponents;
 
-/** Preview parameter errors are actionable during design and admission. */
+/** Preview parameter and shell placement errors are actionable during design and admission. */
 export function checkPreviewComponents(preview) {
-  return parsePreview(preview).flatMap((el) =>
-    validateComponentProps(el.name, el.attrs).map((failure) =>
+  return parsePreview(preview).flatMap((el) => {
+    const issues = validateComponentProps(el.name, el.attrs).map((failure) =>
       issue(
         'preview-component-prop',
         `#${el.attrs.id || el.name}.${failure.property}`,
         failure.message,
       ),
-    ),
-  );
+    );
+    if (el.name === 'sui-tab-bar') {
+      for (let parent = el.parent; parent; parent = parent.parent) {
+        if (parent.name !== 'sui-planar-window') continue;
+        issues.push(
+          issue(
+            'preview-tab-bar-placement',
+            `#${el.attrs.id || el.name}`,
+            `TabBar must be outside sui-planar-window #${parent.attrs.id || parent.name}, in an attachment wrapper above the window. The for attribute identifies the owner but does not position the Web component.`,
+          ),
+        );
+        break;
+      }
+    }
+    return issues;
+  });
 }
 
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);

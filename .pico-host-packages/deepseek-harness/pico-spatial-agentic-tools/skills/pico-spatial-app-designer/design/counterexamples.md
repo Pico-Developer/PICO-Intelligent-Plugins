@@ -33,6 +33,8 @@ Inspect painted surfaces in the rendered state, including gradients and pseudo-e
 
 | Visible mistake | Correction |
 | --- | --- |
+| The application root paints the main background; an inset, rounded page organizer paints another background around almost all the same content. | Keep the main background on its declared owner and make the page organizer transparent, retaining its spacing and useful local surfaces. Removing system glass alone leaves these two application fills nested. |
+| Overview is transparent, but Details or Settings adds a filled whole-page wrapper merely because it is a different destination. | Share the main-background decision across destinations. Give an additional large surface a distinct content or action purpose before styling it; preserve explicit accepted design requirements. |
 | A subscription section, its list and every item each have a filled background. | Let the section and list group content through spacing and headings. Keep the item surface that groups its content and actions. |
 | Removing every fill leaves adjacent cards or calendar cells hard to distinguish. | Restore local surfaces where users need to recognize item boundaries. Simple lists can rely on spacing or separators. |
 | Faint white rows disappear against a light window. | Use clear separators or a distinguishable fill with readable text. |

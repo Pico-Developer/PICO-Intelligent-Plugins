@@ -3,25 +3,52 @@
 <style>
   main{max-width:1120px;margin:0 auto;padding:0 24px}
   h2{margin:32px 0 16px;font-size:22px} h3{margin:0 0 12px;font-size:16px}
-  .compare{display:flex;gap:24px;flex-wrap:wrap}.compare section{max-width:100%}
+  .compare{display:flex;gap:24px;flex-wrap:wrap}.compare > section{width:316px;max-width:100%}.compare h3{min-height:44px}
   .basic-nav{display:block;background:#DADDE0;border-radius:16px;padding-bottom:16px}
   .nav-header{height:96px;padding-inline-start:8px;display:flex;align-items:center}
   .group{display:flex;flex-direction:column;gap:4px}.groups{display:flex;flex-direction:column;gap:32px}
-  .filled-icon-slot{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#c0d1ff99}
+  .secondary-group[hidden]{display:none}
   .studio{display:flex;max-width:100%;min-height:300px;background:#FFFAF0;border-radius:20px;overflow:hidden}
   .studio-nav{flex:none;background:#F1E2CE}.proof-page{flex:1;min-width:0;padding:0 32px 32px}
   .proof-title{height:96px;margin:0;display:flex;align-items:center;font-size:24px;color:#482E22}
   .proof-page [hidden]{display:none!important}
   @media(max-width:740px){.studio{flex-direction:column}.studio-nav{padding-bottom:16px}.proof-page{padding-inline:16px}main{padding-inline:16px}}
 </style>
-<script id="preview-resources" type="application/json">{"icons":{"ic_book":"../../assets/icons/svg/objects/ic_book.svg","ic_folder":"../../assets/icons/svg/objects/ic_folder.svg","ic_image_fill":"../../assets/icons/svg/media/ic_image_fill.svg","ic_list":"../../assets/icons/svg/forms/ic_list.svg","ic_star":"../../assets/icons/svg/interaction/ic_star.svg"}}</script></head>
+<script id="preview-resources" type="application/json">{"icons":{"ic_book":"../../assets/icons/svg/objects/ic_book.svg","ic_folder":"../../assets/icons/svg/objects/ic_folder.svg","ic_image_fill":"../../assets/icons/svg/media/ic_image_fill.svg","ic_arrow_down":"../../assets/icons/svg/arrows/ic_arrow_down.svg","ic_arrow_right":"../../assets/icons/svg/arrows/ic_arrow_right.svg","ic_star":"../../assets/icons/svg/interaction/ic_star.svg"}}</script></head>
 <body><nav class="preview-nav"><a href="../../index.html">All components</a><span>SideNavigation</span><a href="README.md">Guidelines</a></nav>
 <header class="preview-intro"><h1>SideNavigation</h1></header>
 <main><h2>Basic usage</h2><div class="compare">
-<section id="plan-example"><h3>Section groups</h3>
+<section id="grouped-example"><h3>Simple grouping, no Section Header</h3>
+  <sui-side-navigation id="grouped-nav" class="basic-nav" custom-width="316">
+    <div class="nav-header" slot="header">Library</div>
+    <div slot="content" class="groups"><div class="group">
+        <sui-side-navigation-item label="Photos" value="photos" default-min-height="48" content-padding="8" gap="4" selected>
+          <sui-icon slot="leading" name="ic_image_fill" size="20" custom-width="32" custom-height="32" content-padding="6" shape-kind="circle" surface-color="var(--sub-denimblue-60)"></sui-icon>
+          <sui-text slot="content" text="Photos"></sui-text>
+        </sui-side-navigation-item>
+        <sui-side-navigation-item label="Albums" value="albums" default-min-height="48" content-padding="8" gap="4">
+          <sui-icon slot="leading" name="ic_folder" size="20" custom-width="32" custom-height="32" content-padding="6" shape-kind="circle" surface-color="var(--sub-denimblue-60)"></sui-icon>
+          <sui-text slot="content" text="Albums"></sui-text>
+        </sui-side-navigation-item>
+    </div><div class="group">
+        <sui-side-navigation-item label="Favorites" value="favorites" default-min-height="48" content-padding="8" gap="4">
+          <sui-icon slot="leading" name="ic_star" size="20" custom-width="32" custom-height="32" content-padding="6" shape-kind="circle" surface-color="var(--sub-denimblue-60)"></sui-icon>
+          <sui-text slot="content" text="Favorites"></sui-text>
+        </sui-side-navigation-item>
+        <sui-side-navigation-item label="Books" value="books" default-min-height="48" content-padding="8" gap="4">
+          <sui-icon slot="leading" name="ic_book" size="20" custom-width="32" custom-height="32" content-padding="6" shape-kind="circle" surface-color="var(--sub-denimblue-60)"></sui-icon>
+          <sui-text slot="content" text="Books"></sui-text>
+        </sui-side-navigation-item>
+    </div></div>
+  </sui-side-navigation>
+</section>
+<section id="plan-example"><h3>With search and Section Header</h3>
   <sui-side-navigation id="plan-nav" class="basic-nav" custom-width="316">
     <div slot="header"><div class="nav-header">Library</div>
-      <sui-search-field id="global-search" width="268" semantic-label="Search all collections"><sui-text slot="placeholder" text="Search all collections"></sui-text></sui-search-field>
+      <sui-search-field id="global-search" width="268" semantic-label="Search all collections">
+        <sui-icon slot="leading-content" src="../../assets/icons/svg/interaction/ic_search.svg" size="20" tint="var(--label-quaternary)" style="pointer-events:none"></sui-icon>
+        <sui-text slot="placeholder" text="Search all collections"></sui-text>
+      </sui-search-field>
       <div style="height:28px"></div>
     </div>
     <div slot="content" id="nav-items">
@@ -50,51 +77,30 @@
     </div>
   </sui-side-navigation>
 </section>
-<section id="grouped-example"><h3>Spacing-only groups</h3>
-  <sui-side-navigation id="grouped-nav" class="basic-nav" custom-width="316">
-    <div class="nav-header" slot="header">Library</div>
-    <div slot="content" class="groups"><div class="group">
-        <sui-side-navigation-item label="Photos" value="photos" default-min-height="48" content-padding="8" gap="4" selected>
-          <sui-icon slot="leading" name="ic_image_fill" size="20"></sui-icon>
-          <sui-text slot="content" text="Photos"></sui-text>
-        </sui-side-navigation-item>
-        <sui-side-navigation-item label="Albums" value="albums" default-min-height="48" content-padding="8" gap="4">
-          <sui-icon slot="leading" name="ic_folder" size="20"></sui-icon>
-          <sui-text slot="content" text="Albums"></sui-text>
-        </sui-side-navigation-item>
-    </div><div class="group">
-        <sui-side-navigation-item label="Favorites" value="favorites" default-min-height="48" content-padding="8" gap="4">
-          <sui-icon slot="leading" name="ic_star" size="20"></sui-icon>
-          <sui-text slot="content" text="Favorites"></sui-text>
-        </sui-side-navigation-item>
-        <sui-side-navigation-item label="Books" value="books" default-min-height="48" content-padding="8" gap="4">
-          <sui-icon slot="leading" name="ic_book" size="20"></sui-icon>
-          <sui-text slot="content" text="Books"></sui-text>
-        </sui-side-navigation-item>
-    </div></div>
-  </sui-side-navigation>
-</section></div>
-<section id="icon-background-example"><h2>Icon with a background</h2>
-  <sui-side-navigation id="filled-icon-nav" class="basic-nav" custom-width="316" style="padding-block:16px">
-    <sui-side-navigation-item slot="content" id="filled-icons-example" label="Reading list" value="reading-list" default-min-height="48" content-padding="8" gap="4">
-      <span slot="leading" class="filled-icon-slot"><sui-icon name="ic_list" size="20"></sui-icon></span>
-      <sui-text slot="content" text="Reading list"></sui-text>
-    </sui-side-navigation-item>
-  </sui-side-navigation>
-</section>
-<section id="text-only-example"><h2>Text-only destinations</h2>
+<section id="text-only-example"><h3>No Leading Icon, includes secondary navigation</h3>
   <sui-side-navigation id="text-only-nav" class="basic-nav" custom-width="316">
     <div class="nav-header" slot="header" style="padding-inline-start:16px">Library</div>
     <div slot="content" class="group">
         <sui-side-navigation-item label="Photos" value="photos" default-min-height="48" padding-start="16" selected>
           <sui-text slot="content" text="Photos"></sui-text>
+          <sui-icon-button id="photo-disclosure" slot="trailing" size="min" container-color="transparent" content-color="var(--sui-text-color)" semantic-label="Collapse photo destinations" aria-expanded="true" aria-controls="photo-destinations">
+            <sui-icon name="ic_arrow_down" size="20" aria-hidden="true"></sui-icon>
+          </sui-icon-button>
         </sui-side-navigation-item>
+        <div id="photo-destinations" class="group secondary-group" role="group" aria-label="Photo destinations">
+          <sui-side-navigation-item label="Recent photos" value="recent-photos" default-min-height="48" padding-start="16">
+            <sui-text slot="content" text="Recent photos" font-weight="400"></sui-text>
+          </sui-side-navigation-item>
+          <sui-side-navigation-item label="Shared photos" value="shared-photos" default-min-height="48" padding-start="16">
+            <sui-text slot="content" text="Shared photos" font-weight="400"></sui-text>
+          </sui-side-navigation-item>
+        </div>
         <sui-side-navigation-item label="Albums" value="albums" default-min-height="48" padding-start="16">
           <sui-text slot="content" text="Albums"></sui-text>
         </sui-side-navigation-item>
     </div>
   </sui-side-navigation>
-</section>
+</section></div>
 <section id="palette-example"><h2>Style adaptation · Color only</h2>
   <sui-side-navigation id="palette-nav" class="basic-nav" style="background:#DDE9DB" custom-width="316" header-color="#234738">
     <div slot="header" class="nav-header">Library</div>
@@ -114,9 +120,7 @@
 <div class="studio">
   <sui-side-navigation id="studio-nav" class="studio-nav" action="openMaterial" custom-width="316" header-color="#482E22">
     <div slot="header" class="nav-header">Print studio</div>
-    <sui-side-navigation-section slot="content" padding-top="0" title-padding-top="0" section-color="#77533E">
-      <sui-text slot="title" text="Materials"></sui-text>
-      <div slot="content" class="group">
+    <div slot="content" class="group">
         <sui-side-navigation-item label="Paper stocks" value="paper-stocks" corner-radius="8" default-min-height="48" content-padding="8" gap="4" selected-container-color="#583527" selected-content-color="#FFF6E7" unselected-content-color="#4E3427" aria-controls="paper-stocks-page" selected>
           <img slot="leading" src="../ListItem/paper-stock.svg" width="32" height="32" alt="">
           <sui-text slot="content" text="Paper stocks"></sui-text>
@@ -125,8 +129,7 @@
           <img slot="leading" src="ink-swatches.svg" width="32" height="32" alt="">
           <sui-text slot="content" text="Ink swatches"></sui-text>
         </sui-side-navigation-item>
-      </div>
-    </sui-side-navigation-section>
+    </div>
   </sui-side-navigation>
   <div class="proof-page" aria-live="polite">
     <section id="paper-stocks-page">
@@ -152,6 +155,30 @@
   </div>
 </div></section></main>
 <script>
+  customElements.whenDefined('sui-icon-button').then(() => {
+    const disclosure = document.querySelector('#photo-disclosure');
+    const destinations = document.querySelector('#photo-destinations');
+    const button = disclosure.shadowRoot.querySelector('[role="button"]');
+    // The controlled group is outside this shadow root, so use an element reference.
+    button.ariaControlsElements = [destinations];
+    const syncDisclosure = () => {
+      const expanded = !destinations.hidden;
+      disclosure.setAttribute('aria-expanded', String(expanded));
+      button.setAttribute('aria-expanded', String(expanded));
+      disclosure.setAttribute('semantic-label', (expanded ? 'Collapse' : 'Expand') + ' photo destinations');
+      disclosure.querySelector('sui-icon').setAttribute('name', expanded ? 'ic_arrow_down' : 'ic_arrow_right');
+    };
+    // Disclosure changes visibility only; clicks and keys must not activate the parent destination.
+    disclosure.addEventListener('click', event => event.stopPropagation());
+    disclosure.addEventListener('keydown', event => event.stopPropagation());
+    disclosure.addEventListener('click-action', event => {
+      event.stopPropagation();
+      destinations.hidden = !destinations.hidden;
+      syncDisclosure();
+    });
+    syncDisclosure();
+  });
+
   const library = document.querySelector('#plan-nav');
   document.querySelector('#global-search').addEventListener('value-change', event => {
     const query = event.detail.value.trim().toLowerCase();

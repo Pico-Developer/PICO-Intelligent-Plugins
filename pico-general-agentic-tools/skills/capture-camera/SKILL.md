@@ -30,11 +30,11 @@ Complete horizontal and vertical sweeps default to four seconds. Preserve explic
 user durations. Measure launch, grounding, preparation, recorder startup, motion,
 finalization, and total wall time; motion duration alone is not recording latency.
 
-Camera motion recording is supported on both targets: real devices use App
-Function (VST view), emulators use ADB screenrecord; the Pose is restored.
+Camera motion recording is supported on PICO Space Pro and PICO Emulator. Space Pro uses App
+Function (VST view), emulators use ADB screenrecord; VibeLab 16:9 uses `capture record start
+--aspect 16:9 --no-cursor` (Test Server; the combined `capture record` has no `--aspect`).
 Use combined `capture record --intent-json ...` for one continuous plan, or split
-`capture record start/stop` across app and camera operations on either target. For route overrides, read
-[recording routing](references/semantic-dynamic-tracking.md#recording-routing).
+`capture record start/stop` across app and camera operations on either target. For route overrides, read [recording routing](references/semantic-dynamic-tracking.md#recording-routing).
 
 Read the complete request, select its subject, and compile one ordered camera plan. The user names
 objects and views; the Agent derives image rectangles. Never ask the user for world coordinates,
@@ -398,15 +398,15 @@ its continuous pole passage is not replaced with an endpoint flip.
 
 ## Screenshots And Recording
 
-For current-view/held-camera stills, follow `pico-cli-screenshot` for target-specific mode and PNG validation.
-For a real-device capture, follow the [pico-app-function session workflow](../pico-app-function/SKILL.md#real-device-session-workflow)
-to verify/wake the display and save and exactly restore its original PICO screen policy.
-Sleep with `pico-cli adb shell cmd power sleep --device <id>` when the user is done.
-For a new intent-based view, use the dedicated camera path (do not add `--spatial` or `--size`):
+For current-view/held-camera stills, follow `pico-cli-screenshot`; for a real-device capture, follow
+the [pico-app-function session workflow](../pico-app-function/SKILL.md#real-device-session-workflow)
+to verify/wake the display and restore its original PICO screen policy. For a new intent-based view,
+use the dedicated camera path (no `--spatial`/`--size`). It captures the spatial ADB frame on either
+target and saves native PNG; use `.png` or omit `--out`, and convert outside pico-cli if needed.
 
 ```bash
 pico-cli capture screenshot --intent-json @view-plan.json --device <serial> \
-  --out <new-view.png> --format json
+  --out <new-view>.png --format json
 ```
 
 The intent-based command executes the requested view, captures there, then restores the camera state

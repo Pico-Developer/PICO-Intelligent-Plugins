@@ -13,7 +13,7 @@ if (files.length !== 1) {
         status: issues.length ? 'FAIL' : 'PASS',
         issues,
         scope:
-          'Static SegmentControl parameter checks only; run auditPreviewComponents() for rendering.',
+          'Static SegmentControl parameters and planar TabBar shell placement only; rendered alignment and spacing require visual review.',
       },
       null,
       2,

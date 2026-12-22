@@ -33,11 +33,13 @@ on both runtimes; they are not OpenXR-only.
 ## Dependency
 
 - XR Origin present.
-- **Consent before dependencies.** If the existing scene may contain legacy
-  PICO hand models, run the read-only `pico_xr_hand(action=status)` check and
-  obtain developer approval **before** installing `com.unity.xr.hands` or
-  importing samples. Declining must leave the package set and lockfile
-  unchanged.
+- **Consent before shared dependencies.** Complete orchestration B.0 before B.1
+  for every call chain that includes Hand enable, including selected Hand Grab.
+  Reuse `pico_xr_status().data.hand` or query `pico_xr_hand(action=status)`.
+  Require boolean `agentOriginPresent` and `legacyHandModels`; a missing field
+  or failed query stops the flow. With legacy markers, obtain approval before
+  any XR Origin, package, sample, scene, or project-setting write. Declined or
+  unanswered consent stops the entire Hand flow without those writes.
 - **Unity XR Hands package `com.unity.xr.hands` + its `HandVisualizer` sample**
   on **both** runtimes. The models are always the XR Hands
   `Left Hand Tracking` / `Right Hand Tracking` prefabs
@@ -70,10 +72,11 @@ on both runtimes; they are not OpenXR-only.
 
 ### Enable Hand
 
-- Pre: XR Origin (via orchestration step B.1).
-- Pre-check (read-only): call `pico_xr_hand(action=status)`. If it reports
-  legacy PICO hand models, obtain developer approval **before** installing
-  `com.unity.xr.hands` or importing samples.
+- Pre-check (read-only): complete orchestration B.0 **before B.1**, using status
+  fields `agentOriginPresent` and `legacyHandModels`. Approval is limited to
+  the current project, scene, and agent-owned hand marker scope; B.0 records
+  consent without calling enable.
+- Pre: resolve XR Origin through B.1, then Hand dependencies through B.2.
 - Call: `pico_xr_hand(action=enable)`.
 - **Legacy PICO hand models are consent-gated.** If `[PICO_MCP] Hand Left` /
   `[PICO_MCP] Hand Right` still holds the old PICO hand prefab (no XR Hands
@@ -84,6 +87,10 @@ on both runtimes; they are not OpenXR-only.
   developer; only after explicit approval call
   `pico_xr_hand(action=enable, migrate_legacy=true)`. Once authorized, the
   normal two-phase package/sample flow applies.
+- Retain `migrate_legacy=true` and the selected `model_source` on every approved
+  enable/recompile retry, including `hand:PicoHandAdapterTemplates`. Re-run B.0
+  if the project, scene, or affected object scope changes. Migration approval
+  does not select the PICO mesh or authorize global skin-weight changes.
 - **Mounts the XR Hands hand models on both runtimes**: the Unity XR Hands
   `Left Hand Tracking` / `Right Hand Tracking` prefabs from the `HandVisualizer`
   sample (imported on demand — two-phase like the interactor rig). They are
@@ -184,6 +191,14 @@ Ask exactly:
   path requires the unified `com.bytedance.pico.xr` SDK, works on PICO-native
   and PICO OpenXR, and generates project-owned prefabs under
   `Assets/PICOXRHandsAdapter` (26 semantic joint mappings, no raw `PXR_Hand`).
+  - Complete B.0 before resolving dependencies; retain any scoped
+    `migrate_legacy=true` approval together with `model_source=pico_mesh` on
+    the first call and every retry. This mesh choice is separate from migration consent.
+  - Save the open scene first. The generator restores the Editor scene setup,
+    so unsaved changes in any loaded scene cause an `error` before adapter
+    template copying or generation. Earlier Hand enable steps may already
+    have changed the XR Origin, project settings, or imported samples;
+    report any such changes.
   - The first call may copy the bundled adapter templates and return
     `status=skipped`, `data.recompiling=true`, and
     `data.transition=hand:PicoHandAdapterTemplates`. Run ONE bounded settle loop
@@ -238,10 +253,21 @@ Re-run this after regenerating the hand models.
 - Call: `pico_xr_hand(action=disable)`.
 - Removes the `[PICO_MCP] Hand Left` / `[PICO_MCP] Hand Right` **and**
   `[PICO_MCP] Hand Interactor L` / `[PICO_MCP] Hand Interactor R` markers.
+- `disable` does not remove `Assets/PICOXRHandsAdapter`: its generated asmdefs
+  reference `Unity.XR.Hands` and `ByteDance.PICO.XR` by name, so removing
+  `com.unity.xr.hands` afterwards breaks project compilation.
 
 ### Status
 
 - Call: `pico_xr_hand(action=status)`.
+- Both this result and `pico_xr_status().data.hand` expose `agentOriginPresent`
+  and `legacyHandModels`. The legacy flag uses the same read-only detection as
+  the enable guard: only agent-owned Left/Right markers directly under the
+  managed XR Origin's Camera Offset. It remains true if the other hand has
+  missing scripts; `reason` retains both defects.
+- Without a managed origin, both flags are false and `installed=false`; this
+  allows a new setup through B.0 → B.1. It does not scan or authorize migration
+  of custom rigs or other scenes. Missing flags or query errors stop B.0.
 - `installed` is true only when both XR Hands model markers (`[PICO_MCP] Hand Left` /
   `[PICO_MCP] Hand Right`, carrying the XR Hands model marker) AND both Hand
   Interactor markers (`[PICO_MCP] Hand Interactor L` / `[PICO_MCP] Hand Interactor R`)
@@ -250,8 +276,9 @@ Re-run this after regenerating the hand models.
   with a migration reason. Do not retry enable blindly: it asks the developer to
   confirm the replacement (`migrate_legacy=true` authorizes it) and otherwise
   returns `skipped`.
-- A model-only Hand state reports `installed=false`; relay `reason` and call
-  `pico_xr_hand(action=enable)` again to repair/mount the missing interactors
+- A model-only Hand state reports `installed=false`; relay `reason`, complete
+  B.0, and call `pico_xr_hand(action=enable)` again with retained approval/model_source
+  to repair/mount the missing interactors
   before treating Hand as ready.
 - `handModel` reports `xr_hands`, `pico_mesh`, `mixed`, or `none`. A `mixed`
   state means the two mounted hands come from different model sources; re-run
@@ -261,12 +288,20 @@ Re-run this after regenerating the hand models.
   `handModel` is `xr_hands` if the adapted assets exist but are not mounted.
 - `skinWeights` reports the current global Quality Skin Weights values and the
   adapter import mode (`Standard` or `Modified`); it is `null` before
-  adaptation. A global value of `-1` means the Quality levels are mixed.
+  adaptation. `globalSkinWeights=-1` means not all Quality levels are 4 Bones.
+  Inspect `qualityLevelSkinWeights` to determine whether the levels differ.
 - `pico_xr_hand(action=validate_mesh)` runs the adapter's static validator. Use
   it as the completion evidence for the adapted assets; it never edits the
   scene or project settings.
+- `status`, `disable`, `validate_mesh`, and `configure_weights` do not imply
+  Hand enable or dependency resolution. Global weights still require their
+  separate `confirm_global_skin_weights=true` confirmation.
 
 ## Typical pipeline — enable, PICO-native cold start
+
+All enable recipes below start with B.0 before B.1, including Hand Grab.
+They assume no legacy markers; when migration is approved, retain
+`migrate_legacy=true` and the selected `model_source` on every enable and retry.
 
 ```
 pico_xr_status()               → runtime=native, xr_origin=ok, hand=off
@@ -333,6 +368,7 @@ Save Scene                     → ok
 
 ```
 pico_xr_hand(action=enable)                         → ok (baseline XR Hands)
+Save Scene                                          → ok (required before pico_mesh)
 pico_xr_hand(action=enable, model_source=pico_mesh) → skipped (templates copied, recompiling)
 pico_xr_status() [settle loop]                      → poll until the MCP bridge returns
 pico_xr_hand(action=enable, model_source=pico_mesh) → ok, data.handModel=pico_mesh
@@ -428,14 +464,15 @@ Save Scene                     → ok
 
 ## PICO hand mesh adapter — common failures
 
-| Failure                                                           | Required response                                                                                                                                      |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Template copy conflict under `Assets/PICOXRHandsAdapter`          | Preserve the project-owned files; do not overwrite. Ask the developer to reconcile or remove the conflicting files, then retry. No files were written. |
-| `status=skipped`, `data.transition=hand:PicoHandAdapterTemplates` | Run ONE bounded settle loop on `pico_xr_status`, then retry the same `model_source=pico_mesh` call. A repeat means no progress; stop.                  |
-| Generation failure (`stage=Generation`, `status=Failed`)          | Read `failureStage` and `failureMessage`; fix the source condition. Never force output or copy generated assets manually.                              |
-| `validate_mesh` reports errors                                    | Do not report the adaptation as complete. Read the errors, re-run enable to regenerate, then validate again.                                           |
-| `configure_weights` returns `status=skipped`                      | Developer confirmation is missing. Show the weight warning and wait; do not retry with `confirm_global_skin_weights=true` on your own.                 |
-| `configure_weights` reports a failure                             | The tool restores the previous `ProjectSettings/QualitySettings.asset`; relay the error and stop.                                                      |
-| `model_source=pico_mesh` without the unified PICO SDK             | The tool returns `error` and does not install the SDK. Ask the developer to install/update `com.bytedance.pico.xr`, then retry.                        |
-| `handModel=mixed`                                                 | The two hands come from different sources. Re-run enable with the intended `model_source`.                                                             |
-| No device evidence                                                | Report static validation only; hand tracking and visual quality remain unverified on both runtimes.                                                    |
+| Failure                                                           | Required response                                                                                                                                                                                                                               |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Template copy conflict under `Assets/PICOXRHandsAdapter`          | Preserve the project-owned files; do not overwrite. Ask the developer to reconcile or remove the conflicting files, then retry. No files were written.                                                                                          |
+| `status=skipped`, `data.transition=hand:PicoHandAdapterTemplates` | Run ONE bounded settle loop on `pico_xr_status`, then retry the same `model_source=pico_mesh` call. A repeat means no progress; stop.                                                                                                           |
+| Generation failure (`stage=Generation`, `status=Failed`)          | Read `failureStage` and `failureMessage`; fix the source condition. Never force output or copy generated assets manually.                                                                                                                       |
+| `validate_mesh` reports errors                                    | Do not report the adaptation as complete. Read the errors, re-run enable to regenerate, then validate again.                                                                                                                                    |
+| `configure_weights` returns `status=skipped`                      | Developer confirmation is missing. Show the weight warning and wait; do not retry with `confirm_global_skin_weights=true` on your own.                                                                                                          |
+| `configure_weights` reports a failure                             | The tool restores the previous `ProjectSettings/QualitySettings.asset`; relay the error and stop.                                                                                                                                               |
+| `model_source=pico_mesh` without the unified PICO SDK             | The tool returns `error` and does not install the SDK. Ask the developer to install/update `com.bytedance.pico.xr`, then retry.                                                                                                                 |
+| `error` about unsaved scene changes                               | Adapter template copying and generation have not started; earlier Hand enable steps may have changed the XR Origin, project settings, or samples. Report those changes, save the open scene, then retry the same `model_source=pico_mesh` call. |
+| `handModel=mixed`                                                 | The two hands come from different sources. Re-run enable with the intended `model_source`.                                                                                                                                                      |
+| No device evidence                                                | Report static validation only; hand tracking and visual quality remain unverified on both runtimes.                                                                                                                                             |

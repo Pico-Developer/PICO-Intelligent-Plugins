@@ -6,7 +6,7 @@ import * as skillFilesystem from '@deepseek-ai/dsh-skill-filesystem';
 import * as mcpClient from '@deepseek-ai/dsh-mcp-client';
 
 export const name = "pico-spatial-agentic-tools";
-const picoBundleGeneration = "2cd46a5b499838f00d47978d8b28bf130c173755c459addfaebff7ebd7e4b854";
+const picoBundleGeneration = "34e2a9c81a802b006cf5e7c16b9c6f8d98bd63467696233133d8b5498f63869f";
 export const inject = ['skills', 'tools'];
 export async function apply(ctx) {
   ctx.plugin(skillFilesystem, {

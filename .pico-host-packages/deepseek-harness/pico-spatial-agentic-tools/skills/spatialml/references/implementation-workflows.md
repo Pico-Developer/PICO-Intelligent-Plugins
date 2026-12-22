@@ -6,6 +6,21 @@ debugging task inside a Kotlin Spatial SDK project. Unity work belongs to PICO U
 workflow knowledge from the SDK documentation without assuming that any documentation repository or
 Markdown path exists in the user's workspace.
 
+## Contents
+
+- [Ground Every SDK Detail In The Knowledge Graph](#ground-every-sdk-detail-in-the-knowledge-graph)
+- [Confirm The Kotlin Spatial Mode](#confirm-the-kotlin-spatial-mode)
+- [Build The Graph By Stages](#build-the-graph-by-stages)
+- [Camera-To-Model And LiteRT/TFLite Inference](#camera-to-model-and-literttflite-inference)
+- [Models For Fixed Data Processing](#models-for-fixed-data-processing)
+- [Operator Selection](#operator-selection)
+- [2D-To-3D Placement](#2d-to-3d-placement)
+- [Choose The Visible Output Path](#choose-the-visible-output-path)
+- [Readback And Debugging](#readback-and-debugging)
+- [Apply The Face Project's Reusable Contracts](#apply-the-face-projects-reusable-contracts)
+- [Completion Checklist](#completion-checklist)
+- [Service Debug Channel](#service-debug-channel)
+
 ## Ground Every SDK Detail In The Knowledge Graph
 
 The workflow stages in this file are stable routing guidance. Exact classes, methods, operator names,
@@ -32,16 +47,19 @@ project. Those source documents are inputs to the knowledge graph, not runtime s
 
 Adapt these as natural-language `query_graph` requests. Include the installed SDK version when known.
 
-| Goal                     | Initial knowledge query                                                                      | Follow-up evidence                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Core app graph           | `Kotlin SpatialML Spatial session pipeline tensor execution lifecycle cleanup`               | Core API and execution-model results                                                    |
-| Camera to model          | `Kotlin SpatialML Spatial VST camera preprocessing model inference workflow`                 | Camera, affine/resize, color, normalization, layout, and inference operator cards       |
-| Select an operator       | `Kotlin SpatialML Spatial operator catalog <task>`                                           | The exact operator card, including operands, results, tensor contract, and mode support |
-| LiteRT/TFLite inference  | `Kotlin SpatialML Spatial LiteRT TFLite model node bindings input output encoding`           | Model inference card plus model/tensor troubleshooting                                  |
-| 2D to 3D placement       | `Kotlin SpatialML Spatial project image UV detection to camera and world space`              | VST metadata, projection, coordinate-transform, and output API results                  |
-| Visible output           | `Kotlin SpatialML Spatial visible output rendering owner scene graph component texture text` | Spatial output operators and container/rendering rules                                  |
-| Pipeline ordering        | `Kotlin SpatialML Spatial pipeline synchronization dependency run handle global tensor`      | Submit/execute ordering and placeholder/global binding APIs                             |
-| Readback or tensor debug | `Kotlin SpatialML Spatial readback global tensor privacy permission debug`                   | Readback API, resource cleanup, and privacy boundary                                    |
+| Goal                     | Initial knowledge query                                                                        | Follow-up evidence                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Core app graph           | `Kotlin SpatialML Spatial session pipeline tensor execution lifecycle cleanup`                 | Core API and execution-model results                                                       |
+| Camera to model          | `Kotlin SpatialML Spatial VST camera preprocessing model inference workflow`                   | Camera, affine/resize, color, normalization, layout, and inference operator cards          |
+| Select an operator       | `Kotlin SpatialML Spatial operator catalog <task>`                                             | The exact operator card, including operands, results, tensor contract, and mode support    |
+| LiteRT/TFLite inference  | `Kotlin SpatialML Spatial LiteRT TFLite model node bindings input output encoding`             | Model inference card plus model/tensor troubleshooting                                     |
+| Fixed data processing    | `Kotlin SpatialML models for data processing weightless CPU versus JavaScript GPU NPU`         | Processing-model workflow, target support, numerical parity and complete-path measurements |
+| Camera anchoring         | `Kotlin SpatialML camera-anchored-output camera target versus capture-time Stage registration` | Camera anchor API, camera pixel mapping, readback and parent-frame contracts               |
+| Lifecycle and recovery   | `Kotlin SpatialML lifecycle-and-recovery snapshot lifetime cancel reopen cleaner`              | Resolved cleanup APIs, generation ownership and readback content lifetime                  |
+| 2D to 3D placement       | `Kotlin SpatialML Spatial project image UV detection to camera and world space`                | VST metadata, projection, coordinate-transform, and output API results                     |
+| Visible output           | `Kotlin SpatialML Spatial visible output rendering owner scene graph component texture text`   | Spatial output operators and container/rendering rules                                     |
+| Pipeline ordering        | `Kotlin SpatialML Spatial pipeline synchronization dependency run handle global tensor`        | Submit/execute ordering and placeholder/global binding APIs                                |
+| Readback or tensor debug | `Kotlin SpatialML Spatial readback global tensor privacy permission debug`                     | Readback API, resource cleanup, and privacy boundary                                       |
 
 One broad query is not enough when code depends on exact operand names, shapes, enum values, or cleanup
 semantics. Retrieve the specific API/operator result before coding those details.
@@ -69,10 +87,12 @@ For each boundary, record the producer, consumer, shape, channels, data type, va
 space, lifetime, and whether the tensor is local, a placeholder/reference, or global. This table is
 also the fastest way to isolate most model and rendering bugs.
 
-Before building a graph manually, check Pipeline Zoo for an exact package or reusable topology. When
-a package already supplies acquisition, projection, scheduling, or display pipelines, preserve those
-stages and their shared bindings. Load and execute the result through the Kotlin SDK as described in
-`pipeline-zoo.md`; do not reconstruct its graph from JSON.
+For a new inference feature, check Pipeline Zoo for an exact package or reusable topology before
+designing a graph from scratch. Direct reuse of an explicit model-free sample or a verified
+sample-library graph with a loader gap does not require package discovery or creation. Record its
+source revision and compatibility instead. When a package supplies acquisition, projection,
+scheduling or display, preserve those stages and shared bindings; use the Kotlin loader described
+in `pipeline-zoo.md`, without reconstructing package JSON.
 
 Shared construction rules:
 
@@ -82,8 +102,10 @@ Shared construction rules:
 - Use compatible global tensors and the SDK's documented binding mechanism for cross-pipeline data.
 - Carry dependency/run handles between stages whose data must be ordered. Do not rely on incidental
   submission timing.
-- Tie asynchronous work and resource cleanup to the Kotlin SDK lifecycle. Destroy children before
-  their session/framework owner and release readback resources promptly.
+- Tie asynchronous work and resource cleanup to the Kotlin SDK lifecycle and release readback
+  resources promptly. For native sample wrappers with explicit cleanup, close children before their
+  session owner. High-level Kotlin graph handles may use cleaner-managed disposal: verify the
+  resolved API and do not invent `SpatialMLSession.close()` or `RunTask.await()` methods.
 
 ## Camera-To-Model And LiteRT/TFLite Inference
 
@@ -105,6 +127,33 @@ Do not copy model node names or preprocessing formulas from another sample unles
 the target model has the same contract. Do not revive QNN context binaries, Docker conversion, direct
 LiteRT CLI fallback, or NPU AOT compilation.
 
+## Models For Fixed Data Processing
+
+Treat portable TFLite execution as an option for fixed tensor computation without learned weights,
+including crop math, gathers, feature preparation, control calculations and result packing. Retrieve
+`models-for-data-processing` and `efficient-pipelines` guidance for the resolved SDK and mode.
+
+1. Compare the existing JavaScript/operator path with an equivalent model. A CPU model can be faster
+   than JavaScript by using native tensor kernels and reducing array conversion; establish the benefit
+   with measurements for the actual workload.
+2. Consider CPU, GPU and NPU independently. Select supported operations, shapes and precision using
+   the installed SDK API; inspect delegate coverage and fallback. Backend names are not a speed ranking.
+3. Preserve tensor contracts, image sampling, threshold ties, invalid-value behavior and state
+   transitions. Require exact identifiers/completion metadata and appropriate numerical tolerances.
+4. Keep models and graphs outside the frame loop. Preserve pipeline dependencies, output permissions
+   and publication/storage ownership when fusing work.
+5. Compare matched complete paths, including invocation, copies, synchronization and consumer cost.
+   Separate startup cost from steady-state timing; host parity does not prove device performance.
+
+For a concrete example, inspect the [face sample](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/face-landmarker)
+and match its revision and dependencies. Its CPU packet-packing models are `face_pose_pack`,
+`face_pose_mesh_pack` and `face_pose_mesh_blendshapes_pack`; they use FP32 concatenation without
+JavaScript array marshaling. `face_detector_image_preprocessing` and
+`face_landmark_image_preprocessing` use GPU. The runner backend selects the trained-model target,
+NPU by default; it does not move all processing stages to that target. These assignments do not
+establish performance of a new weightless NPU model. Use [measurement evidence](measurement-evidence.md)
+for performance claims.
+
 ## Operator Selection
 
 Choose operators from the task, not from remembered class names:
@@ -122,18 +171,14 @@ to the same constraints; JSON does not bypass the operator contract.
 
 ## 2D-To-3D Placement
 
-1. Keep the stereo images, timestamp, and camera intrinsics needed by projection from the same frame.
-2. Convert model coordinates into the documented image/UV convention. Confirm normalized versus pixel
-   coordinates, axis order, origin, and image dimensions.
-3. Project image coordinates into camera space with the SDK's documented operator.
-4. Apply explicit axis, scale, rotation, and offset adjustments; record both source and target spaces.
-5. Use the capture timestamp when resolving camera-to-world or app-local transforms.
-6. Hand the resulting transform to the Spatial output adapter.
-7. If a package display pipeline already performs projection and placement, preserve its shared camera
-   metadata and dependency order instead of rebuilding the stage.
+Read [Camera placement](camera-placement.md) before choosing a transform chain. Establish model/crop,
+camera-pixel, optical-camera, graph-head and Stage frames. Use matching capture metadata for
+projection; preserve package or sample initialization and producer dependencies.
 
-Wrong depth, objects behind the user, view-locked output, or jitter usually indicate mixed-frame
-metadata, swapped UV axes, a missing space conversion, or a stale dependency—not a rendering problem.
+Choose a protected-scene camera anchor, an app-owned Full Space camera anchor, or explicit
+capture-time Stage registration according to the output owner and temporal contract. Convert
+Stage output to the actual parent frame; never use an already registered pose as a camera offset.
+Do not assume continuous anchoring compensates for capture latency.
 
 ## Choose The Visible Output Path
 
@@ -144,6 +189,9 @@ Bind durable scene assets, textures, or visibility once when possible. Per-frame
 update only values that actually change.
 
 ## Readback And Debugging
+
+Read [Lifecycle and readback](lifecycle-and-readback.md) for snapshot copying, cancellation and
+feature-generation ownership. Do not retain buffer views after closing their snapshot.
 
 Debug from the smallest failing stage outward:
 
@@ -166,19 +214,30 @@ Use pySpatialML for package-scoped execution, tensor tracing, and model comparis
 delegated commands for package validation and model inspection/visualization, and use pico-cli
 app/device diagnostics for crashes, process state, complete app logs, screenshots, and system traces.
 
+## Apply The Face Project's Reusable Contracts
+
+For camera registration and retained output, follow [the face/perception workflow](face-pipeline-workflows.md).
+For early results and repeated captures, follow [publication ownership](temporal-output.md). Keep
+work, early and terminal storage separate; only terminal completion permits capture reuse. For
+optimization, follow [measurement boundaries](measurement-evidence.md) before comparing timings.
+Select final consumer outputs before partitioning the graph; preserve internally consumed tracking,
+image and ordering dependencies. Keep app rendering and controls outside the inference library.
+
 ## Completion Checklist
 
 - SDK and runtime mode were detected from project/doctor evidence.
 - Exact SDK APIs and operator contracts were retrieved from `pico-dev-knowledge` or explicitly marked
   unverified when the graph was unavailable.
-- Pipeline Zoo was checked before manual graph construction.
+- New inference/package selection checked Pipeline Zoo before designing a graph from scratch.
+  Direct sample/library reuse records its matching revision and any loader limitation instead.
 - Each stage has an explicit tensor and coordinate contract.
 - Cross-pipeline values use compatible global bindings and explicit dependency ordering.
 - The model is portable LiteRT/TFLite and its real node/shape/preprocessing contract is respected.
 - Visible output uses the Kotlin Spatial rendering owner and compatible Spatial output operators.
 - Readback exists only when app-side data is required and its privacy/permission/cleanup obligations
   are handled.
-- Graph resources are built once, submitted repeatedly, and released in owner-safe order.
+- Graph resources are built once per feature generation; app workers and readback resources have
+  explicit owners, and native cleanup follows the resolved API rather than invented close methods.
 - Build/runtime evidence covers the target SDK and device-dependent behavior.
 
 ## Service Debug Channel

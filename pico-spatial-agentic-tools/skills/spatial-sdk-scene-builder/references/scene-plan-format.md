@@ -1,14 +1,45 @@
 # Scene Plan Format
 
 Read this reference only when the task explicitly requires an offline layout
-plan or `.spatialsdk/scene_transforms.json` configuration. A plan is an
-intermediate artifact; it is not a completed SDK-authored scene.
+plan or `.spatialsdk/scene_transforms.json` configuration. For a plan-only request the validated layout is the deliverable.
+For implementation, carry it forward into scene authoring and runtime validation.
 
-## Output Location
+## Placement rules
 
-Save `.spatialsdk/scene_transforms.json` at the user's project root unless the
-request specifies another location. Write the accepted file only when every
-required transform and bound is numeric and its units are verified.
+Return the plan inline unless the user requests a file. For fixed geometry, check
+units, parents, final bounds and clearances in a common coordinate space.
+
+When placement depends on a window edge, describe the anchor and margin as a
+function of the current safe region. For example, to leave a right gap of 10%
+of the usable width, solve in the same owner space on every resize:
+
+```text
+gap = 0.10 * (safe.max.x - safe.min.x)
+deltaX = safe.max.x - gap - visual.max.x
+fitsX = visual.min.x + deltaX >= safe.min.x
+```
+
+Measure `visual` at the object's current position. Check all required gaps
+and containment before applying any change. If an exact-size object cannot fit
+with its required margin, report the conflicting axis and leave the transform
+unchanged. Clamping to the opposite edge would silently lose the margin.
+
+For aligned parent axes, a feasible move gives
+`newPosition = currentPosition + (deltaX, 0, 0)`. Otherwise convert the delta
+to parent space first. Check a second resize from the previous result.
+Moving the desired right edge from 0.50 m to 0.45 m calls for a −0.05 m
+correction. Repeating the same size should give zero correction.
+
+A complete composition can keep fixed local offsets and adapt its root.
+When using [runtime scene fit](runtime-scene-fit.md), restore the base pose
+before measuring any delta that will be added to the base position.
+
+## Numeric transform files
+
+Use the requested path or default to `.spatialsdk/scene_transforms.json` for a
+requested transform file. Save only verified numeric transforms. When a runtime
+dimension is unknown, return the rule and identify the missing measurement.
+Keep illustrative values out of the accepted configuration.
 
 ## Minimum Contract
 

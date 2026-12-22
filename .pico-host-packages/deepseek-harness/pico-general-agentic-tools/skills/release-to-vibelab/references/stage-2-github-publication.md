@@ -37,6 +37,22 @@ The Private option description must include both the confidentiality criteria an
 requirement. Never infer permission to publish from project contents or choose visibility on the
 user's behalf.
 
+In the US region, VibeLab accepts only public repositories: the Release Provider rejects
+`build.repo_visibility: private` with `CONFIG_INVALID`. Skip Stage 3 (Deploy Key). For a new
+repository, offer only `Public` and state the source-disclosure risk. When an existing US
+repository is observed to be `private`, never change its visibility silently or switch region to
+bypass the limit: explain the US public-only requirement and source-disclosure risk, and ask the
+user whether they explicitly authorize making the repository public. Only after explicit user
+confirmation, run:
+
+```bash
+gh repo edit <owner>/<repository> --visibility public --accept-visibility-change-consequences
+```
+
+Then repeat `gh repo view <owner>/<repository> --json nameWithOwner,url,visibility,defaultBranchRef`
+and require `visibility === "PUBLIC"` before continuing. If the user declines or the source must
+stay private, stop and report the regional limit without modifying repository visibility.
+
 ```bash
 gh repo create <owner>/<repository> --source=. --private --remote=origin
 gh repo create <owner>/<repository> --source=. --public --remote=origin
@@ -183,6 +199,98 @@ For an existing app that already had a trusted `app.id`, require `data.valid ===
 any returned `data.deploy_key` for Stage 3. Its pre-`add` source commit remains authoritative; do not add a second commit for unchanged config. If an
 approved correction changes tracked content after a source push, commit/push the correction, verify its selected full remote SHA, and rerun `add` only
 for changed validation inputs. One Git commit/push is the normal-path optimization, not a promise to skip required recovery or corrections.
+
+### Publish the APK to GitHub Releases (US region)
+
+When the active catalog region is `us` and the release includes a new application build (a first
+release or a version update), VibeLab reviewers download the packaged APK from the public
+repository's GitHub Releases path (`https://github.com/<owner>/<repository>/releases`). Complete
+this upload after the final source commit is pushed and verified, and before Release `commit` and
+`push`:
+
+1. Confirm the final release APK was built from the selected source tree with incremented
+   `versionCode` and `versionName` on version updates (`V1.0.0` for a first release), and that its
+   Manifest `android:versionName` exactly matches `version.name` in `vibelab.yaml`. Keep the APK
+   file outside Git-tracked paths; upload it only as a GitHub Release asset.
+2. Confirm the release APK is **non-debuggable** (`android:debuggable` must not be `true`) and
+   **signed** (user-signed or debug-signed) so it can be installed and run on PICO emulators and
+   headsets without mutating tracked Gradle signing configuration or committing any keystore:
+   - Inspect the packaged `AndroidManifest.xml` of the final release APK with
+     `apkanalyzer manifest print "<release.apk>"` (or
+     `aapt2 dump xmltree "<release.apk>" --file AndroidManifest.xml` /
+     `aapt2 dump badging "<release.apk>"`) and verify `<application>` does **not** set
+     `android:debuggable="true"` (no `0xffffffff` for `android:debuggable` and no
+     `application-debuggable` badging flag). Never substitute a `debug` build variant APK
+     (such as `app-debug.apk` or a Unity Development Build) for a signed release APK; stop and
+     rebuild a non-debuggable release APK if `android:debuggable="true"` is observed.
+   - If the validated release APK is already signed (either with the user's own signing key or
+     with the standard Android debug certificate, such as Unity's default `signingConfigs.debug`),
+     verify it with `apksigner verify --print-certs`.
+   - If the validated release APK is unsigned (for example, Android Spatial's
+     `*-release-unsigned.apk`), copy it to a temporary path outside Git-tracked paths, sign the
+     copy with the user's authorized signing key or the local Android debug keystore
+     (`~/.android/debug.keystore`, alias `androiddebugkey`, store/key password `android`; generate
+     it locally with `keytool` if absent) using Android SDK `apksigner sign`, and verify the output
+     with `apksigner verify --print-certs`:
+
+     ```bash
+     apksigner sign \
+       --ks "$HOME/.android/debug.keystore" \
+       --ks-key-alias androiddebugkey \
+       --ks-pass pass:android \
+       --key-pass pass:android \
+       --out "<release-signed.apk>" \
+       "<release-unsigned.apk>"
+     apksigner verify --print-certs "<release-signed.apk>"
+     ```
+
+   - **Signer continuity on version updates** (applies to both the already-signed path and the
+     temporarily-signed path above): on a first release, either a user-signed or debug-signed
+     release APK is acceptable. On a **version update**, when a prior GitHub Release with a `.apk`
+     asset exists in the repository, download that prior release's `.apk` to a temporary path
+     outside the repository, inspect its signer certificate digest(s) with
+     `apksigner verify --print-certs`, and compare them against the candidate APK before uploading
+     (remove the temporary prior `.apk` in cleanup). Require matching signer certificate digest(s)
+     or a verified compatible signing-key rotation lineage. If the signer differs without
+     compatible rotation, stop before `gh release create`, explain that existing installations will
+     fail in-place update (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), and ask the user to either
+     re-sign with the matching key / compatible rotation or explicitly accept the reinstall impact.
+   - Never upload an unsigned or debuggable APK to US GitHub Releases, never commit a keystore or
+     APK into Git, and do not edit tracked Gradle files to hardcode custom release signing.
+3. Confirm the repository is `PUBLIC` and the final pushed 40-character Commit ID matches remote
+   `ls-remote` readback.
+4. Inspect whether a GitHub Release already exists for `<versionName>`:
+
+   ```bash
+   gh release view "<versionName>" --repo "<owner>/<repository>" --json tagName,name,url,assets
+   ```
+
+   Only an explicit `NOT_FOUND` result authorizes creating the release. If a release for that tag
+   already exists, stop and ask the user before replacing assets or choosing a newer version.
+
+5. Write the exact approved `version.notes` text from `vibelab.yaml` to a temporary UTF-8 file
+   outside the repository, create the GitHub Release with default visibility/prerelease settings,
+   upload the signed release APK, and remove temporary files in cleanup:
+
+   ```bash
+   gh release create "<versionName>" "<release.apk>" \
+     --repo "<owner>/<repository>" \
+     --target "<final-40-char-sha>" \
+     --title "<versionName>" \
+     --notes-file "<temporary-release-notes-file>"
+   ```
+
+   Required field alignment:
+   - **Tag**: new tag equal to the APK's `versionName` (`version.name`).
+   - **Release Title**: equal to `versionName`.
+   - **Release notes**: identical to `version.notes` submitted to VibeLab.
+   - **Asset**: the validated, non-debuggable, signed release `.apk` file (user-signed or debug-signed, verified with `apksigner verify`).
+   - **Other options**: keep defaults (do not pass `--draft` or `--prerelease`).
+
+6. Re-read `gh release view "<versionName>" --repo "<owner>/<repository>" --json tagName,name,url,assets`
+   and require the returned `tagName` and `name` to equal `<versionName>` and the uploaded `.apk`
+   asset to be present with size greater than zero before entering Stage 4. Include the verified
+   GitHub Release URL and uploaded signed release APK filename in the final report.
 
 Before every Release `commit`, recheck the selected full 40-character source SHA with guarded remote readback and require a clean tracked worktree;
 stop on any missing or mismatched source evidence. The final commit must preserve the validated APK's build inputs; if those change, rebuild and

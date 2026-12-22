@@ -63,12 +63,14 @@ critique using the current design materials, then publish the generated index an
    Record behavior and runtime-selected resource uses that static source cannot establish in
    the existing functional handoff. Unknown component mappings remain explicit gaps.
 
-6. In Spatial App Development, register each authored Preview through the current Designer
+6. In a managed Spatial App Development Workflow, register each authored Preview through the current Designer
    invocation using `pbc-design --preview <path> --index <path>`. Repeat both flags in
    matching order for multiple Previews. The gate rebuilds the index from the project and
    checks source and asset fingerprints. Designer confirms design review and handoff coverage.
-   For a standalone handoff, give the implementing Agent the project-relative paths of the
-   reviewed Preview, its index and the functional notes.
+   For direct app development or a standalone handoff, give the implementing Agent the
+   project-relative paths of the reviewed Preview, its index, functional notes and actual review
+   results. With no Designer invocation, do not call `pbc-design` or start a Run just to register
+   these files.
 
 For new launcher identity, deliver the original layers, inspected composite and layer order.
 For source extraction, knowledge work and pure 3D with no authored 2D Preview, link the

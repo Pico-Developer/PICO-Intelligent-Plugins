@@ -33,8 +33,12 @@ If a prerequisite is missing or Node.js is older than version 20, explain the pr
 If PICO CLI is not already available, show this command and obtain approval before running it:
 
 ```shell
-npm install -g @picoxr/pico-cli
+npm install -g @picoxr/pico-cli --registry=https://registry.npmjs.org/
 ```
+
+This flag selects the default registry for one command and leaves `.npmrc` unchanged.
+If the network blocks npmjs, use an approved enterprise mirror that serves
+`@picoxr/pico-cli` and its dependencies. Substitute its URL in `--registry` for that command.
 
 Verify the installed command and inspect the current setup contract:
 
@@ -44,10 +48,29 @@ pico-cli setup --help
 pico-cli project configure --help
 ```
 
+For an existing public installation, only upgrade when requested or approved. Check with
+`pico-cli update --check` and upgrade with `pico-cli update`. The CLI passes the registry
+to npm itself. If self-update is unavailable, the manual public upgrade is
+`npm install -g @picoxr/pico-cli@latest --registry=https://registry.npmjs.org/`.
+Verify the resulting version with `pico-cli --version`.
+
 If installation or command discovery fails, show the original error. Do not change npm permissions, `PATH`, shell configuration, or the selected Node.js installation without separate approval.
 
+If the package is missing, the version looks stale, or a registry is unreachable, inspect both
+settings before proposing a repair.
+
+```shell
+npm config get registry
+npm config get @picoxr:registry
+```
+
+An `@picoxr:registry` setting takes precedence over `--registry` for this package.
+Global installs ignore the project's `.npmrc`, so repeat the checks outside the project to
+diagnose `npm install -g`. For `npx`, check from the Host's working directory. Do not delete
+the scope mapping or change npm defaults. Keep credentials out of diagnostics.
+
 - For a permission error such as `EACCES`, do not retry with `sudo`. Offer a user-level npm prefix or a Node.js version manager, and apply it only after approval.
-- For a network timeout, retry once. If it fails again, ask whether the user has an npm registry mirror or proxy to use for this one installation, for example `npm install -g @picoxr/pico-cli --registry <REGISTRY_URL>`. Do not write it into npm configuration unless the user asks.
+- For a network timeout, retry once. If it fails again, ask which approved mirror or proxy to use for this installation.
 - If the install succeeds but `pico-cli` is not found, check it with `command -v pico-cli` on macOS or Linux, or `Get-Command pico-cli` in PowerShell. `npm prefix -g` prints the npm global prefix, not always the executable directory: on macOS and Linux the executables are in its `bin` subdirectory, and on Windows they are in the prefix directory itself. Show that directory and ask before changing `PATH`.
 
 ## 3. Confirm the Setup Parameters
@@ -339,10 +362,15 @@ knowledge MCP as fallbacks. Use an already installed platform Skill through its 
 file or available Host entry; do not install platform Skills or scaffold/configure a project just to
 answer a question. Authorized project creation or implementation follows the project's platform route.
 
-The PICO MCP servers start through `npx`, so the first start can take longer while npm downloads
-PICO CLI with the user's own npm configuration. On startup failure, use the Host's supported MCP
-retry/reconnect action. If it keeps failing, report the original error and npm registry in use instead
-of changing npm configuration. Verify live tool visibility after any approved Host action.
+When setup verifies the global public installation, it configures the Host to launch MCP servers
+directly with the Node.js executable and installed CLI entry point. Independent installs and
+setups without a verified global CLI can use the portable `npx` fallback, which may resolve
+a project dependency or download a package.
+On startup failure, inspect the Host's actual command and arguments. Check the recorded paths
+for direct launches and the registry settings from [Step 2](#2-install-pico-cli) for `npx`.
+If the Node.js or CLI installation moved, offer to rerun setup with the intended CLI after approval.
+Use the Host's supported reconnect action and verify live tools after an approved repair.
+Do not register a duplicate server or silently switch launchers.
 
 ### Local override scope (Skills vs MCP)
 

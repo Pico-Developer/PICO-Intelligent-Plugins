@@ -4,23 +4,35 @@ This guide is for someone who knows the experience they want but does not yet kn
 or `pico-cli` terminology. The user describes the outcome; the assistant selects the installed skills,
 runs supported commands, edits the app, and explains any confirmation or manual step.
 
+## Contents
+
+- [One-Time Preparation](#one-time-preparation)
+- [What to Tell the Assistant](#what-to-tell-the-assistant)
+- [What the Assistant Should Do](#what-the-assistant-should-do)
+- [Parent SDK Boundaries](#parent-sdk-boundaries)
+- [Choose the smallest complete reference](#choose-the-smallest-complete-reference)
+- [Terms a Beginner May See](#terms-a-beginner-may-see)
+
 ## One-Time Preparation
 
 1. Install Node.js 20 or newer and an AI coding assistant supported by `pico-cli`, such as Claude
    Code, Codex, Cursor, GitHub Copilot, or Trae CLI.
-2. Install `pico-cli` with `npm install -g @picoxr/pico-cli`.
+2. If `pico-cli --version` succeeds, keep that installation. For an internal installation, use your
+   team's distribution channel. For a new public installation, run
+   `npm install -g @picoxr/pico-cli --registry=https://registry.npmjs.org/`.
+   If your network blocks npmjs, use an approved mirror that serves the package and its dependencies.
 3. Run `pico-cli setup` once, from outside any project directory. It installs the user-level PICO
    tools, skills, knowledge, and the global MCP servers (`pico-dev-knowledge`,
    `pico-spatial-editor`, `unity-mcp`) for the assistant you selected; it does not choose a platform
-   plugin. When the assistant runs setup non-interactively (`--yes`), it must also pass a region
-   explicitly, for example `--region cn`, because region is required on first run.
+   plugin. For non-interactive setup (`--yes`), omit `--region` to reuse a saved region.
+   If none is saved, ask the user to choose `cn` (Chinese mainland), `us` (United States), or
+   `row` (rest of the world) and pass their choice with `--region`.
 4. Open or create the project directory in that assistant and describe what you want to build. The
    assistant configures the project for the Kotlin Spatial SDK platform itself (`project configure`);
    you do not need to run another setup command.
-5. Project configuration no longer adds project-level MCP servers — the MCP servers are user-level
-   from setup and already available. A session reopen is only needed when the assistant cannot see
-   newly installed project Skills in its tool list; otherwise project skills and guidance work in
-   the current session.
+5. Project configuration does not add project-level MCP servers. Check that the assistant can see
+   the required user-level MCP tools and project Skills. If it still has the previous configuration,
+   reconnect the Host or reopen the session and check again.
 
 After that, the user should normally speak to the assistant rather than manually reproduce the
 commands in this guide. A useful first request is:
@@ -46,9 +58,9 @@ For example:
 
 ```text
 Build a Kotlin Spatial SDK app that uses the passthrough camera to detect faces and draws a box around
-each face. Start with the closest reusable Pipeline Zoo package. Set up the project, run it in the
-PICO emulator or on a connected device, fix crashes from the logs, and show me a screenshot. Explain
-any choice or confirmation in beginner-friendly language.
+each face. Start with the closest reusable Pipeline Zoo package. Set up the project, run it on a
+connected physical PICO device, fix crashes from the logs, and show me device evidence. Explain any
+choice or confirmation in beginner-friendly language.
 ```
 
 If the SDK is unknown, the user can say:
@@ -69,16 +81,20 @@ The assistant translates the natural-language request into this workflow:
 3. Use `spatial-app-dev-workflow` for a new Kotlin app's overall delivery, with
    `spatial-app-onboarding` for a missing scaffold and design/UI guidance as needed.
    Return to SpatialML setup and inference integration after project prerequisites are ready.
-4. Run SpatialML setup and doctor, keeping project readiness separate from pySpatialML tool
+4. Run SpatialML doctor, follow its structured first action, run setup when requested, and rerun
+   doctor, keeping project readiness separate from pySpatialML tool
    availability. Install `pyspatialml-pico` when package validation, model inspection, visualization,
    authoring, or package-scoped execution is needed and doctor reports that it is missing.
-5. Search the `picoxr` Pipeline Zoo for an exact package or the closest reusable topology before
-   considering custom work.
-6. Install the package with the Kotlin SDK workflow and load it through the Kotlin package loader.
+5. Select the smallest compatible package or maintained sample below before considering custom
+   work. Search Pipeline Zoo when a reusable package fits the feature. An explicit SpatialML camera
+   graph can demonstrate service/display integration without a neural model.
+6. Load compatible packages through the Kotlin package loader. For sample-library reuse, preserve
+   its verified graph adapter when required operators are not represented by the resolved loader.
+   Do not drop camera initialization or reconstruct package JSON to force that conversion.
 7. Add the minimum application code and scene/UI needed to present the result.
-8. Build, install, launch, inspect logs, and capture runtime evidence. Camera, sensor, hardware
-   acceleration, permissions, and rendering behavior need emulator/device evidence; a host-only test
-   is not enough.
+8. Build, install, launch, inspect logs, and capture runtime evidence. Camera/VST, sensor, protected
+   runtime, hardware acceleration, permissions, and headset rendering need physical-device evidence;
+   a host or emulator test is preflight only.
 
 The assistant should keep going through safe, in-scope steps. It should pause only for a meaningful
 choice, authorization, unavailable dependency, or manual SDK/editor action.
@@ -95,15 +111,36 @@ choice, authorization, unavailable dependency, or manual SDK/editor action.
   tools before dependent work; follow the reported Host activation actions.
   SpatialML is not a standalone project type, and WebSpatial is not its parent SDK.
 
+## Choose the smallest complete reference
+
+Use the [SpatialML samples](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML)
+and match their revision/dependencies with the consuming project. The reviewed Kotlin examples use
+SDK BOM 6.2.8; retrieve current version-scoped guidance before copying APIs.
+
+| Goal                                                             | Starting point                                                                                                                                                                                                                                                  | Integration boundary                                                                                                                                                                 |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Open a protected camera panel without a model                    | [SpatialMLHelloApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/SpatialMLHelloApp)                                                                                                                                            | Minimal Kotlin graph; helper call probes establish compilation, not headset behavior                                                                                                 |
+| Compare Kotlin-built inference with a packaged equivalent        | [SuperResolutionApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/SuperResolutionApp) / [SuperResolutionPipelineApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/SuperResolutionPipelineApp) | Real-ESRGAN camera zoom; protected display or permitted image readback; optional VQA is separate                                                                                     |
+| Combine style prediction and transfer                            | [StylizedApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/StylizedApp) / [StylizedPipelineApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/StylizedPipelineApp)                             | Kotlin graph or package; preserve dependencies between style prediction, affine preprocessing, transfer and protected output                                                         |
+| Detect a face and draw a frame in a protected portal             | [FaceMediaPipePipelineApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/FaceMediaPipePipelineApp)                                                                                                                              | Packaged detection/display and Kotlin camera anchoring; the sample selects one best face, not multi-face tracking or a mesh                                                          |
+| Draw face pose, mesh or expressions in Full Space                | [FaceLandmarkerApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/FaceLandmarkerApp)                                                                                                                                            | Reuse the [face and perception libraries](face-pipeline-workflows.md#select-the-owner) for capture-time registration and typed numeric outputs; the app owns rendering and lifecycle |
+| Draw a view-locked body stick figure                             | [PosePipelineApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/PosePipelineApp)                                                                                                                                                | Packaged pose inference with numeric readback into app-owned Stage entities; not a calibrated overlay on the physical person                                                         |
+| Recognize digits and place crop, class and confidence in the app | [MnistWildPipelineApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/MnistWildPipelineApp)                                                                                                                                      | Small packaged classifier with image and numeric readback; compare with the protected routes when the app does not need the data                                                     |
+
+An ordinary camera feature using only parent-SDK APIs stays with the parent SDK workflow. Use the
+first row for an explicit SpatialML graph/sample request. Existing sample reuse does not require a
+separate documentation checkout or a new project-generation workflow.
+
 ## Terms a Beginner May See
 
 - **Pipeline:** the ordered input, preprocessing, inference, post-processing, and output work.
 - **Pipeline Zoo:** reusable packages that provide a proven pipeline as a starting point.
-- **LiteRT/TFLite model:** the portable `.tflite` model used at runtime with JIT compilation.
+- **LiteRT/TFLite model:** portable computation used at runtime with JIT compilation. It can encode
+  learned inference or fixed data processing on a supported CPU, GPU or NPU target.
 - **Secure Mode:** keeps sensitive data inside the protected SpatialML path when app code does not
   need the raw result.
 - **Readback Mode:** lets app code receive approved pipeline results when the feature needs them; the
   assistant must account for the corresponding permissions and privacy boundary.
-- **`PARTIAL` doctor status:** the project may be correctly configured even if an optional delegated
-  inspection or validation tool is not available. The assistant should explain the exact check rather
-  than treating every `PARTIAL` result as project failure.
+- **Doctor status:** `FAILED` means a required project, parent-SDK, integration, or mode check is
+  blocked. `SUCCESS` can include explicit warnings for optional delegated tools. `PARTIAL` remains a
+  general CLI status for incomplete non-doctor operations.

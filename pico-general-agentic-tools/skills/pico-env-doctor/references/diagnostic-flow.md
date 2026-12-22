@@ -28,13 +28,21 @@ Heal the bootstrap layer before continuing:
 - `pico-cli` not installed → install it through the user's normal channel.
   External/public users can use:
   ```bash
-  npm install -g @picoxr/pico-cli
+  npm install -g @picoxr/pico-cli --registry=https://registry.npmjs.org/
   ```
   Internal users should use their team's configured registry/scope instead.
 - `pico-cli` installed but the version is older than the current stable release →
   prefer `pico-cli update` for a same-channel update when the CLI exposes the
   `update` command. Do not jump to `npm install -g` unless `pico-cli update` is
-  unavailable or the user explicitly asks for a full reinstall.
+  unavailable or the user explicitly asks for a full reinstall. For that public fallback, use
+  `npm install -g @picoxr/pico-cli@latest --registry=https://registry.npmjs.org/`.
+
+If a public install fails or returns an unexpected version, inspect `npm config get registry`
+and `npm config get @picoxr:registry`. A scope mapping takes precedence over `--registry`.
+Repeat the checks outside the project for global installs, which ignore the project's `.npmrc`.
+For `npm view` or `npx`, check in the failing command's working directory.
+If npmjs is blocked, use an approved mirror that serves the package and its dependencies
+for that command only. Leave npm defaults and scope mappings intact.
 
 ### Step 2 — Check the installed `pico-cli` version and channel
 
@@ -109,8 +117,11 @@ pico-cli plugin update --help
 
 Then:
 
-- If `pico-cli doctor` exists and its conditional catalog-cache effects are
-  authorized, run it first as the broadest top-level summary.
+- If `pico-cli doctor` exists and the task permits its diagnostic probes, run
+  it first as the broadest top-level summary. Use `--refresh-plugin-catalog`
+  when the user requests a refresh from the configured release source. Remote
+  sources may require network access. Internal test and beta builds with an
+  embedded catalog can use their bundled ZIP offline.
   When the task targets a project, pass `--project <path>` (or run from that
   directory) so the project section, including the AGENTS.md routing check, is
   included; add `--platform spatial` or `--platform unity` to assert the
@@ -236,9 +247,12 @@ plugin files.
 A successful local setup proves that managed resources were written, not that
 the current Host session loaded them. Before reinstalling a missing local MCP:
 
-- Codex and Trae CLI can discover project configuration but disable it until
-  the user trusts that project. Skills may still load, and an existing global
-  MCP can remain effective instead of the intended local server.
+- Codex can discover project configuration but disable it until the user trusts
+  that project. Skills may still load, and an existing global MCP can remain
+  effective instead of the intended local server.
+- Trae CLI has no registered project-trust activation step. After writing its
+  project configuration, reload the session and verify the selected MCP command
+  and project SDK knowledge before repeating setup.
 - Claude Code may show a project `.mcp.json` server as pending approval. Have
   the user review the project MCP prompt in that Host.
 - Check the Host's project trust/configuration diagnostics and actual MCP
@@ -318,13 +332,11 @@ query, and restore protocol also applies after configure or an authorized knowle
 Choose one evidence path before claiming version alignment:
 
 - **Authorized doctor path:** use this path only when the task permits root
-  doctor's conditional catalog-cache effects or Host write and network access
-  have been authorized. Run root doctor from the target project directory,
+  doctor to run its diagnostic probes. Run root doctor from the target project directory,
   assert Spatial, and use its overview as the authoritative snapshot for this
   run.
-- **Strictly read-only fallback:** do not run root doctor because it may prepare
-  the release catalog cache. On an older CLI that still exposes standalone
-  `plugin doctor`, skip that command for the same reason. Read only
+- **Strictly read-only fallback:** use static inspection when the task excludes live
+  diagnostic probes. On older builds, doctor may also refresh its catalog. Read only
   static local records: the project's SDK declaration, the nearest project-local
   `.pico-env.json` (or `~/.pico/.pico-env.json` when no project-local record
   exists), the Host's local plugin manifest or registry entry, and installed
@@ -407,14 +419,27 @@ reproducing a startup failure. A direct CLI check is useful, but is not an
 equivalent reproduction unless those launch details match:
 
 ```bash
-pico-cli knowledge:server
+pico-cli knowledge server
 ```
+
+When setup verifies a global public installation, the Host runs the Node.js executable and
+CLI entry point directly. Check that both recorded paths still exist after a Node.js or npm
+prefix change. If the binding is stale, run an authorized setup from the intended installation,
+then verify the Host's effective command again. Installing a global CLI alone does not change
+an existing MCP registration.
+
+If the portable public MCP launcher times out, check whether the Host can reach
+`https://registry.npmjs.org/`. The launcher's per-command `--registry` also affects
+unscoped dependencies. A scoped `@picoxr:registry` mirror alone may be insufficient.
+If npmjs is unavailable, use an approved mirror for a global CLI installation and
+run an authorized `pico-cli setup` from that installation. Confirm direct launch
+and reconnect the Host. Leave the user's npm configuration unchanged.
 
 An MCP command using `npx` can resolve a different CLI from the one that ran
 setup or doctor. Multiple npm installation prefixes and existing npm caches
 must be distinguished from a broken plugin or knowledge install. For a known
-pico-cli-backed command, compare its version using the same command, package
-arguments, registry, and npm prefix, replacing only `knowledge:server` with
+pico-cli-backed command, compare its version using the same launcher, CLI entry
+or package arguments, registry, and npm prefix, replacing only `knowledge server` or `knowledge:server` with
 `--version`. Do not print credentials while inspecting the environment. An
 `npx` invocation may acquire a package, so apply the repair authorization rule
 before executing it; otherwise report that runtime selection is unverified.
@@ -452,8 +477,8 @@ and apply the targeted fix instead of only re-running setup and hoping:
 | Root cause                                           | How to spot it                                                                              | Fix                                                                                                                                                                                                                                                                                     |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Host has not loaded changed registration             | Required tools absent after setup/update                                                    | Check approval and use supported discovery/reconnect for that MCP; reload the session only if the Host requires it.                                                                                                                                                                     |
-| `node`/`npx` not on `PATH`                           | `node --version` or `command -v npx` fails                                                  | Install Node.js 20+ / fix `PATH`, then retry.                                                                                                                                                                                                                                           |
-| Launcher cannot fetch the package (offline/registry) | Standalone launch errors while downloading                                                  | Fix network or registry reachability, or install `pico-cli` globally so the host uses the local binary instead of fetching.                                                                                                                                                             |
+| Host cannot find the launcher                       | The configured executable or CLI entry is missing                                            | Check the recorded paths. For a bare command, check the Host's `PATH`. For a stale managed path, refresh setup with approval. |
+| `npx` cannot fetch the package                       | The Host reports a registry or download failure                                              | Check the effective registry and network as in Step 1. After any authorized global install and setup, verify the Host's launcher before reconnecting. |
 | `pico-cli` too old; `knowledge:server` missing       | `pico-cli knowledge --help` lacks the subcommand                                            | Update `pico-cli` (Step 2), then retry.                                                                                                                                                                                                                                                 |
 | Knowledge-graph data not provisioned                 | Launch starts but errors on missing graph/data                                              | Follow the knowledge finding's owner-aware repair, using authorized `pico-cli doctor --fix` with the same project/workspace roots when supported. Preserve its platform/version; user-level setup does not repair an arbitrary project selection. Then verify the graph and Host tools. |
 | Knowledge server connected but unavailable           | `KNOWLEDGE_MCP_UNAVAILABLE_CONNECTION`; only `[Unavailable] graph_stats` is advertised | The handshake succeeded but queries cannot work. Repair the reported dependency, then use the Host's reconnect action for `pico-dev-knowledge` and verify all three tools plus `graph_stats`.                                                                                           |

@@ -152,17 +152,15 @@ fun CyanotypeExhibition(print: Painter, pictureIcon: Painter, catalogueIcon: Pai
     TabBar {
         listOf("Exhibition" to pictureIcon, "Catalogue" to catalogueIcon).forEachIndexed { index, (label, icon) ->
             val active = selected == index
+            val foreground = if (active) ivory else forest
             item(
                 selected = active,
                 onClick = { selected = index },
                 modifier = if (active) Modifier.background(forest) else Modifier,
                 mainContent = {
-                    val foreground = if (active) ivory else forest
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = foreground)
-                        Text(label, color = foreground)
-                    }
+                    Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp), tint = foreground)
                 },
+                supportContent = { Text(label, color = foreground) },
             )
         }
     }

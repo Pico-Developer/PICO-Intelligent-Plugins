@@ -8,6 +8,8 @@ saving. Package/sample imports prepare the prefab; they do not create the rig.
 
 ## Contents
 
+Hand and selected Hand Grab flows perform a read-only legacy-migration preflight before shared XR Origin dependencies or scene writes. Status exposes `agentOriginPresent` and `legacyHandModels`; missing fields or query errors stop the flow. Migration approval is scoped and retained across enable retries, independently of the optional PICO mesh and global skin-weight confirmations.
+
 Play-to-PICO session controls (start, stop, status), wired/wireless transport, and target-device selection belong exclusively to `pico-unity-buildingblocks`. General PICO Spatial setup remains with `pico-unity-spatial`; concrete Spatial Adapter API work uses its topic skill.
 
 For confirmed `mode=picospatial`, an intent to run the current Unity app on a

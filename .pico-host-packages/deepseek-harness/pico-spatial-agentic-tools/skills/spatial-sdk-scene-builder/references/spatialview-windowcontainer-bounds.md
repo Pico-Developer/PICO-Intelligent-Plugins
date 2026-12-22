@@ -248,6 +248,9 @@ private fun BoundedModel(
             val target = scene.target ?: return@update
             val transform =
                 fittedRoot.components.get<TransformComponent>() ?: return@update
+            // This whole-group example measures and applies from the same base.
+            // For a single edge, measure from the current pose and add only
+            // the requested correction to that pose, preserving other axes.
             transform.position = scene.fittedRootBasePosition
 
             val regions =

@@ -18,10 +18,35 @@ A. Snapshot
    r = call pico_xr_status()
    - If neither r.success == true nor r.status == "ok": STOP and relay r.error or r.message.
 
-B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS):
+B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
+   and Hand validate_mesh / configure_weights):
+
+   B.0 Hand migration preflight (before any dependency or scene write)
+       Resolve any Grab input choice from the step-A snapshot first. If neither
+       input is installed and working Grab is requested, ask "Controller Grab
+       or Hand Grab?" before B.1; a broker-only request needs no Hand enable.
+       If the planned call chain includes Hand enable, including selected Hand Grab:
+         FIRST run the read-only legacy check: reuse r.data.hand from A, or
+         call `pico_xr_hand(action=status)` when a fresh snapshot is needed.
+         Require a successful query and boolean data.agentOriginPresent and
+         `data.legacyHandModels`. Missing fields or a failed query: STOP before B.1;
+         do not infer false from installed, reason text, or a missing field.
+         agentOriginPresent=false with legacyHandModels=false permits a new setup.
+         If data.legacyHandModels=true, ask whether to migrate the agent-owned
+         Left/Right hand markers directly under the managed XR Origin's Camera Offset.
+         Declined or unanswered consent: STOP before B.1; leave packages, samples,
+         scene, and project settings unchanged for this Hand/Hand Grab flow.
+         Record approval for this project, scene, and object scope only.
+         B.0 records approval only; do not call enable here.
+         Continue B.1 → B.2 → C; every approved enable and reload retry must
+         retain migrate_legacy=true and the selected model_source. Recheck B.0
+         for a changed project, scene, or object scope, or newly detected legacy
+         markers outside the approved scope. Never invent migration approval.
+         Migration consent does not approve the PICO mesh recommendation or
+         confirm_global_skin_weights=true; keep both choices independent.
 
    B.1 XR Origin dependency
-       If r.data.xr_origin is missing (none of the four blocks shows an origin):
+       If r.data.xr_origin.installed == false:
          B.1.a Ensure XRI package
                Use pico-unity-package-manager:
                  pico_xr_package(action=info, packageName=com.unity.xr.interaction.toolkit)
@@ -92,17 +117,8 @@ B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
           `error` with a clear message if the prefabs are missing; relay it
           verbatim and ask the user to install/update the PICO SDK.)
        If block is `hand`:
-         FIRST run the read-only legacy check: call `pico_xr_hand(action=status)`.
-         If it reports legacy PICO hand models, STOP and ask the developer
-         whether to migrate them to XR Hands BEFORE installing any package,
-         importing any sample, or calling enable. Declining leaves the scene,
-         package set, and lockfile unchanged. The migration result carries
-         `data.legacyHandModels` (true) and is NOT auto-recoverable. Only after
-         explicit approval call
-         pico_xr_hand(action=enable, migrate_legacy=true), then continue the
-         normal two-phase package/sample flow. Never pass `migrate_legacy=true`
-         on your own.
-         Hand models and data are runtime-independent. After that consent (or
+         Require the completed B.0 preflight before entering this branch.
+         Hand models and data are runtime-independent. After B.0 consent (or
          when no legacy markers exist), prefer resolving package
          `com.unity.xr.hands` with the package-manager §4.1 flow, then ensure
          `HandVisualizer` with §4.2/§4.3. Hand enable also auto-installs the
@@ -168,7 +184,8 @@ B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
             → run the post-write settle loop (poll pico_xr_status until the bridge
               returns) — SAME loop as a package install.
             Record transition `hand:Hands Interaction Demo`, then call
-            pico_xr_hand(action=enable) AGAIN; now the sample is
+            pico_xr_hand(action=enable) AGAIN with the retained B.0 approval and
+            model_source parameters; now the sample is
             present, so it mounts the interactors and returns `status=ok`. Once
             the sample is imported, enable is single-phase.
           FAR-RAY MUST FOLLOW THE HAND (defect ③ fix): the interactor group's
@@ -212,8 +229,9 @@ B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
           "Controller Grab or Hand Grab?" Do not silently choose or enable an
           input path. For Hand, installed means both model markers AND both Hand
           Interactor markers are present; a model-only Hand state reports
-          `installed=false`. Call `pico_xr_hand(action=enable)` again to repair
-          that partial state, then refresh `pico_xr_status`. After the user
+          `installed=false`. Before repairing that partial state with
+          `pico_xr_hand(action=enable)` again, return to B.0 before B.1 and retain the
+          scoped approval and model_source; then refresh `pico_xr_status`. After the user
           chooses (or when the original request already names controller/hand),
           enable that input block first, take a fresh status snapshot, and
           continue only after the selected input block reports installed. The
@@ -246,16 +264,17 @@ B. For ENABLE / CONFIGURE actions, resolve dependencies (skip for DISABLE/STATUS
 
 C. Perform the action
    call pico_xr_<block>(action=<verb>, ...params)
+   For Hand enable, retain the scoped B.0 migration approval and selected
+   model_source on the initial call and every retry, including PICO mesh templates.
    Interpret result by `status`:
      - ok               → relay summary
      - already_present  → relay summary + "no change made"
      - skipped          → classify by action + runtime + workflow context:
                           TRANSITIONAL first-enable: Spatial Mesh, Plane, or Hand
-                          enable returns `data.recompiling=true`, and its
-                          `detail`/`warning` identifies a documented driver/sample
-                          import. Record a transition key of block + imported
-                          driver/sample, run one bounded settle loop, then retry
-                          the SAME action. Allow each distinct transition once.
+                           enable returns `data.recompiling=true` and an allowlisted
+                           transition key for the called tool. Record that exact key,
+                           run one bounded settle loop, then retry the SAME action.
+                           Allow each distinct transition once.
                           Hand enable can advance through `HandVisualizer` and
                           `Hands Interaction Demo` as separate transitions on either
                           runtime when its dependencies were not pre-resolved.
@@ -276,9 +295,16 @@ C. Perform the action
      - `hand:com.unity.xr.hands`
      - `hand:HandVisualizer`
      - `hand:Hands Interaction Demo`
-   Derive the key from the called tool plus the exact imported package/sample
-   named in `detail`/`warning`; do not infer it from the generic `summary`. Any
-   other key is non-transitional and must stop.
+     - `hand:PicoHandAdapterTemplates`
+   On a first-enable `skipped`, retry only when the called operation is `enable`,
+   `data.recompiling=true`, and the transition key matches this allowlist for the
+   called tool. Treat a non-empty `data.transition` as authoritative: do not
+   require `detail`/`warning` to repeat the imported item, and never replace an
+   unknown structured key by parsing text. Only when `data.transition` is absent,
+   derive the key from the called tool plus the exact imported
+   package/sample/template named in `detail`/`warning`; never infer it from the
+   generic `summary`. Any operation/recompiling mismatch or other key is
+   non-transitional and must stop.
 
    Side effects worth knowing (no extra step needed — handled by the C# layer):
      - The FIRST block that triggers EnsureXROrigin() mounts PXR_Manager on

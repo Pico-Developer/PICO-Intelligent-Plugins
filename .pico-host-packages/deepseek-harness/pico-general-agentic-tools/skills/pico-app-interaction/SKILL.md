@@ -71,7 +71,10 @@ When that query resolves the target, use the selected control's `node` together 
 `actions[].id` in the immediate `interact act` call. Do not substitute the returned `semanticId`
 for `--node`: `--semantic-id` asks `act` to resolve a stable Spatial semantic selector again,
 whereas `--node` plus `--action-id` executes the current query result directly. Query again after
-a UI change instead of reusing the old pair.
+a UI change instead of reusing an old query result. An `interact act` receipt already returns the
+in-session `targetState` of the acted control; when it is sufficient, do not append a query. For
+an immediate repeat on the same control, reuse the returned `node`/`action` pair and keep the
+text, role, and action as the stale-target fallback.
 
 ### 2. Execute the smallest declared operation
 
@@ -98,15 +101,18 @@ pico-cli interact act --device <serial> --package <application-id> \
   --text "Add 1" --role Button --action click --refresh auto --compact --format json
 ```
 
-Keep `resourceId` from compact query output as stable runtime evidence. Compose testTag is
-available through Android resource IDs only when the app enables `testTagsAsResourceId`; it
-does not automatically become a Spatial semanticId. For command syntax not covered here, use
+Use `resourceId` from non-compact query output as stable runtime evidence; `--compact` omits
+app-private resource IDs. Compose testTag is available through Android resource IDs only when
+the app enables `testTagsAsResourceId`; it does not automatically become a Spatial semanticId.
+For command syntax not covered here, use
 `pico-cli`; reading the relevant command's help is permitted. JSON inputs also accept `-` for
 piped stdin; `@file` examples work in both Windows shells.
 
-Use `--refresh never` for a local mutation; `auto` is for a page-changing action. Preserve object
-words in selectors and desired-state semantics. Do not substitute a toggle for an idempotent action,
-guess coordinates, reuse stale node IDs or invent an unpublished action.
+Use `--refresh never` for a local mutation; it skips only the full-surface snapshot, and the
+receipt still carries the in-session `targetState`. Use `auto` for a page-changing action; a local
+content or target change already proven by the receipt does not add a second snapshot. Preserve
+object words in selectors and desired-state semantics. Do not substitute a toggle for an
+idempotent action, guess coordinates, reuse stale node IDs or invent an unpublished action.
 
 For a declared end goal, let Contract/JEV own the plan:
 
@@ -127,7 +133,9 @@ An observation timeout is not an action failure. Do not replay accepted or uncer
 merely because observation failed; retry repeatable work only after observed `unmet` and fresh state.
 
 Use returned application state or a necessary bounded follow-up observation to assess each business
-attempt's intended checkpoint. Normal intermediate progress is not failure merely because the final
+attempt's intended checkpoint. An `interact act` receipt's `targetState` is returned application
+state for the acted control; when it covers the checkpoint, do not spend an extra query on the same
+surface. Normal intermediate progress is not failure merely because the final
 goal is incomplete. Query frequency, cosmetic animation, `changed=false`, and `verified=false` alone
 do not prove an unmet outcome. Report unknown when evidence is insufficient.
 When the task depends on a mode or setting, confirm its active state after configuration;

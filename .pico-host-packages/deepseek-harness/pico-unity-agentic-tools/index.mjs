@@ -6,7 +6,7 @@ import * as skillFilesystem from '@deepseek-ai/dsh-skill-filesystem';
 import * as mcpClient from '@deepseek-ai/dsh-mcp-client';
 
 export const name = "pico-unity-agentic-tools";
-const picoBundleGeneration = "993618a02c7cc5fa1b6e0beb4e99248c27f72f6ed1cf538179bb0c0e02b3f830";
+const picoBundleGeneration = "7430581417ea4a004b06988276e54cf55d1a1a6a9107c6d2db019b8fef740b60";
 export const inject = ['skills', 'tools'];
 export async function apply(ctx) {
   ctx.plugin(skillFilesystem, {

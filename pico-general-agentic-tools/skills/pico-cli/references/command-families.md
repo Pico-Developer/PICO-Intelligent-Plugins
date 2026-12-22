@@ -17,11 +17,14 @@ pico-cli <family> <command> --help
 Use `pico-cli doctor --format json` as the broad environment summary when the
 installed CLI exposes it. It reports user-level setup, the current project's
 platform plugin, knowledge, and toolchains, and lists the next action for each
-weak area. Root doctor is diagnostic by default but not unconditionally
-read-only. When the release catalog cache is missing, stale, or incompatible,
-it may prepare the cache and add conditional `host-write`, `network`, and
-`long-running` effects. In a strictly read-only context, skip root doctor and
-inspect only the nearest project-local `.pico-env.json` (or
+weak area. Root doctor reads the local plugin catalog snapshot by default. An absent or
+expired snapshot leaves plugin update availability unknown. Run
+`pico-cli doctor --refresh-plugin-catalog` to refresh from the configured source.
+Remote sources may require network access. Internal test and beta builds with
+an embedded catalog can refresh from their bundled ZIP offline. The option
+declares `host-write`, `network`, and `long-running` effects. The result includes
+a diagnostic log path if the log was written. In a strictly read-only context,
+skip root doctor and inspect only the nearest project-local `.pico-env.json` (or
 `~/.pico/.pico-env.json`), the Host's local plugin manifest or registry entry,
 and installed plugin files. These static checks do not refresh the release
 catalog and therefore cannot verify catalog freshness. `pico-cli doctor --fix`
@@ -31,17 +34,17 @@ Use the installed CLI's help to verify command names and flags.
 
 ## Setup, Project, and Plugin Commands
 
-| Goal                                    | Command family                | Notes                                                                                                                                           |
-| --------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broad CLI environment diagnostics       | `pico-cli doctor`             | Diagnostic summary with conditional catalog-cache effects; add `--project <path>` for a specific project and `--fix` for supported repairs.     |
-| Install user-level host integration     | `pico-cli setup`              | Run once per user. Installs the general plugin for the selected Agent Hosts and the machine-wide toolchains.                                    |
-| Inspect a project                       | `pico-cli project detect`     | Read-only; reports the engineering platform, the configured platform, and whether setup is complete.                                            |
-| Configure a project for AI development  | `pico-cli project configure`  | Writes the platform plugin into the project; drive it through `pico-project-setup`.                                                             |
-| Create a project from a template        | `pico-cli project create`     | Uses the configured project platform; the platform creation Skill that `pico-project-setup` hands off runs it.                                  |
-| Refresh installed plugins               | `pico-cli plugin update`      | Refreshes the user-level general plugin and the current project's platform plugin.                                                              |
-| Serve PICO development knowledge as MCP | `pico-cli knowledge:server`   | MCP launch entry used by the general plugin `.mcp.json`; Verify Host discovery and approval after setup; reload only when the Host requires it. |
-| Select a knowledge version              | `pico-cli knowledge use <v>`  | Pins the version in the current configured project, otherwise the user level; setup reruns keep the pin.                                        |
-| Run a managed sub-CLI                   | Catalog command / `tool exec` | Inspect `pico-cli tool list --format json`; use the exact command when ready and on PATH, otherwise use the stable tool-ID fallback.            |
+| Goal                                    | Command family                | Notes                                                                                                                                                              |
+| --------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Broad CLI environment diagnostics       | `pico-cli doctor`             | Reads the local catalog. Use `--project <path>` for a project, `--refresh-plugin-catalog` to refresh from the configured source, or `--fix` for supported repairs. |
+| Install user-level host integration     | `pico-cli setup`              | Run once per user. Installs the general plugin for the selected Agent Hosts and the user-scoped shared developer tools.                                            |
+| Inspect a project                       | `pico-cli project detect`     | Read-only; reports the engineering platform, the configured platform, and whether setup is complete.                                                               |
+| Configure a project for AI development  | `pico-cli project configure`  | Writes the platform plugin into the project; drive it through `pico-project-setup`.                                                                                |
+| Create a project from a template        | `pico-cli project create`     | Uses the configured project platform; the platform creation Skill that `pico-project-setup` hands off runs it.                                                     |
+| Refresh installed plugins               | `pico-cli plugin update`      | Refreshes the user-level general plugin and the current project's platform plugin.                                                                                 |
+| Serve PICO development knowledge as MCP | `pico-cli knowledge:server`   | MCP launch entry used by the general plugin `.mcp.json`; Verify Host discovery and approval after setup; reload only when the Host requires it.                    |
+| Select a knowledge version              | `pico-cli knowledge use <v>`  | Pins the version in the current configured project, otherwise the user level; setup reruns keep the pin.                                                           |
+| Run a managed sub-CLI                   | Catalog command / `tool exec` | Inspect `pico-cli tool list --format json`; use the exact command when ready and on PATH, otherwise use the stable tool-ID fallback.                               |
 
 For PICO authentication, prefer `pico-cli auth login|status|userinfo|refresh|logout` and follow `pico-auth-cli`.
 Use `--format json`; that facade selects the same catalog artifact without requiring its executable
@@ -94,18 +97,22 @@ Use `pico-cli camera move/get/reset/probe/prepare` for camera control and center
 observation without media. `camera move --screenshot <path>` adds an endpoint PNG.
 The compatible `capture camera` entry uses the same runtime, except preparation
 uses `camera prepare`. Combined `capture record` camera plans support both
-targets: real devices use the App Function system recorder and emulators use ADB
+targets: PICO Space Pro uses the App Function system recorder and emulators use ADB
 screenrecord. Split `capture record start/stop` sessions use the same target
 backends and support camera motion on both targets. Stop the owned session and
 reset the camera after the operations.
 
-| Goal                                       | Command family                | Notes                                                                        |
-| ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------- |
-| Push/pull/list/mkdir/remove/cat/stat files | `pico-cli files ...`          | Treat `files rm` as destructive.                                             |
-| Capture screenshot                         | `pico-cli capture screenshot` | Use explicit `--out <path>` and verify the host file exists.                 |
-| Capture recording                          | `pico-cli capture record`     | Use explicit `--time <seconds>` and `--out <path>` for reviewable artifacts. |
+For emulator VibeLab 16:9 recordings, `capture record start --aspect 16:9 --no-cursor`
+uses the emulator Test Server and publishes native 2560x1440; the combined
+`capture record` does not accept `--aspect`, so do not record square and crop.
 
-For an ordinary timed Android recording, the MP4 duration must be within 10% of the target, with a minimum tolerance of 0.5s and a maximum of 1.5s. A duration outside that range returns a nonzero exit and leaves the requested output unpublished. If the MP4 was already pulled, the error gives the path to the preserved raw file. Use the exit status to decide whether capture succeeded.
+| Goal                                       | Command family                | Notes                                                                                    |
+| ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------- |
+| Push/pull/list/mkdir/remove/cat/stat files | `pico-cli files ...`          | Treat `files rm` as destructive.                                                         |
+| Capture screenshot                         | `pico-cli capture screenshot` | Current view: real device `.jpeg`/omit, emulator `.png`/omit; camera plans: `.png`/omit. |
+| Capture recording                          | `pico-cli capture record`     | Use explicit `--time <seconds>` and `--out <path>` for reviewable artifacts. For emulator VibeLab 16:9, use `capture record start --aspect 16:9 --no-cursor` then `capture record stop`. |
+
+For an ordinary timed Android recording, the MP4 may end up to max(1.5s, 25% of the target) early (capped at 2s) and up to 1.5s late. A duration outside that range returns a nonzero exit and leaves the requested output unpublished. If the MP4 was already pulled, the error gives the path to the preserved raw file. Use the exit status to decide whether capture succeeded.
 
 ## Logs
 

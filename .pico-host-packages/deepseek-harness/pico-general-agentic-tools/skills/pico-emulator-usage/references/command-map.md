@@ -2,14 +2,11 @@
 
 ### Stable result contract
 
-Use the pico-cli tool-result envelope rather than parsing Primer output directly.
-Keep reading data.avds[].name and iniPath for instance selection,
-data.processRunning / data.adbOnline for status, and data.avd,
-data.adbDeviceId, data.bundleVersion, and data.bootCompleted after start.
-A PARTIAL start result is not ready: inspect diagnostics and poll the same target;
-do not start another instance automatically. Emulator start is delegated to Primer;
-native-only executable, port, wipe, kernel, extra-argument, and log-path overrides
-are not supported. `--watch` and custom-name creation remain available.
+Use the pico-cli tool-result envelope. Keep reading data.avds[].name and iniPath
+for instance selection, data.processRunning / data.adbOnline for status, and
+data.avd, data.adbDeviceId, data.bundleVersion, and data.bootCompleted after start.
+A PARTIAL start result is not ready: inspect diagnostics and query the same target;
+do not start another instance automatically. Custom-name creation remains available.
 
 ### SDK Version Handoff
 
@@ -52,7 +49,7 @@ Use these for environment validation and emulator lifecycle control:
 - `pico-cli emulator start`
   - Starts a chosen AVD and can download the emulator bundle if missing
   - Use when the user needs a runnable emulator session
-  - Keep using pico-cli for boot readiness, device selection, custom launch options and watch mode
+  - Keep using pico-cli for boot readiness, device selection, supported launch options
   - To create another instance, use pico-cli emulator start --version <major.minor> --new-instance --format json -y
   - Use `--version <major.minor>` to pin the emulator bundle; it matches an installed bundle first and downloads it when missing
 - `pico-cli emulator status`
@@ -65,7 +62,7 @@ Use these for environment validation and emulator lifecycle control:
   - Run a separate explicit `pico-cli emulator stop`, verify the target stopped, then request separate confirmation for deletion
   - Prefer `--avd <name>` for precise cleanup
 - `pico-cli emulator log [avd] --last`
-  - Read the latest Primer launch log directly; omit `avd` to target the current running emulator or the sole managed AVD. Use dump-logs for an exported evidence bundle
+  - Read the latest emulator launch log directly; omit `avd` to target the current running emulator or the sole managed AVD. Use dump-logs for an exported evidence bundle
 - `pico-cli emulator dump-logs`
   - Collects emulator-related logs for crash/debug analysis
 - `pico-cli emulator delete-image`
@@ -143,7 +140,7 @@ Important:
 - if plain package launch fails, retry with `--activity`
 - `app logcat --package` requires a running app and scopes to its current PID. Bare `app logcat` is device-wide; use it deliberately for system/cross-process diagnosis or after a crash, and correlate records with the package, PID and reproduction time.
 - do not claim install or launch succeeded unless the command actually succeeded
-- when an upstream app workflow requests connected instrumentation or liveness validation, this skill owns the device-scoped execution after the target is online. Run the project's existing Gradle wrapper task (for example `connectedAndroidTest`) against the selected target, return its exit result and device diagnostics or blocker, and leave test authoring and app/build repair to the upstream workflow.
+- when a calling app workflow requests connected instrumentation or liveness validation, this skill owns the device-scoped execution after the target is online. Run the project's existing Gradle wrapper task (for example `connectedAndroidTest`) against the selected target, return its exit result and device diagnostics or blocker, and leave test authoring and app/build repair to the calling workflow.
 
 ### Files and Capture
 
@@ -171,6 +168,10 @@ Capture guidance:
   in either handoff; this skill supplies emulator/device readiness and lifecycle context
 - the `capture screenshot` and `capture record` command families remain shared CLI capabilities;
   follow the owning capture Skill for their task-specific commands and verification
+- for emulator VibeLab 16:9 assets, `capture screenshot --aspect 16:9` and
+  `capture record start --aspect 16:9 --no-cursor` (then `capture record stop`) use the
+  emulator Test Server and publish native 2560x1440; the combined `capture record` has no
+  `--aspect`, so do not record the square view and crop it
 
 Examples:
 

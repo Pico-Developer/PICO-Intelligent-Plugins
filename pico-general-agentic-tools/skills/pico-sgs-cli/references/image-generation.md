@@ -4,8 +4,8 @@ Use the tool-selection rules in [SKILL.md](../SKILL.md). For image-only requests
 requested image and use [execution-and-results.md](execution-and-results.md) for CLI
 queries/downloads. The 3D-reference rules below apply only when an image will be used for 3D.
 
-Image generation is supported in CN and ROW. Use the catalog-selected `<sgs-command>`.
-Apply the 3D-reference sections only in CN/ROW after the parent Skill checks regional capability.
+Image generation is supported in CN only. Use the catalog-selected `<sgs-command>`.
+Apply the 3D-reference sections only in CN after the parent Skill checks regional capability.
 
 ## Prepare a 3D reference
 
@@ -86,9 +86,8 @@ The current `seedream-5-pro` model accepts at most 10 reference images. Preset s
 1:16 through 16:1. After trimming surrounding whitespace, the prompt must contain 1 to 2000
 characters.
 
-Output defaults are `jpeg` and `opaque`. In ROW, SGS controls the watermark
-default when both flags are omitted; the CLI does not set a default boolean. Use `--watermark`
-or `--no-watermark` for an explicit choice. In CN, the watermark default remains enabled.
+Output defaults are `jpeg`, `opaque`, and watermark enabled. Use `--watermark` or `--no-watermark`
+for an explicit choice.
 Transparent output preserves existing transparency; it does not remove an opaque background.
 It requires exactly one reference image containing a valid PNG with at least one transparent pixel
 and PNG output; when the format is omitted, the service selects PNG. The CLI inspects local files

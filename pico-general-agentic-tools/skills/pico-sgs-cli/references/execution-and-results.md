@@ -43,7 +43,7 @@ installed package, or fall back to a hand-written `curl` request.
 ## Recover login
 
 For `AUTH_PENDING` or a pending Auth status, enter `pico-auth-cli` and resume the same regional
-request. CN uses `--resume-pending` or the original handle; ROW uses argument-free `--resume`.
+request. CN uses `--resume-pending` or the original handle.
 Preserve pending state across timeout, context mismatch, or superseded-request diagnosis.
 Never resubmit generation automatically after authorization completes.
 
@@ -104,7 +104,8 @@ material, upload credentials, signed artifact URLs, or credential-bearing comman
 services use different endpoints and task ID spaces, so the CLI cannot infer the type. If prior
 context does not establish it, ask whether the task is `3d` or `image`; never probe both endpoints.
 
-CN/ROW accept `--type 3d` and `--type image`.
+CN accepts `--type 3d` and `--type image`. ROW and US do not provide the managed SGS CLI;
+stop all ROW and US task queries and downloads without switching region.
 Preserve the original catalog region with the task ID and type. Never switch region to query or
 download an existing task or probe an unsupported type.
 
@@ -124,30 +125,6 @@ On exit `0`, require `ok: true` and interpret `data.status`:
 | `running`   | Processing                                    |
 | `succeeded` | Terminal success; artifacts may be downloaded |
 | `failed`    | Terminal failure                              |
-
-### ROW task schema v2
-
-In ROW, generation results and `get_task` use schema v2 by default,
-identified by `data.schema_version: 2`.
-
-| Field        | ROW v2 contract                                                                                          |
-| ------------ | -------------------------------------------------------------------------------------------------------- |
-| `task_type`  | `text_to_image` or `image_to_image`; ROW also supports `text_to_3d` and `image_to_3d`; `null` if unknown |
-| `created_at` | ISO 8601 UTC string; `null` if unavailable                                                               |
-| `progress`   | Percentage from 0 to 100; `null` when unavailable                                                        |
-
-Successful tasks report progress 100. Pending tasks without a reported percentage use 0.
-A generation accepted without `--wait` has no creation timestamp yet. Do not interpret `null`
-as an epoch timestamp or a reported zero percentage. ROW's existing 3D `process` field retains
-service-reported progress for compatibility.
-
-Use `--task-schema=legacy` before or after the command only when migrating a consumer that requires previous image Unix-second
-timestamps and numeric task types, or ROW's original 3D timestamp/type strings and `process`.
-The `ok`/`data` envelope, credit estimates, downloads, and SDK service response types are unchanged.
-
-```bash
-<sgs-command> get_task '<task_id>' --type image --json --task-schema=legacy
-```
 
 Preserve useful non-sensitive metadata, but do not expect or reconstruct artifact URLs. A
 task-not-found response can also mean the wrong type; ask the user to verify both values instead of

@@ -29,8 +29,17 @@ When multiple devices or emulators may exist, first inspect targets and then pas
 ```bash
 pico-cli device list --format json
 pico-cli app info <package> --device <id> --format json
-pico-cli capture screenshot --device <id> --out <path>
+pico-cli capture screenshot --device <id> --out <path>.jpeg
 ```
+
+For an ordinary real-device current-view screenshot, use `.jpeg`/`.jpg` or omit `--out`; capture
+uses App Function native JPEG. Emulator capture uses ADB native PNG, so use `.png` or omit `--out`.
+The target selects the route, and the path must match the native product. `--spatial` is an explicit
+raw spatial PNG capture. An eligible App Function call failure on a real device falls back only to
+the spatial ADB PNG; an artifact-stage failure is reported with the retained `devicePath` and does
+not switch routes. Camera-plan stills (`--text`, `--intent-json`) capture the spatial ADB frame on either
+target and save native PNG, so use `.png` or omit `--out`; a non-PNG path is rejected before the
+plan runs. Convert formats outside pico-cli if needed.
 
 If a command uses a command-specific target flag such as `--adb-device`, use that documented flag rather than inventing `--device`.
 
@@ -97,7 +106,6 @@ Use long-running commands only when the user asked for streaming/monitoring or t
 - `pico-cli log --follow`
 - `pico-cli app logcat --follow`
 - `pico-cli app watch-crash ...`
-- `pico-cli emulator start --watch`
 - `pico-cli perf live run ...`
 - `pico-cli perf live start ...`
 - `pico-cli perf trace record ...`

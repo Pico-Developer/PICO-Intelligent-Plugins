@@ -11,7 +11,7 @@ allowed-tools: 'Bash(pico-cli accessibility *) Bash(pico-cli interact *) Bash(./
 
 # Spatial Accessibility
 
-Explain timing limits; ask the user. Cosmetic motion remains eligible.
+Explain timing limits; ask the user.
 Honor Contract/CLI rejections; do not bypass them or switch modes. Use `pico-app-interaction`
 for feedback; add no classifier.
 
@@ -57,8 +57,7 @@ Skip both for prepared runtime goals.
 - Use or operate an application when the target and intent are clear: run one `interact act`.
 - Cross-surface target: one `interact route`; declared goal: one `interact route --goal`.
   JEV owns ordering and completion waits.
-- Diagnose the runtime protocol or reproduce an exact low-level action: use `interact query` and
-  `interact perform`.
+- Reproduce a low-level action: `interact query` and `interact perform`.
 - Develop, retrofit, or audit an application: read the authoring reference, update semantics and
   handlers, then pass project and runtime audits.
 
@@ -94,7 +93,7 @@ Skip both for prepared runtime goals.
 
 ## Compact Current UI
 
-Use `interact query` only to answer what is visible or to resolve one unknown target or state:
+Use `interact query` to answer what is visible or resolve one unknown target or state:
 `pico-cli interact query --device <serial> --package <application-id> --compact --format json`.
 
 `controls[]` lists actionable controls; `content[]` is bounded read-only content. The result
@@ -112,15 +111,16 @@ For every runtime operation:
    satisfied, and stop when state is unknown.
 4. Make exactly one `interact act` call. Do not inspect source or run `interact query` first for a
    clear standard click.
-5. For a Contract target, pass `contractId` through `--project ... --component ...`; the CLI
-   resolves `runtimeSelector`, including text templates. Never copy `contractId` or a 2D
+5. For a Contract target, pass its `contractId` through `--project ... --component ...`; a
+   `semanticId` alias resolves only when no component declares that value as a `contractId`.
+   CLI resolves `runtimeSelector`, including text templates. Never copy `contractId` or a 2D
    source-only `semanticId` into runtime `--semantic-id`.
 6. For a single action, read `.pico/accessibility/contract.json` or relevant source only when the
    intent lacks a unique selector, arguments are unknown, or the CLI reports no match/ambiguity.
 
 ```bash
 pico-cli interact act --device <serial> --package <application-id> --project <project> \
-  --component <contract-id> --action <key> --arguments '<json-object>' \
+  --component <contract-id|semantic-id> --action <key> --arguments '<json-object>' \
   --refresh auto --compact --format json
 ```
 
@@ -170,7 +170,7 @@ Every batch uses `--refresh never`; do not use `batch --refresh always` or add a
 query unless needed to confirm the requested goal. Report `performed` separately from `changed`
 and `verified`.
 
-Stable Contract surfaces automatically reuse targets within one batch. `--reuse-targets` is an
+Stable Contract surfaces reuse targets within one batch. `--reuse-targets` is an
 explicit stability promise. Structure changes and stale recovery invalidate reuse; rejection stops.
 Exclude navigation and changing target preconditions.
 

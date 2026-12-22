@@ -63,7 +63,7 @@ evidence-based handover remains an option, not a guaranteed cure.
 
 | Capability       | Current boundary                                                                                                                                        | What the caller should do                                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pause            | Safe root-node boundary on supported serial LangGraph; active tools/current node may finish first. Domain workflows do not gain pause support from dev. | Check the descriptor and actual `system:pause` waiting state before another writer takes over.                                                        |
+| Pause            | A boundary pause lets the current managed node finish. Immediate pause requires support from the pinned package. Domain workflows do not support pause. | [Choose the pause mode](workflow-recovery.md#pause-then-resume-the-same-run) and verify `waiting` at `system:pause` before handing over.              |
 | Resume           | Same Run, pinned package, declared handoff input. No generic arbitrary-state correction or cross-version migration.                                     | Use the current task/schema/revision; hand over to a new Run for incompatible changes.                                                                |
 | Guidance         | Target-specific; delivery timing depends on Host and Runtime capability. No universal immediate tool interruption.                                      | Discover a real valid target and verify its request receipt and later output.                                                                         |
 | Unknown steering | Delivery is uncertain; retained session continuity may become unavailable.                                                                              | Do not resend. Use only a documented package reset/recovery path; there is no generic reset command.                                                  |
@@ -97,22 +97,32 @@ can produce `waiting` with `system:checkpoint-recovery`.
 `WORKFLOW_DRAIN_INCOMPLETE` means process exit was not confirmed. The Run may
 remain `running`; that alone proves neither ongoing progress nor stopped
 execution. Read `pico-cli workflow run read <run-id>` for its revision and failure
-reason. Resume gives actionable refusal reasons. Only after confirming the old
-node's ACP/tools/external work stopped and reviewing outputs/side effects, use
+reason. A Run whose Worker died is published as `waiting` at
+`system:checkpoint-recovery` once the Worker's claim has expired (30 seconds by
+default). Resume checks the recorded processes of the interrupted node before it
+retries that node. When none is alive, the retry starts without confirmation.
+When a recorded process is still alive or cannot be identified, Resume refuses
+with a cleanup failure report. Stop the processes it lists, confirm external work
+has stopped, then use
 `pico-cli workflow resume <run-id> --revision <current-revision> --confirm-stopped`.
 It prepares recovery and retries the interrupted node in one command, without
 requiring a task ID or input file. If already waiting at checkpoint recovery,
 `workflow resume <run-id> --revision <current-revision>` suffices. Normal pause and
-business Handoffs keep their own task/input contract.
+business Handoffs use the same command; a business reply goes through `--input`
+and the Handoff's published input schema.
 
-If the recovery Handoff advertises a string field named `feedback`, the caller can
-choose what the retried Agent should do. For example, write
+Every recovery and pause Handoff publishes the Runtime-defined Resume input
+schema: an optional string field named `feedback`, so the caller can choose what
+the retried Agent should do. For example, write
 `{"feedback":"Inspect the saved work, finish the handoff, and list any remaining gaps."}`
 to a JSON file and run `pico-cli workflow resume <run-id> --revision <current-revision> --input <file>`.
 Use the same field to request more work. This instruction applies to the retried
-Agent invocation. Its time budget is the configured `agentTimeoutMs`.
+Agent invocation. Its time budget is the configured `agentTimeoutMs`. A business
+Handoff publishes only the fields its package declares; the Runtime adds no
+`feedback` there.
 
-Retry does not roll back tool side effects or upgrade the pinned package. Live
+Retry does not roll back tool side effects or upgrade the pinned package. The
+retried node finds the workspace as the interrupted attempt left it. Live
 ownership, cancellation, terminal state and invalid checkpoints cannot be bypassed.
 Observe with a finite budget. Do not poll forever, rewrite Run files, kill a
 historical PID, or start a second writer while the first may still be active.

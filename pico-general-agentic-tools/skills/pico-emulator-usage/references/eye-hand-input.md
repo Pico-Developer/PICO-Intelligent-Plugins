@@ -53,6 +53,11 @@ it for performance-sensitive repeated actions.
    switches to the matching interaction mode when safe, waits through the Host
    terminal state, and never retries a timed-out write automatically.
 
+   Tap and drag default to a 500 ms press hold. PICO Emulator 6.3.0 often drops
+   shorter presses before they reach the Guest app, so keep the default unless
+   the target needs a shorter interaction; lower `--hold-ms` (tap) or
+   `--hold-before-ms`/`--hold-after-ms` (drag) only after confirming delivery.
+
    The selected mode remains active after tap or drag; it is not automatically
    restored. If the workflow requires eye-hand mode again, explicitly run
    `pico-cli emulator input mode eye_hand --format json` and verify its readback.
