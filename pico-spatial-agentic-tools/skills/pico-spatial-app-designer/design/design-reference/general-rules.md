@@ -38,6 +38,16 @@ Make vague information meaningful instead of automatically deleting it. A status
 
 For user-supplied copy, first correct placement or clarify meaning before considering removal. Preserve explicitly requested brand expression.
 
+### Prioritize the current task
+
+Give the current activity and its main controls the clearest reading priority. Keep supporting
+metrics, upcoming steps and history subordinate through placement, whitespace, typography and
+semantic color. Check their combined density at the intended window size; individually readable
+cards can still compete when every region has a prominent heading, badge or accent. Summarize or
+disclose occasional details when appropriate, preserving required information and access. For a
+training panel, keep the current movement and training controls easy to find while heart rate,
+progress and the timeline remain available without all receiving equal emphasis.
+
 ## Navigation and attached tools
 
 Explore owns [navigation structure](../layout-2d.md#4-navigation-and-content-switching) and [task-tool selection](../layout-2d.md#task-tools-and-toolbar). Plan implements those decisions and the controls inside them. If an appropriate opportunity was missed or the structure needs to change, update the Explore record before continuing. Use these compositions without turning them into mandatory page templates:
@@ -116,6 +126,10 @@ There are three separate things to draw:
 
 A decorative illustration or patterned background can be a reusable image asset. Keep it separate from ordinary content fills and system window material: save the artwork, then record where and how it is displayed. Do not flatten text, controls or interaction into a background image. See [application visual assets](runtime/README.md#application-visual-assets) for the file/Preview handoff and a book-cover example.
 
+For a new or restyled planar window, declare the main-background owner before adding page fills.
+Keep layout-only page organizers transparent across destinations; use the
+[main-window guidance](surface-styling.md#main-window-declare-background-ownership) for shell settings and handoff.
+
 For a supplied visual style, an app-owned surface root may carry its declared tint, border or
 image over retained glass; see [surface styling](surface-styling.md). This is intentional surface
 decoration with a native content-root mapping, not a second simulated glass layer. Other pages,
@@ -133,7 +147,21 @@ Window: system-provided background
 
 Here the date cells are repeated subregions and their organizer is transparent. Simple text lists can remain transparent when spacing and alignment already distinguish their items. A layout-only Row, Column or wrapper remains transparent. For example, a Sheet → transparent form layout → TextField preserves the field's built-in surface without an extra filled form wrapper.
 
-Use text emphasis deliberately: distinguish headings, body text and supporting explanations through typography, and avoid making ordinary text uniformly bold. Do not add decorative borders to layout-only containers; declared surface-root borders follow the styling guidance; component-provided borders, error outlines and focus indicators remain valid.
+Use text emphasis deliberately: distinguish headings, body text and supporting explanations through typography, and avoid making ordinary text uniformly bold.
+
+Do not add application-authored borders, outlines or strokes unless the user's supplied design
+materials explicitly require them for the corresponding element. A meaningful group, selected
+state, visual priority or high-contrast mode alone does not justify adding an outline. The agent's
+own draft or handoff is not a supplied design requirement. For a required surface-root border,
+follow [surface styling](surface-styling.md) and preserve its source-defined scope.
+
+By default, express selection and emphasis through a supported fill or background highlight,
+text/icon contrast, typography or a clear state marker. Use spacing and alignment to distinguish
+groups, respecting the background rules above. In high-contrast mode, improve foreground/background
+and control contrast while keeping states recognizable and the task hierarchy intact; do not add
+outlines or increase border weight as the default treatment. Retain standard components' built-in
+borders, error outlines and focus indicators without layering extra application-authored outlines
+over them.
 
 Do not simulate a native material with extra app-painted blur, borders or shadows on top of the native component. Do not give a transparent structural node a radius that is later interpreted as a new filled surface.
 

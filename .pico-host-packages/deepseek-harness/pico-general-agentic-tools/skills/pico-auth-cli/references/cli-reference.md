@@ -69,7 +69,7 @@ can return `MANAGED_CLI_VERSION_INCOMPATIBLE`; inspect `pico-cli tool list --for
 its reported installation-binding action, and update a ready installation through
 `pico-cli tool update --format json`. Preserve the pending request across this repair.
 
-Common fields include `ok`, `status`, `authenticated`, `expires_at`, `scopes`, and `reason`. A locally valid status does not prove that the server has not revoked the credentials early.
+Common fields include `ok`, `authenticated`, `expires_at`, `scopes`, and `reason` (`status` JSON omits a redundant `status` label and cached personal data; read cached profile fields with `userinfo`). A locally valid status does not prove that the server has not revoked the credentials early.
 
 When a login flow exists, status reports pending state and expiry. CN includes `recoverable`,
 `action`, and `stage` without returning its device handle. `reason: authorization_pending` means
@@ -90,15 +90,15 @@ before child execution because the child uses the same migrating store read as s
 a generic child fallback to bypass a credential-read-only request. Treat returned fields as
 personal data.
 
-| Region | Cached result                | Login requirement and UID behavior                                                                                                      |
-| ------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| CN     | `user_info`, possibly `null` | Cached information does not prove a valid login; UID can be populated by completed login or refresh after an access-token change        |
-| ROW/US | `identity`                   | Requires a valid local login; otherwise exits `3` with `NOT_LOGGED_IN`. Completed login fetches UID; refresh does not fetch missing UID |
+| Region | Cached result                       | Login requirement and UID behavior                                                                                                      |
+| ------ | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| CN     | `user_info` (omitted when uncached) | Cached information does not prove a valid login; UID can be populated by completed login or refresh after an access-token change        |
+| ROW/US | `identity`                          | Requires a valid local login; otherwise exits `3` with `NOT_LOGGED_IN`. Completed login fetches UID; refresh does not fetch missing UID |
 
 Preserve decimal-string UID values exactly; do not convert them to JavaScript numbers. Other
 profile fields depend on the existing cache; do not promise a name, phone number, or complete profile.
 
-For an authenticated CN user requesting this information, if `user_info` is `null` or
+For an authenticated CN user requesting this information, if `user_info` is absent or `null`, or
 `user_info.uid` is missing or `null`, refresh once and read the cache again:
 
 ```bash
@@ -218,8 +218,8 @@ without revoking server-side authorization. ROW/US logout first revokes the curr
 then clears local session and pending-login data while retaining installation identity. Failed
 revocation preserves local state. Run logout when the user requests it.
 
-After successful logout, `status` reports `authenticated: false`. CN `userinfo` returns
-`user_info: null`; ROW/US `userinfo` returns `NOT_LOGGED_IN` with exit `3`.
+After successful logout, `status` reports `authenticated: false`. CN `userinfo` omits
+`user_info` when no profile is cached; ROW/US `userinfo` returns `NOT_LOGGED_IN` with exit `3`.
 
 ## End-to-end verification
 

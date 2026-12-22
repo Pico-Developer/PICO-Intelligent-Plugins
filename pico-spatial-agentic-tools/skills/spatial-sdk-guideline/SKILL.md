@@ -1,6 +1,6 @@
 ---
 name: spatial-sdk-guideline
-description: Focused PICO Spatial SDK API and diagnostic guide (Android/Kotlin + Spatial ECS). Covers container choices, ECS concepts, resources, rendering, interaction, coordinates/units, and performance constraints; routes Kotlin Entity scene delivery to Scene Builder.
+description: Focused PICO Spatial SDK API, diagnostic and project performance-budget guide (Android/Kotlin + Spatial ECS). Covers container choices, ECS concepts, resources, rendering, interaction, coordinates/units, and budget creation, reuse and revision; routes Kotlin Entity scene delivery to Scene Builder.
 license: 'Apache-2.0'
 ---
 
@@ -15,12 +15,31 @@ Skill's installation/network policy, pinned dependencies and any prepared interp
 - PICO Spatial SDK API usage questions (ECS, Entity, Component, System)
 - Spatial coordinate systems, units, or spatial math guidance
 - Quick API reference or diagnostic guidance for Spatial SDK features
+- Create, reuse or revise Kotlin Spatial project performance budgets
 
 ## When NOT to Use
 
 - Full app delivery — use `spatial-app-dev-workflow`; use `spatial-app-onboarding` when only a runnable scaffold is requested
 - SDK version migration — use `spatial-sdk-update`
 - Editor-based 3D authoring — use `spatial-editor`
+
+## Project performance budget branch
+
+For a budget task, read
+[Kotlin Performance Profile](reference/kotlin-performance-profile.md) for the
+seven-step budget procedure, evidence rules, and platform constraints. Apply it
+within the caller's current Plan, save/reuse `<project-root>/docs/performance/app-budget.md`,
+and record recovery outside managed project guidance sections. Report unsaved
+proposals explicitly when project writes are unavailable.
+
+Read [Visual Rendering Performance](reference/visual-rendering-performance.md)
+only for 3D/visual or multi-asset XR work (includes the T0–T3 scene budget plan
+and five-section output contract); pure 2D/logic Plans skip it. Read
+[Blender Guide](reference/blender-guide.md) only when Blender is selected
+for offline production, baking, reduction or partitioning. Return constraints
+and scoped evidence to the current owner without starting capture, diagnosis,
+a separate Plan or another workflow. Ordinary API questions continue below;
+they do not automatically become budget tasks.
 
 ## Description and Goals
 
@@ -165,8 +184,12 @@ do not replace semantic actions with coordinate taps, logs, or private ECS inspe
 
 ### Performance
 
-- Budgets, optimization checklists, common bottlenecks:
-  - [Performance Budgets and Optimization Checklist](reference/performance-budgets.md)
+- Required budget procedure and main profile:
+  - [Kotlin Performance Profile](reference/kotlin-performance-profile.md)
+- Conditional 3D/visual and multi-asset XR guidance:
+  - [Visual Rendering Performance](reference/visual-rendering-performance.md)
+- Optional selected-tool appendix:
+  - [Blender Guide](reference/blender-guide.md)
 
 ### Experimental APIs
 
@@ -338,7 +361,9 @@ Use this as a pre-flight checklist:
 - [Physics and Collision](reference/physics-collision.md)
 - [Interaction and Hit Testing](reference/interaction-hit-testing.md)
 - [Coordinates and Units](reference/coordinates-and-units.md)
-- [Performance Budgets and Optimization Checklist](reference/performance-budgets.md)
+- [Kotlin Performance Profile](reference/kotlin-performance-profile.md) — required for budget tasks (includes seven-step procedure)
+- [Visual Rendering Performance](reference/visual-rendering-performance.md) — 3D/visual & multi-asset XR tasks only (includes T0–T3 scene budget plan)
+- [Blender Guide](reference/blender-guide.md) — selected Blender preparation only
 - [Experimental API Opt-In](reference/experimental-apis.md)
 
 For deeper dives, use the general `knowledge-query` Skill for broader or version-specific `pico-dev-knowledge` documentation, and when source validation is needed, follow the file paths returned in `pico-dev-knowledge` results.

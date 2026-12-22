@@ -50,11 +50,17 @@ Install Node.js 20+ and the agent host you plan to use. Make sure the host CLI i
 - [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/) — `deepseek-harness` (alias `dsh`): `dsh`
 - [Kimi Code](https://github.com/MoonshotAI/kimi-code) — `kimi-code` (alias `kimi`): `kimi`
 
-Install `pico-cli`:
+Install the public CLI and verify the version.
 
 ```bash
-npm install -g @picoxr/pico-cli
+npm install -g @picoxr/pico-cli --registry=https://registry.npmjs.org/
+pico-cli --version
 ```
+
+The registry flag leaves `.npmrc` unchanged. If your network blocks npmjs, use an approved
+mirror that serves the package and its dependencies. See the
+[installation guide](docs/pico-cli-installation-guide.md#2-install-pico-cli) for scoped registry
+checks. For later upgrades, use `pico-cli update --check` and `pico-cli update`.
 
 ### 2. Run guided setup
 
@@ -72,7 +78,7 @@ The PICO Spatial and PICO Unity plugins are installed per project. When you star
 # User-level setup. Pass any --agent-tool value from the list above.
 pico-cli setup --agent-tool claude-code --region row --yes
 
-# Several hosts at once. The list is the complete set of hosts for this user.
+# Update several hosts at once and keep other configured hosts.
 pico-cli setup --agent-tool codex traecli --region row --yes
 
 # Install the platform plugin into a project for the hosts set up above.
@@ -82,7 +88,7 @@ pico-cli project configure --platform unity --project /absolute/path/to/project 
 
 `--region` selects where downloads and services are routed: `cn` for the Chinese mainland, `row` for the rest of the world, or `us` for the United States. Non-interactive setup requires it until a region has been saved by an earlier setup.
 
-`--agent-tool` passed to setup is the complete set of hosts for the user; a host configured earlier and omitted from the list is removed. `project configure` defaults to every host that has the general plugin, and `--agent-tool current` selects the host it runs in.
+`setup --agent-tool` only installs or updates the listed hosts. Add `--prune-hosts` to remove global plugins from omitted hosts after the selected hosts are configured successfully. `project configure` defaults to every host that has the general plugin, and `--agent-tool current` selects the host it runs in.
 
 Hosts differ in how setup delivers the plugin:
 
@@ -96,6 +102,9 @@ Hosts differ in how setup delivers the plugin:
 - Trae IDE is not supported: it does not read the Trae CLI marketplace that setup uses. See the [installation guide](docs/pico-cli-installation-guide.md#trae-ide).
 
 ### Manual Codex MCP configuration
+
+With a verified global public installation, setup configures the Host to run the installed
+CLI directly with Node.js. The portable plugin uses `npx` for independent installation.
 
 The recommended `pico-cli setup` flow installs the user-level general plugin. Its Codex manifest
 loads MCP definitions from the plugin's `.mcp.json`; setup does not require duplicating them in

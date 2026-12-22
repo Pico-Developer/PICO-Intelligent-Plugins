@@ -76,6 +76,54 @@ For an existing `vibelab.yaml`, preserve its schema and values, collect only mis
 changes, and write every Release field to that authoritative file before validation. Never store
 Release field values in notes, sidecar JSON, asset references, or orchestration state.
 
+### Classify existing-app update scenario and strategy
+
+For an existing linked application (all regions: CN, ROW, and US), classify the update scenario and
+strategy after `init` / `init --from-app <app_id>` and before preparing assets or running Release
+`add` (first releases skip this classification and prepare the full initial metadata and asset set):
+
+1. **Step 1 — Classify the business scenario (`Version Update` vs `Info Update`)**:
+   - Evaluate the current project context, git diff, and conversation history:
+     - When functional iteration is clear (code, feature, gameplay, or runtime changes relative to
+       the previous published version): classify as **Version Update** and proceed to Step 2-1.
+     - When it is uncertain whether functional iteration occurred: ask the creator to choose
+       between **Version Update** and **Info Update** with complete explanations:
+       - **Version Update**: for functional iteration; updates at least `build.commit_sha`,
+         `version.name`, and `version.notes`.
+       - **Info Update**: updates version/listing information while keeping the online build
+         unchanged; **must not modify** `build.repo_url`, `build.commit_sha`, `build.tech_stack`,
+         or `version.name`.
+2. **Step 2-1 — Select the Version Update strategy (`Full Update` vs `Minimal Update`)**:
+   - When Step 1 automatically classified **Version Update**, assess the functional gap against the
+     previous version and present the recommended strategy for creator confirmation. When the
+     creator manually selected **Version Update**, ask the creator to choose the strategy directly:
+     - **Full Update** (recommended when functional changes are substantial): re-audit and
+       regenerate all applicable metadata fields and publishing assets from the current project
+       according to VibeLab field requirements.
+     - **Minimal Update** (recommended when functional changes are minor): update only
+       `build.commit_sha`, `version.name`, and `version.notes`; keep all other metadata fields and
+       retained `uri:` assets identical to the previous version without generating extra media.
+3. **Step 2-2 — Guided field selection for Info Update**:
+   - Keep the four locked fields (`build.repo_url`, `build.commit_sha`, `build.tech_stack`, and
+     `version.name`) unchanged; do not rebuild the APK or advance `build.commit_sha`.
+   - Ask the creator which fields to update. If the creator does not specify them directly, guide
+     selection step by step:
+     1. Confirm the target module(s) first: **Basic App Info** (`app.name`, `app.slogan`,
+        `app.description`, `app.tags`, `app.category`), **Media Assets** (`app.icon`,
+        `app.landscape`, `app.detail_images`, `app.videos`), or **Other Info** (`version.notes`,
+        `build.features`, `build.ai_tool`, `build.ai_model`, author/team fields, and CN optional
+        `version.contact_email` / `version.review_notes`).
+     2. Present the editable field list for each chosen module (excluding the four locked fields)
+        and let the creator pick the fields to modify.
+     3. Ask for the target value of each selected field; when the creator cannot supply exact copy,
+        calibrate or polish it from the current field value and project evidence. Only prepare or
+        replace media assets explicitly selected for change.
+     4. Obtain creator confirmation on the final changes before writing `vibelab.yaml`.
+4. **Step 3 — Execute the draft action**:
+   - Write the confirmed changes to `vibelab.yaml` (preserving retained `uri:` references and any
+     locked fields), then invoke Release `add` and Stage 4 `commit` to create/update the
+     corresponding **Version Update** or **Info Update** cloud draft.
+
 ### Prepare assets
 
 Before the first isolated release build, read [version alignment](submission-quality.md#version-alignment), resolve the proposed release version, and align the application's version within the authorized source scope.
@@ -298,10 +346,8 @@ Keep subjective copy compliance, repository originality, teammate identity, and 
 
 ### Validate region-language alignment
 
-Use the top-level `region` from the catalog query as the only language mapping:
-
-- `cn` -> Simplified Chinese;
-- `row` -> English.
+Use the top-level `region` from the catalog query and apply the
+[required language by region](publishing-metadata.md#required-language-by-region).
 
 Require the application's default or primary user-facing runtime UI and all publishing copy written
 to `vibelab.yaml` to use that language. For a role set to `agent-captured`, inspect the running

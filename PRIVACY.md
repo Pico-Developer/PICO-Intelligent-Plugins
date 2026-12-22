@@ -4,10 +4,17 @@ This marketplace provides agent skills and MCP configuration for PICO Spatial SD
 
 ## MCP servers
 
-The public plugins start their `pico-cli`-backed MCP servers through the public npm package. For example, the development knowledge server uses:
+When `pico-cli setup` verifies a global public installation, the Host starts MCP servers
+directly with the installed Node.js executable and CLI entry point. This launch requires
+no npm package lookup.
+
+Independent installs and setups without a verified global CLI can use the portable `npx`
+launcher. It can use a project dependency or contact the npm registry to resolve and download
+the package. A registry configured for the `@picoxr` scope takes precedence over the default
+registry in this knowledge server example.
 
 ```bash
-npx -y @picoxr/pico-cli knowledge:server
+npx -y --registry=https://registry.npmjs.org/ @picoxr/pico-cli knowledge:server
 ```
 
 Public marketplace releases must not contain private package scopes, private registries, private repository URLs, or internal service URLs.

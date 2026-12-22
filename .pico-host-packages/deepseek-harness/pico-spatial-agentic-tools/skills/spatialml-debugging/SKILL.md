@@ -175,6 +175,34 @@ structured debug events.
   sample. A type parameter does not convert quantized data. Single-run probes avoid overwrite races;
   arbitrary sleeps do not establish producer completion.
 
+For buffer-lifetime failures, close/reopen races or reconnects, read
+[Lifecycle and readback](../spatialml/references/lifecycle-and-readback.md). For misplaced output,
+read [Camera placement](../spatialml/references/camera-placement.md) to identify the declared frame
+and placement mechanism before changing transforms.
+
+## Separate Package Loading From Visible Output
+
+For a blank protected frame in `FaceMediaPipePipelineApp`, first separate package validation and SDK
+load from execution and rendering. Check the external `frame_gltf` scene binding, the loaded
+`frame_pose` global, and initialization → detection → display → frame-update ordering using the
+[package reference](../spatialml/references/pipeline-zoo.md#reuse-the-protected-face-detection-sample).
+The sample's `spatialml_frame_ready` and `submitted_spatialml_frame` markers establish readiness for
+submission and submission progress, not a detection or a visible frame. Check app `pipeline_error`
+and `submit_failed` messages, correlated service errors, and physical target/no-target behavior.
+A missing box without a valid detection can be expected. Test the protected output first rather
+than enabling readback just to see whether the box renders.
+
+## Diagnose Temporal Publication
+
+For blocking readback, a current sequence prefix with a stale tail, duplicate exposures, or late mesh
+visibility, read [Publication ownership](../spatialml/references/temporal-output.md). Inspect writer-task
+lifetime and underlying storage, not just operator order or handle names. Probe early/terminal identity,
+selection changes, timeout and close while keeping one capture owned through terminal completion.
+For camera initialization or head-frame ambiguity, read
+[Camera inference and registration](../spatialml/references/face-pipeline-workflows.md).
+For latency claims, read [Measurement evidence](../spatialml/references/measurement-evidence.md):
+fresh-frame progression, requested backend and command acknowledgement establish different boundaries.
+
 ## Verification
 
 Report the SDK/mode and device build; reproduction and full log path; correlated error/task/operator;

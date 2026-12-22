@@ -43,16 +43,25 @@ pico-cli accessibility inventory \
   --project <project-root> --format json
 pico-cli accessibility contract init \
   --project <project-root> \
-  --package <application-id> \
   --force \
   --format json
 ```
+
+`contract init` writes the Gradle `applicationId` as `packageName` when `--package` is omitted.
+Pass `--package` to override the detected application ID, for example when the Gradle
+application module is not discoverable, or when `applicationId` is computed (concatenation or
+interpolation) or declared with multiple different values; those cases are rejected instead of
+guessing. `--force` regenerates `packageName` from the current project; it never keeps a stale
+value from the previous Contract.
 
 The Agent edits application source directly. There is no `accessibility contract apply` command.
 Rerun the two commands after changing Spatial owners.
 
 The index reads direct `setAccessibilityActions` calls, literal strings, and file-local
-`const val` strings. Computed IDs and custom source roots remain unresolved. Spatial Java
+`const val` strings. Contract `semanticId` values must be literal, unique strings: string
+templates, interpolation, and IDs assembled from variables are not evaluated. Write one literal
+ID per component, or use a capability-graph `semanticIdPrefix` for a dynamic family. Computed IDs
+and custom source roots remain unresolved. Spatial Java
 declarations block the static gate because the index cannot prove their owner/action coverage;
 migrate them to supported Kotlin source or add a Java analyzer. State-dependent replacement actions
 stay outside static action hints and must be covered by scenario runtime audit. Do not move business

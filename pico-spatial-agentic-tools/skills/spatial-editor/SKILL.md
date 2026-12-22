@@ -24,8 +24,15 @@ the target. App delegation, object count, an empty scene or loading this Skill a
 select a Run.
 Classify the whole requested deliverable before project setup or individual tool selection.
 Creating its initial empty project does not turn complete scene production into a scoped task.
+`spatial-editor-workflow` delivers an authored scene package (`.bundle`, `.scenes.json`, and
+`.handoff.md`), not a standalone runnable Spatial SDK app or APK. When a short or one-sentence
+user prompt (for example, "make a solar system") leaves scene-bundle vs runnable-app scope
+ambiguous, clarify deliverable scope before starting a scene-only Run (or state the scene-bundle
+scope upfront and route runnable Stage app delivery through `spatial-app-dev-workflow`).
 Apply the same rules to new revision Runs; continue Run-owned work through its current Handoff.
 For execution choice and direct continuation, read `references/3d-execution.md`.
+Before using or delegating Editor AIGC, check `data.region` in `pico-cli tool list --format json`.
+In `us`, never use Editor AIGC, even as a fallback. Keep ordinary Editor operations available.
 
 ## When NOT to Use
 
@@ -62,17 +69,8 @@ initialize node owns setup. `ensure_editor_ready` does not start a Run. Workflow
 versions and Editor application versions are independent; verify each against its own contract.
 
 The workflow defaults to GUI mode; use headless only when explicitly requested.
-Before starting a Run, check whether the request combines headless operation
-with particle authoring, corrections or playback review. These requirements
-conflict: particles require GUI mode and cannot be planned or selected for repair
-in a headless Run. Explain this and ask whether the user accepts GUI mode.
-Wait for their answer before starting; do not silently switch to GUI or omit
-particles. If GUI is accepted, preserve the requested content and include the
-confirmed mode change in the submitted request. If the user insists on headless,
-report that the particle task is unsupported; only an explicitly revised scope
-without particle work can proceed in headless mode.
-Resolve this mode conflict before Run startup; guidance cannot enable particle work
-in an explicitly headless Run.
+Both modes allow particle authoring and repairs. Preserve the requested mode
+and report playback or capture limitations from the bound Editor.
 
 ```bash
 pico-cli workflow start spatial-editor-workflow --input <request.json> --format json
@@ -144,9 +142,10 @@ same node execution, passing the original input, previous result and guidance.
 The node retains its Editor binding and completed work; guidance does not authorize
 caller takeover or repeating production. Wait for the final node result.
 
-Guidance does not rewrite the original Run request or replan completed nodes.
-The independent reviewer still checks the original requirements and routes any
-remaining repairs through the declared workflow.
+Guidance leaves the original Run request and plan intact. When Scene adopts
+a change to the request, its final report carries the amendment to Reviewer.
+Reviewer checks the live scene against the resulting scope and routes any repairs
+through the declared workflow.
 
 ## Ownership And Recovery
 
@@ -165,15 +164,30 @@ startup does not authorize caller takeover.
 Actually inspect every image in the current review evidence. Bounds, successful tool
 calls and package existence alone do not prove visual acceptance. Use multiple useful
 views for orientation, contact, penetration, support and scale findings.
+For formal visual review and acceptance evidence, call `get_viewport_screenshot` with
+`capture_mode="offscreen"`, explicit integer `width` and `height` (for example `1280x720`
+or `1024x1024` matching the framing aspect ratio — never tied to live GUI window size),
+and explicit camera pose/framing parameters so captures have reproducible dimensions
+without GUI selection gizmos, orientation widgets or light helper icons; preserve the
+returned raw image files unmodified without cropping, resizing or overwriting.
+Window-sized `capture_mode="viewport"` (or GUI `"auto"` window captures containing editor
+gizmos/overlays) is strictly for interactive debugging and must never be submitted as
+formal requirement-satisfaction or pass proof.
 
 Check delivery receipts for submitted guidance and verify adoption in the final
 node result and current scene evidence; report rejected or unconfirmed guidance.
-Confirm GUI was selected by default or explicitly accepted for a particle task;
-an explicitly headless Run must not include particle production or repair.
+Confirm the actual session matches the planned mode. For particle tasks, verify
+authored components and report any playback or visual checks the instance could
+not provide.
 Completion requires a passing independent reviewer and a successful packaging result.
 Return the verified project and scene, co-located `.bundle` and `.scenes.json` paths,
 and the Run's actual warnings or limitations. Preserve the exact scene identifiers
 returned by the package; do not guess them from display names. Never report skipped or
 unconfirmed authoring, saving or capture as success.
 
-For app integration, hand the completed delivery to `spatial-app-dev-workflow`.
+For runnable Spatial SDK app integration, hand the completed `.bundle`, `.scenes.json`, and
+`.handoff.md` delivery to `spatial-app-dev-workflow`, clearly stating the concrete Stage
+integration steps: copy `.bundle` and `.scenes.json` under `app/src/main/assets/`, load the
+scene in a `Stage` project using the verified `runtimeSceneKey`, explicitly start authored
+Timeline playback or runtime animation scheduling in Kotlin when Timeline entries exist, and
+verify the packaged APK with `pico-cli app bundle verify`.

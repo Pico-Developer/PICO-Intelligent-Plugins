@@ -267,12 +267,20 @@ Create a new project with the version and container frozen in the contract:
 
 ```bash
 pico-cli project create \
+  --sdk-type spatial \
   --dir <output> \
   --name <name> \
   --package <package> \
   --template <planar|volumetric|stage> \
   --sdk <discovered-version>
 ```
+
+Pass `--sdk-type spatial` whenever `<output>` is not already inside a configured Spatial project.
+`pico-cli project create` infers the SDK type only from an enclosing configured project and
+rejects unconfigured targets without an explicit `--sdk-type`; keeping `--sdk-type spatial` is
+also valid inside a directory already configured for `spatial`. A target directory prepared only
+by `pico-cli project configure` (containing PICO/Host setup files and no existing Gradle or source
+files) is valid for `project create`; stop only when existing project or source files are present.
 
 Implement only the frozen contract. Use:
 

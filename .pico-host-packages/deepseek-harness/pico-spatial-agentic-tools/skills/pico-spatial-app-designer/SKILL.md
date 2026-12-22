@@ -36,7 +36,19 @@ Use the user's task and available sources to choose design knowledge, necessary 
 
 ## Process
 
-Use the [complete design method](references/complete-design.md) to develop a complete app design or consult individual guides and examples for the task at hand. For example, when adding a small AttachmentPanel to an existing 3D scene, reuse the project's visual and interaction conventions and consult the relevant component examples while implementing the change directly. Using a reference does not require a separate Preview or design package.
+For app/scene design that materially changes concurrent load, resource residency
+or scene complexity (such as a new app/3D scene or adding 3D assets, effects, or
+runtime lights), follow [Kotlin Performance Profile](../spatial-sdk-guideline/reference/kotlin-performance-profile.md)
+within the current design Plan.
+Reuse/update `<project-root>/docs/performance/app-budget.md` (with its
+project `AGENTS.md` recovery rule when writable; with no writable app root, hand
+off complete content as unsaved without creating a scaffold), label design
+estimates separately from device evidence, and return constraints to the current
+design or development owner. Standalone icons, small/local UI tweaks (e.g., a
+single control or AttachmentPanel edit), and focused knowledge lookups skip this
+budget branch.
+
+Use the [complete design method](references/complete-design.md) to develop a complete app design or consult individual guides and examples for the task at hand. For example, when adding a small AttachmentPanel to an existing 3D scene, reuse the project's visual and interaction conventions and consult the relevant component examples while implementing the change directly. Focused knowledge lookups and small/local direct edits do not require a separate Preview or design package. A complete new or redesigned UI app follows the complete design method and [Results](#results), even when developed directly.
 
 For the Designer role in the managed Spatial App Development Workflow, follow [Managed Dev Designer](references/complete-design.md#managed-dev-designer).
 

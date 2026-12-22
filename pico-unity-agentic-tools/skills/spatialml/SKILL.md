@@ -82,17 +82,18 @@ instead of asking the user to start over.
 Run the SDK-aware CLI sequence:
 
 ```bash
-pico-cli spatialml onboard --project <unity-project> --format json
+pico-cli spatialml doctor --project <unity-project> --format json
 pico-cli spatialml setup --project <unity-project> --format json
 pico-cli spatialml doctor --project <unity-project> --format json
 ```
 
-Respect each returned status and `nextAction`:
+Follow the first doctor's `firstAction`, `handoff`, and `setupSteps`; run setup only when requested.
+`spatialml onboard` is a deprecated alias for doctor. Respect each returned status and action:
 
-- `FAILED` is blocking and returns a nonzero exit.
-- `PARTIAL` can mean project setup is incomplete or the optional pySpatialML executable is missing or
-  incompatible. Inspect the checks and capability matrix instead of treating every `PARTIAL` as the
-  same problem.
+- `FAILED` means a required project, parent-SDK, integration, or mode check is blocked. Downstream
+  checks can be `skipped` until that prerequisite is repaired.
+- `SUCCESS` can include explicit warnings when only optional pySpatialML capabilities are missing or
+  incompatible. Inspect required flags, checks, and the capability matrix.
 - Install or update pySpatialML with
   `uv tool install --upgrade --python 3.13 --system-certs 'pyspatialml-pico>=0.5.3'`. pico-cli supports version 0.5.3 or newer,
   resolves `pyspatialml` from `PATH`, and honors `PICO_CLI_PYSPATIALML` as an explicit executable
@@ -144,9 +145,13 @@ documented local pico-cli and SDK importer workflow.
   authoring commands, then import the validated package through the Unity SDK importer.
 - Do not claim model inspection or package verification succeeded when the capability matrix or
   delegated command says it is unavailable.
+- Recover from the first failing layer. Use doctor handoffs for project/SDK setup, importer results for
+  package import, and scoped Unity/OpenMR logs plus binding evidence for runtime failures. Do not
+  reinstall a working SDK to address a model, pipeline, or rendering failure.
 
 ## Completion
 
 Report the detected Unity mode, setup/doctor status, delegated capability availability, package
 importer result when relevant, and the concrete remaining action. Separate project readiness from
-model/package verification readiness.
+model/package verification readiness. Camera/VST inference and headset rendering require physical
+PICO device evidence; Editor, host, and emulator checks are preflight only.

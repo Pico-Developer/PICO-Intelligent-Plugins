@@ -102,8 +102,23 @@ registered `spatialml` skill, whether the package is the whole request or one st
    because its base package passed.
 
 8. Consume the generated `SpatialMLPipelineZooAsset` through the Unity SDK and verify representative
-   output coordinates, classes, scores, and rendering on the target device. Never parse package JSON
-   in application code to recreate operators, tensors, edges, globals, or scheduling.
+   output coordinates, classes, scores, and rendering on a physical PICO device for camera/VST or
+   headset-visible behavior. Never parse package JSON in application code to recreate operators,
+   tensors, edges, globals, or scheduling.
+
+## Recovery By Failure Layer
+
+- Project or parent-SDK failure: follow `spatialml doctor`'s structured handoff. A missing SDK routes
+  to explicit `/pico-unity-init`; an initialized project does not.
+- Importer unavailable: preserve `sourcePath`, repair only a recognized official moving SDK reference
+  through `pico-unity-package-manager`, or report `BLOCKED` for sources that require an explicit
+  target.
+- Package/model verification failure: retain the base and derived packages, fix the reported contract,
+  and rerun verification without reinstalling the SDK.
+- Runtime failure: confirm the generated asset and pipeline-load marker, then inspect Unity Editor,
+  app, and OpenMR/SpatialML logs, permissions, bindings, and execution order.
+- Rendering/alignment failure: preserve inference evidence and inspect mode-specific output, camera
+  metadata, coordinate transforms, and scene bindings.
 
 ## Boundaries
 

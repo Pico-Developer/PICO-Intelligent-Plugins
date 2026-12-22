@@ -45,7 +45,26 @@ For the full-height sidebar/page composition, retain the established recommendat
 
 ## Grouping
 
-The main [Navigation example](Examples.kt) uses an untitled first group and a titled Collections section. Its header owns the gap below search. A plain `Column` groups the first items and applies their row gap. Later titled sections keep the SDK's 16dp group top and 2dp title top insets when the section owns that spacing.
+### Simple grouping, no Section Header
+
+The [Simple grouping, no Section Header example](../../../../pico-spatial-app-designer/design/design-reference/components/SideNavigation/preview.html#grouped-example), `Navigation`, is the first example in [Examples.kt](Examples.kt). It uses two untitled groups inside `SideNavigation`. The outer column controls the 32dp group gap. Each inner column controls its 4dp row gap. Use `NavigationItemWithIcon` for its 20dp icons inside 32dp leading slots. When an accepted design includes a custom group header or separator, place it in the wrapper column and keep one shared destination ID for all items.
+
+```kotlin
+Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // First group's navigation items.
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Second group's navigation items.
+    }
+}
+```
+
+### With search and Section Header
+
+The [With search and Section Header example](Examples.kt), `WithSearchAndSectionHeader`, uses an untitled first group and a titled Collections section, with global search and shared query state. The header owns the 28dp gap below search. A plain `Column` groups the first items and applies their row gap. Later titled sections keep the SDK's 16dp group top and 2dp title top insets when the section owns that spacing.
+
+For this search example, load the delivered [ic_search.svg](../../../../pico-spatial-app-designer/design/design-reference/assets/icons/svg/interaction/ic_search.svg) and pass its Painter as `searchIcon`. `WithSearchAndSectionHeader` uses it in `SearchField.leadingContent` at 20dp with `PicoTheme.colorScheme.labelQuaternary`. The SDK's omitted leadingContent uses a different internal resource. The search icon is decorative, without its own click handler. Filtering is case-insensitive after trimming the query, and hides a titled section when none of its destinations match. Filtering does not change the caller's selected destination.
 
 If the first group has a visible title, restore it as a section and set each top inset to the accepted value. This example uses zero extra space before the group and zero top padding inside the title, keeping the other title insets.
 
@@ -59,30 +78,36 @@ SideNavigationSection(
 }
 ```
 
-For spacing-only groups, put this layout inside `SideNavigation`. The outer column controls the group gap. Each inner column controls its row gap. Use `NavigationItemWithIcon` for the 20dp icon rows shown in the spacing-only Preview. When an accepted design includes a custom group header or separator, place it in the wrapper column and keep one shared destination ID for all items.
-
-```kotlin
-Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        // First group's navigation items.
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        // Second group's navigation items.
-    }
-}
-```
-
 ## Leading icons and text insets
 
-`NavigationItemWithIcon` in [Examples.kt](Examples.kt) centers a 20dp glyph in the SDK-owned 32dp slot in the recommended composition. The standalone `FilledIconNavigation` example applies the optional `iconBackground` to a circular `Box` in `leading`. An omitted color gives a transparent slot. Restore the slot's fill separately from the row's state colors.
+`Navigation` uses a 20dp icon inside a 32dp circular background for all four items. The sample fill `#c0d1ff99` maps to native ARGB `Color(0x99C0D1FF)`. `NavigationItemWithIcon` in [Examples.kt](Examples.kt) restores this appearance directly on the Icon with `Modifier.size(32.dp).background(color, CircleShape).padding(6.dp)`. When the background is omitted, the Icon uses its accepted artwork size and the SDK's leading slot centers it, as in the search example. Restore the icon background separately from the row's state colors; it is not an SDK default.
 
-For icon rows, use `PaddingValues(8.dp)` and `Arrangement.spacedBy(4.dp)` inside the item. The leading slot and header title start at 32dp. The text starts at **24 + 8 + 32 + 4 = 68dp** from the sidebar edge. `TextOnlyNavigation` applies 16dp inside each item and the header, so all labels start at **24 + 16 = 40dp**.
+The Simple grouping Preview declares its icon background directly on each `sui-icon` with the supported Modifier attributes. `surface-color="var(--sub-denimblue-60)"` uses the sample `#c0d1ff99` token; supply a different color on the Icon when the accepted design requires it:
+
+```html
+<sui-icon slot="leading" name="ic_image_fill" size="20"
+  custom-width="32" custom-height="32" content-padding="6"
+  shape-kind="circle" surface-color="var(--sub-denimblue-60)"></sui-icon>
+```
+
+The 32dp outer bounds, circular fill and 6dp inset map to `Modifier.size(32.dp).background(Color(0x99C0D1FF), CircleShape).padding(6.dp)` on the native Icon, leaving 20dp for the artwork. `surface-color` describes a Modifier background; `tint` controls the artwork's foreground. The Preview runtime applies these attributes to the Icon surface, so this declaration needs no separate background wrapper or CSS class. See [Modifier mappings](../../../../pico-spatial-app-designer/design/design-reference/modifiers.md).
+
+For icon rows, use `PaddingValues(8.dp)` and `Arrangement.spacedBy(4.dp)` inside the item. The leading slot and header title start at 32dp. The text starts at **24 + 8 + 32 + 4 = 68dp** from the sidebar edge. `NoLeadingIconWithSecondaryNavigation` applies 16dp inside each item and the header, so all labels start at **24 + 16 = 40dp**.
+
+`NoLeadingIconWithSecondaryNavigation` includes Recent photos and Shared photos beneath Photos. Pass
+the delivered down/right arrow Painters. Its trailing Min `IconButton` has a
+transparent container and inherits the item's current foreground. The button
+toggles only the child group's visibility, announces expanded/collapsed state and
+switches its arrow and accessible label. Collapsing preserves the caller's selected
+destination. Secondary labels change only `fontWeight` to 400; typography and state
+foreground remain inherited. Parent and child lists each own their 4dp row gaps,
+and secondary labels keep the same start inset as the primary labels.
 
 Resolve Preview icon names to their delivered files using [Resource loading](../../common/resource-loading.md). Pass the loaded Painters, accepted size and color, and actual app state and search callbacks. Restore each declared leading and trailing slot. For a text-only item, omit the leading slot.
 
 ## Restoration notes and comments
 
-`ColoredNavigationItem` in [Examples.kt](Examples.kt) uses `SideNavigationItemDefaults.colors(unselectedContainerColor, unselectedContentColor, selectedContainerColor, selectedContentColor)` with named arguments. Pass the design's actual state palette and keep child Text/Icon colors inherited. Its `selected` value must match the navigation state; setting `selected` alone does not implement a custom palette. See [Text and colors](../../common/text-and-colors.md#from-design-values-to-component-calls).
+`ColorOnly` and `PrintStudio` in [Examples.kt](Examples.kt) use `SideNavigationItemDefaults.colors(unselectedContainerColor, unselectedContentColor, selectedContainerColor, selectedContentColor)` with named arguments. Pass the design's actual state palette and keep child Text/Icon colors inherited. Each item's `selected` value must match the navigation state; setting `selected` alone does not implement a custom palette. See [Text and colors](../../common/text-and-colors.md#from-design-values-to-component-calls).
 
 Native navigation does not manage selection. Selection drives the accepted page TitleBar and body together. Preserve global-search ownership. SideNavigation already owns horizontal 24dp; do not double it in the host/header. Parent item gap and item contentPadding are separate. Use the recommendations above for unspecified item/header values; explicit design values take precedence. Keep inherited header typography and colors unless explicitly overridden.
 
@@ -92,7 +117,7 @@ Preserve meaningful existing implementation comments when adapting the examples.
 
 Use the actual bound value and dispatch the accepted action. Restore every declared child, callback and visibility state, including initially hidden content. Follow the [state/action contract](../../common/state-and-actions.md) and [resource loading](../../common/resource-loading.md). Do not add interactions, fields or visual values merely because an example shows them. Report relevant missing mappings, conflicting guidance and additional SDK lookups with their resolution or remaining impact.
 
-Each studio item declares its selected and unselected colors. A monochrome Icon inherits the item foreground. A full-color Image retains its artwork.
+`PrintStudio` places its two items directly in a plain column, matching the current Preview without a Materials section title or title insets. Each studio item declares its selected and unselected colors. A monochrome Icon inherits the item foreground. A full-color Image retains its artwork.
 
 The header belongs to SideNavigation. Each item carries its selected state; item content, leading and trailing children inherit that state’s foreground. Wire navigation on the caller’s item modifier.
 
@@ -116,7 +141,18 @@ The header belongs to SideNavigation. Each item carries its selected state; item
 
 ## Style examples
 
-- **Color only** (`palette-nav`, `ColorOnlyLibrary`) uses the default item shape. Its 20dp monochrome Icons and labels inherit the active or inactive foreground. Selection changes the row fill and foreground together.
-- **Print studio** (`studio-nav`, `PrintStudio`) uses 8dp item corners and a titled first Section. Each item links to its page through `aria-controls`. The leading slot reads `../ListItem/paper-stock.svg` or `ink-swatches.svg` as a full-color Image at 32×32dp. The matching detail card reuses the same painter at 64×64dp.
+- **Style adaptation · Color only** (`palette-nav`, `ColorOnly`) uses the default item shape. Its 20dp monochrome Icons and labels inherit the active or inactive foreground. Selection changes the row fill and foreground together.
+- **Style adaptation · Print studio** (`studio-nav`, `PrintStudio`) uses 8dp item corners and an untitled item group. Each item links to its page through `aria-controls`. The leading slot reads `../ListItem/paper-stock.svg` or `ink-swatches.svg` as a full-color Image at 32×32dp. The matching detail card reuses the same painter at 64×64dp.
+
+`PrintStudio` takes the owning window's `windowWidth` in dp, corresponding to the Preview's viewport media query. At widths up to and including 740dp, it places navigation above the detail page, adds 16dp bottom padding to the navigation, and uses 16dp horizontal detail padding. Above 740dp, it uses a horizontal Row, full-height navigation and 32dp horizontal detail padding. Detail bottom padding stays 32dp in both layouts. The destination state belongs to `PrintStudio` above the layout branches, so resizing preserves the selection. Shared navigation and page helpers keep both layouts' artwork, colors and actions consistent.
+
+Read `windowWidth` from the owning window's constraints before applying its outer content insets; do not use the width remaining beside the sidebar or the headset display width. For example, in the window content root:
+
+```kotlin
+BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // Import androidx.compose.foundation.layout.BoxWithConstraints.
+    PrintStudio(inkSample, paperSample, windowWidth = maxWidth)
+}
+```
 
 Both examples have a 316dp sidebar and a 96dp header. The 24dp sidebar inset, 8dp row padding, 32dp leading slot and 4dp gap put labels at 68dp. The SDK leading and trailing boxes accept composable content and have a minimum size of 32dp. A wider thumbnail expands the slot. An explicit item radius maps to `SideNavigationItem(shape = RoundedCornerShape(...))`. Percentage polygons follow the shared GenericShape mapping.

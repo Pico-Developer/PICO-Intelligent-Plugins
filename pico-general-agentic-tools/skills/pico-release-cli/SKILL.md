@@ -37,9 +37,8 @@ pico-cli tool list --format json
 ```
 
 Find `toolId: "pico-release"`. The top-level `region`, `onPath`, and that entry's `command` are
-authoritative. In US, the managed Release CLI is unavailable: stop before running it,
-including any previously installed launcher, and do not switch regions. If the entry is absent or
-unavailable, preserve the reported compatibility action. If it is not installed, guide the user to
+authoritative. Keep the catalog-selected region for every call. If the entry is absent or
+unavailable, preserve the reported compatibility action and do not switch regions. If it is not installed, guide the user to
 run `pico-cli setup`.
 
 When the entry is `ready` and `onPath` is `true`, run its exact `command` directly. The current CN
@@ -64,7 +63,7 @@ successfully installs a replacement CLI, and `pico-cli cleanup` removes them.
 All subsequent examples use `<release-command>` for the exact catalog-selected command.
 For a PATH fallback, replace it with `pico-cli tool exec pico-release` and keep the arguments.
 Use Auth and Release in the same region. Installed regional packages have their region fixed;
-environment variables do not switch it. ROW preview links use
+environment variables do not switch it. ROW/US preview links use
 `https://developer-global.picoxr.com`, including when the API endpoint is explicitly overridden.
 Always return the CLI's complete preview URL.
 
@@ -77,20 +76,21 @@ Always return the CLI's complete preview URL.
    - On success (exit code `0`), `stdout` emits a JSON line: `{"ok":true,"data":...}`. JSON mode suppresses progress output.
    - On failure (non-zero exit code), `stderr` emits a single JSON line: `{"ok":false,"error":{"code":"...","message":"...","action":"...","details":{...}}}`.
 2. **Never Blindly Retry `WRITE_OUTCOME_UNKNOWN` (Exit Code `5`)**:
-   - `GET` requests use bounded retries on temporary network failures or HTTP `408`, `429`, or `5xx`. In ROW, reads also recognize temporary backend errors, including code `10000`.
+   - `GET` requests use bounded retries on temporary network failures or HTTP `408`, `429`, or `5xx`. In ROW/US, reads also recognize temporary backend errors, including code `10000`.
    - `POST` writes (first-time `add`, `commit`, `push`) **never auto-retry** on temporary transport or backend failures (except one retry after credential refresh on HTTP `401`).
    - When first-time `add`, `commit` or `push` returns exit code `5`, run `<release-command> --json state [app_id]` first and reconcile server state before retrying. If initial creation returned no app ID, inspect VibeLab or contact the maintainer before retrying `add`.
-   - For a known ROW application, `details.write_outcome: committed` requires the server draft to match every submitted content field, version identity, update type, and release channel. Inspect the restored draft before proceeding. Incomplete or mismatched readbacks remain `unknown` with `retryable: false`.
+   - For a known ROW/US application, `details.write_outcome: committed` requires the server draft to match every submitted content field, version identity, update type, and release channel. Inspect the restored draft before proceeding. Incomplete or mismatched readbacks remain `unknown` with `retryable: false`.
    - Initial creation may return `candidate_app_ids` as discovery hints. Never bind by name alone or interpret an empty candidate list as proof that creation failed.
    - If `push --wait` fails after submission, preserve `details.submitted: true`, `app_id`, `version_id`, `draft`, and `submission`; continue with `state --watch` instead of repeating `push`.
-3. **Private GitHub Repositories (`repo_visibility: private`) & Deploy Keys**:
-   - When `build.repo_visibility` is `private`, `add` and `commit` fetch the read-only SSH Deploy Key and return `deploy_key: { repo_url, title, public_key, settings_url }` in `data`.
+3. **Repository Visibility Policy (`repo_visibility`) & CN/ROW Deploy Keys**:
+   - **US region**: Only `public` repositories are allowed. Non-interactive `init` prefills `build.repo_visibility: "public"` (interactive `init` offers `Public` only), and `add`, `commit`, and `push` reject `build.repo_visibility: private` locally with `CONFIG_INVALID` (exit code `2`) before any authentication, upload, or backend request.
+   - **CN and ROW regions**: Both `public` and `private` repositories are supported. When `build.repo_visibility` is `private`, `add` and `commit` fetch the read-only SSH Deploy Key and return `deploy_key: { repo_url, title, public_key, settings_url }` in `data`.
    - Treat `public_key` as transient installation input: write it to a restrictive temporary file, pass that file directly to `gh repo deploy-key add`, and remove it during cleanup. Never print, attach, or relay the complete key.
-   - Before `push`, verify through GitHub's REST response that the matching fingerprint exists with `read_only === true`. Report only repository identifier, fingerprint, read-only state, and installation or reuse status.
+   - Before `push` for a CN/ROW private repository, verify through GitHub's REST response that the matching fingerprint exists with `read_only === true`. Report only repository identifier, fingerprint, read-only state, and installation or reuse status.
 4. **Web Preview & Agreement Confirmation Between `commit` and `push`**:
    - `commit` saves the cloud draft and returns `data.preview_url`.
    - Present the exact `data.preview_url` after `commit` and **before `push`** so the user can preview or edit the draft. Explicitly remind the user to check the agreement checkbox on the page before submission. Preserve every returned query parameter; never construct a fallback URL.
-   - ROW preview links include `from=cli&update_type=<0|1|2>`; keep the actual returned value.
+   - ROW/US preview links include `from=cli&update_type=<0|1|2>`; keep the actual returned value.
    - `push` submits the committed draft without re-saving it, so web preview edits are preserved.
 5. **Switching Update Types Requires User Confirmation + `--yes`**:
    - `commit` auto-routes Info Update versus Version Update. If an editable draft of the other type exists, the CLI must delete and replace that conflicting draft.
@@ -121,18 +121,18 @@ Always return the CLI's complete preview URL.
 
 ### Five Core Commands
 
-| Command                                                                                   | Git analogy              | Contract                                                                                                                                                                                                                                                                                                                                                                                                  |
-| :---------------------------------------------------------------------------------------- | :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<release-command> init [--from-app <app_id>] [--force]`                                  | `git init` / `git clone` | Create the local template and `.gitignore` entry; with `--from-app`, pull the remote editing or online version, write `app.id` and retained `uri:` asset references, and initialize local state.                                                                                                                                                                                                          |
-| `<release-command> add`                                                                   | `git add`                | Validate schema, assets, and local Git state; first release permits a missing HEAD and does not verify a remote push; return a private-repository Deploy Key; when no app ID exists, create the initial cloud draft and persist `app.id`.                                                                                                                                                                 |
-| `<release-command> commit [--app <app_id>]`                                               | `git commit`             | Update the linked cloud draft, upload changed assets with SHA-256 caching, update local state, and return `preview_url` plus the agreement notice.                                                                                                                                                                                                                                                        |
-| `<release-command> push [--wait] [--interval 10s] [--timeout 30m]`                        | `git push`               | Submit the committed draft without overwriting web preview edits; block when the draft has not been committed. With `--wait`, poll every `--interval` until a terminal build/review result.                                                                                                                                                                                                               |
-| `<release-command> state [app_id] [--watch] [--interval 10s] [--timeout 30m] [--pending]` | `git status`             | Aggregate app detail, version history, `editing_version.review_records`, `editing_version.rejection_issues`, and `next_action`. In ROW, `state` synchronizes the currently bound workspace draft/review state without inferring commit from a SHA alone. Fetch `pending_version` with `use_pending_info=true` for pending Info Update or `--pending`; `--watch` polls while in Review or BuildValidating. |
+| Command                                                                                   | Git analogy              | Contract                                                                                                                                                                                                                                                                                                                                                                                                     |
+| :---------------------------------------------------------------------------------------- | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<release-command> init [--from-app <app_id>] [--force]`                                  | `git init` / `git clone` | Create the local template and `.gitignore` entry (prefilling `build.repo_visibility: "public"` in US); with `--from-app`, pull the remote editing or online version, write `app.id` and retained `uri:` asset references, and initialize local state.                                                                                                                                                        |
+| `<release-command> add`                                                                   | `git add`                | Validate schema, assets, and local Git state; first release permits a missing HEAD and does not verify a remote push; reject `build.repo_visibility: private` in US or return a private-repository Deploy Key in CN/ROW; when no app ID exists, create the initial cloud draft and persist `app.id`.                                                                                                         |
+| `<release-command> commit [--app <app_id>]`                                               | `git commit`             | Update the linked cloud draft, upload changed assets with SHA-256 caching, update local state, and return `preview_url` plus the agreement notice.                                                                                                                                                                                                                                                           |
+| `<release-command> push [--wait] [--interval 10s] [--timeout 30m]`                        | `git push`               | Submit the committed draft without overwriting web preview edits; block when the draft has not been committed. With `--wait`, poll every `--interval` until a terminal build/review result.                                                                                                                                                                                                                  |
+| `<release-command> state [app_id] [--watch] [--interval 10s] [--timeout 30m] [--pending]` | `git status`             | Aggregate app detail, version history, `editing_version.review_records`, `editing_version.rejection_issues`, and `next_action`. In ROW/US, `state` synchronizes the currently bound workspace draft/review state without inferring commit from a SHA alone. Fetch `pending_version` with `use_pending_info=true` for pending Info Update or `--pending`; `--watch` polls while in Review or BuildValidating. |
 
 `init --from-app` restores the remote draft with `committed: false`. Run `add` and `commit`
 before `push`, even when the imported draft already contains a real commit SHA. A `state` query
 does not establish that a local `commit` succeeded. CN local validation failures avoid leaving a
-newly created empty `.vibelab/` directory; ROW failed `init` likewise leaves no new empty directory.
+newly created empty `.vibelab/` directory; ROW/US failed `init` likewise leaves no new empty directory.
 
 Draft saves automatically include CLI source and Release CLI version metadata. The CLI also
 attempts `pico-cli --version` with a two-second timeout and includes that version when available.
@@ -158,12 +158,12 @@ An unavailable `pico-cli` does not block saving; no manual metadata configuratio
 ### Configuration Schema
 
 Fill the empty metadata, version, build and asset fields in the commented YAML template emitted
-by non-interactive `init` with confirmed values. Its comments describe required fields, limits,
+by non-interactive `init` with confirmed values (US prefills `build.repo_visibility: "public"`). Its comments describe required fields, limits,
 and preset choices. Complete the required values before `add`.
 
 Application IDs in `app.id`, `--from-app`, `--app`, and positional arguments must be positive
 decimal integers. Zero, negative values, fractions, and nonnumeric values are rejected locally
-before server requests. For ROW `add`, inspect the complete validation issue list: configuration
+before server requests. For ROW/US `add`, inspect the complete validation issue list: configuration
 fields, referenced local assets, and Git commit checks are collected in one pass. Fix them together
 before retrying.
 
@@ -196,7 +196,7 @@ version:
   notes: Initial release notes # Required, trimmed 1-1000 chars
 build:
   repo_url: https://github.com/owner/repo # Required: must match https://github.com/<owner>/<repo>(.git)
-  repo_visibility: public # Required: public | private
+  repo_visibility: public # Required: public only in US (private is rejected); public | private in CN/ROW
   commit_sha: 0123456789abcdef0123456789abcdef01234567 # Optional: exactly 40 hex chars, not all zeros; falls back to local `git rev-parse HEAD` when omitted
   tech_stack: unity # Required: preset (`android_spatial` | `unity` | `ue` | `godot`) or custom string (<= 20 chars)
   ai_tool: Trae CLI # Required: preset (`Claude Code` | `Codex CLI` | `Cursor` | `GitHub Copilot` | `Trae CLI`) or custom string (<= 20 chars)
@@ -216,28 +216,28 @@ labels, custom values or multiple distinct tags fail validation. Do not rely on 
 justify generating several choices. `tags: []` above is an incomplete initialization template;
 populate it before `add` from this table:
 
-| Config key                                        | ROW display label  |
-| ------------------------------------------------- | ------------------ |
-| `vibelab_server_vibe_app_tag_utility`             | Utilities          |
-| `vibelab_server_vibe_app_tag_productivity`        | Productivity       |
-| `vibelab_server_vibe_app_tag_education`           | Education          |
-| `vibelab_server_vibe_app_tag_social_lifestyle`    | Social & lifestyle |
-| `vibelab_server_vibe_app_tag_media_entertainment` | Entertainment      |
-| `vibelab_server_vibe_app_tag_strategy`            | Strategy           |
-| `vibelab_server_vibe_app_tag_role_playing`        | Role-playing       |
-| `vibelab_server_vibe_app_tag_casual_puzzle`       | Casual & puzzle    |
-| `vibelab_server_vibe_app_tag_action_shooter`      | Action & shooter   |
-| `vibelab_server_vibe_app_tag_competitive`         | Competitive        |
-| `vibelab_server_all_apps_type_other`              | Other              |
+| Config key                                        | ROW/US display label |
+| ------------------------------------------------- | -------------------- |
+| `vibelab_server_vibe_app_tag_utility`             | Utilities            |
+| `vibelab_server_vibe_app_tag_productivity`        | Productivity         |
+| `vibelab_server_vibe_app_tag_education`           | Education            |
+| `vibelab_server_vibe_app_tag_social_lifestyle`    | Social & lifestyle   |
+| `vibelab_server_vibe_app_tag_media_entertainment` | Entertainment        |
+| `vibelab_server_vibe_app_tag_strategy`            | Strategy             |
+| `vibelab_server_vibe_app_tag_role_playing`        | Role-playing         |
+| `vibelab_server_vibe_app_tag_casual_puzzle`       | Casual & puzzle      |
+| `vibelab_server_vibe_app_tag_action_shooter`      | Action & shooter     |
+| `vibelab_server_vibe_app_tag_competitive`         | Competitive          |
+| `vibelab_server_all_apps_type_other`              | Other                |
 
-Display localized Chinese labels for CN and the table's English labels for ROW, as the selected
+Display localized Chinese labels for CN and the table's English labels for ROW/US, as the selected
 CLI's interactive `init` does; write the corresponding key to YAML. Do not show raw server keys as
 the user's category choices. Prefer the closest specific category; use Other only when no specific
 category fits. `add` warns for Other; it remains a valid key, not an automatic validation failure.
 
 Migrate older local configurations from labels to their verified corresponding keys before any
 write. CN `init --from-app` recognizes historical Chinese labels and converts them to keys.
-ROW imports retain the first valid key and fall back to `vibelab_server_all_apps_type_other`
+ROW/US imports retain the first valid key and fall back to `vibelab_server_all_apps_type_other`
 when none matches. Review this imported selection before the next write; an import fallback does
 not prove Other matches the application's content. Preserve the user's category intent and report
 unrecognized legacy values instead of inventing a mapping.
@@ -259,7 +259,7 @@ Omitting either field preserves the cloud value; an explicit empty string `""` c
 persists these fields and `init --from-app` reads them back. They are metadata-only Info Update
 inputs when version name and source SHA stay unchanged. Keep them absent unless the user requests
 or supplies them; never invent a contact address or put real credentials into reviewer notes.
-ROW does not expose these fields: do not copy CN-only keys there or claim their persistence.
+ROW/US does not expose these fields: do not copy CN-only keys there or claim their persistence.
 
 ```yaml
 version:
@@ -292,7 +292,7 @@ version:
 
 1. Initialize local configuration: `<release-command> --json init`.
 2. Edit `vibelab.yaml` and prepare assets.
-3. Run `<release-command> --json add`. Require `data.valid === true` and, on first release, `data.created_draft === true`; verify that `app.id` was written to `vibelab.yaml`. For a private repository, preserve and install the returned Deploy Key before submission.
+3. Run `<release-command> --json add`. Require `data.valid === true` and, on first release, `data.created_draft === true`; verify that `app.id` was written to `vibelab.yaml`. For a CN/ROW private repository, preserve and install the returned Deploy Key before submission (US requires `build.repo_visibility: public`).
    A first-release `add` may report the expected missing-HEAD or dirty-worktree warning; it does not
    verify that any commit exists on the GitHub remote.
 4. Explicitly stage the updated `vibelab.yaml`, confirm it is in the Git index, then commit and push
@@ -334,3 +334,10 @@ When `state` reports Draft (1), ReviewFail (3), or BuildFailed (6):
 |    `9`    | `REVIEW_REJECTED`                      | `push --wait` observed ReviewFail or BuildFailed                                                                  | Inspect sanitized `error.details.rejection_issues` and `state`, fix issues, then run `add -> commit -> push`.                        |
 |   `10`    | `WAIT_TIMEOUT`                         | Review/build is still in progress at timeout                                                                      | Resume read-only observation with `state [app_id] --watch`.                                                                          |
 |   `130`   | `USER_CANCELLED`                       | User declined confirmation                                                                                        | Stop and preserve current state.                                                                                                     |
+
+## Verification
+
+- Inspect the exit code and parsed JSON from the selected regional command.
+- After `add`, verify the durable app ID; after `commit`, preserve the exact preview URL.
+- After submission, distinguish acceptance from later build/review completion using `state`.
+- Reconcile uncertain writes with server state before another write.

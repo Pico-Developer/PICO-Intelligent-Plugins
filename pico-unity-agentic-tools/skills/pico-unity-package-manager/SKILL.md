@@ -101,6 +101,10 @@ not empty, STOP and report the exact missing tool names. Do not start the
 available prefix of a partial call chain, and do not mutate a package when the
 settle tool is absent.
 
+If only `get_unity_relay_status` is exposed or required native tools are missing,
+follow [Unity MCP relay recovery](../pico-unity-buildingblocks/references/mcp-recovery.md).
+Restore the bridge before retrying; this is not permission to edit the manifest.
+
 ## 2. Result envelope
 
 Every call returns a `PXR_MCP_Result`:

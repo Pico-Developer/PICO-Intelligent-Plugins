@@ -5,26 +5,46 @@ When a visual style is supplied, compose the main page, opened dialogs, companio
 artwork and interaction states for its role. Use the selected component's documented styling
 entry; the warm examples are explicit application choices, not new SDK defaults.
 
-## Main window: decorate the content root
+## Main window: declare background ownership
 
-Keep `sui-planar-window` as the window shell. Put the intended application background on its
-actual content root, so native restoration can apply the same decoration inside
-`DefaultWindowContainer` or `WindowContainer`. Neither native entry has a `backgroundColor` or
-root `modifier` parameter. Retain the existing glass configuration for translucent decoration.
+Before composing a new or restyled planar window, record its main-background owner, content root,
+page organizers and shell setting in the existing design record or window's `data-design-note`.
+Reuse accepted decisions for local edits and keep the same ownership across destinations.
+
+| Main background | Preview | Native restoration |
+| --- | --- | --- |
+| System glass | Default shell; transparent content root and pages. | Retain the window backing. |
+| Glass with translucent decoration | Default shell; tint, border or artwork on the actual content root. | Retain backing and map decoration to the existing `Column`, `Box` or `Row`. |
+| Opaque application root | Shell `background="transparent"`; opaque content root covering the window. | Disable primary backing with `materialbackground=0`, or `enableMaterialBackground=false` for an explicit `WindowContainer`. |
+
+The following example retains glass and decorates the existing root; its colors and sizes are
+application choices, not SDK defaults. Page padding stays inside that root, and local cards keep
+useful fills. All navigation destinations use transparent page organizers.
 
 ```html
-<sui-planar-window style="width:960px;height:640px">
+<sui-planar-window id="calendar-window" style="width:960px;height:640px"
+    data-design-note="Main background: glass with #calendar-content decoration; pages transparent; retain native backing.">
   <div id="calendar-content" style="display:flex;flex-direction:column;flex:1;min-height:0;
       background:#f7e3c4d6;border:1px solid #71463166;border-radius:32px;color:#48251b">
-    <!-- Page header and calendar content -->
+    <div id="calendar-page" style="flex:1;min-height:0;padding:32px">
+      <sui-text text="Calendar" text-style="titleLarge"></sui-text>
+      <div id="date-cell" style="padding:16px;background:#fffaf0;border-radius:16px">
+        <sui-text text="Monday · Studio visit" text-style="titleMedium"></sui-text>
+      </div>
+    </div>
+    <div id="calendar-settings" hidden style="flex:1;min-height:0;padding:32px">
+      <sui-text text="Settings" text-style="titleLarge"></sui-text>
+    </div>
   </div>
 </sui-planar-window>
 ```
 
-The root above maps to a decorated `Column`; a stack or horizontal composition can use `Box`
-or `Row`. Reuse the existing root when suitable. No particular layout or extra wrapper is
-required. Layout-only descendants stay transparent; controls and meaningful content surfaces
-keep their own fills. The content border/radius is distinct from the system window outline.
+Reuse the actual root rather than adding a styling wrapper. Neither `DefaultWindowContainer` nor
+`WindowContainer` has a `backgroundColor` or root `modifier` parameter; use the existing
+[planar window mapping](../../../spatial-design-to-app/app-reference/containers/planar.md).
+Layout-only pages stay transparent without decorative borders or shadows. A second large surface
+needs a distinct content or action purpose; preserve explicit user or accepted design requirements.
+Removing system glass alone does not remove duplicate application root/page fills.
 
 For an image background, put the delivered image on this same content surface, record its crop,
 position and opacity, and keep controls as real elements above it. Use a separate decorative
@@ -51,6 +71,10 @@ For explicit `surface-*` attributes, use the [shared Modifier rules](modifiers.m
 Show the main page and its opened secondary surface together. Check the chosen style across
 backgrounds, foreground contrast, selection, hover and disabled states. For 3D UI, include the
 panel and its surrounding scene/reference so the design direction remains coherent.
+
+Check the full window edge and affected destinations using
+[surface hierarchy](../preview-review.md#surface-hierarchy-and-content-boundaries).
+Carry the background owner, page organizers and shell setting into the existing handoff.
 
 The authored tint, alpha, border, radius and artwork belong to the application and must survive
 native restoration. Link their actual Preview node/styles in the existing handoff. Explain Web

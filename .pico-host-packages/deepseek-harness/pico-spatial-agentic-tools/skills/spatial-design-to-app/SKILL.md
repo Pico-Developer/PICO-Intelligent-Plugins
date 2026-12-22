@@ -36,6 +36,16 @@ Restore an existing design in the target project, or answer a focused SDK implem
 - Editor-authored content — use `spatial-editor`.
 - Device installation, launch or diagnosis — use `pico-emulator-usage`.
 
+## Budget constraints for restoration
+
+When restoration materially changes concurrent work, resource residency or scene
+complexity, follow [Kotlin Performance Profile](../spatial-sdk-guideline/reference/kotlin-performance-profile.md)
+within the enclosing Plan.
+Reuse/update `<project-root>/docs/performance/app-budget.md` and its
+recovery rule, return changed allocations and evidence to the implementation
+owner, and report unsaved proposals when writes are unavailable. Small/local UI
+tweaks and focused component/API lookups skip this budget branch.
+
 ## Read implementation materials
 
 For authored Previews in either Workflow, follow [Read a Preview region](references/reading-preview-regions.md). Use Preview, its generated region index, functional notes and original assets. Choose a sized region and follow its style, behavior and data entries as needed.

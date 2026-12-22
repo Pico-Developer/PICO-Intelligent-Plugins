@@ -17,7 +17,6 @@
 .specimens small{color:#485760}
 #gallery-tabs sui-tab-bar-item::part(root){color:#21483C}
 #gallery-tabs sui-tab-bar-item[selected]::part(root){background:#21483C;color:#F6F3E6}
-.gallery-tab{display:inline-flex;gap:8px;align-items:center}
 .gallery-page{background:#21483C;color:#F6F3E6;padding:20px;border-radius:16px}
 .gallery-page figure{margin:0}
 .gallery-page figcaption,.catalog-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
@@ -98,11 +97,13 @@
 <section class="destinations" id="warm-style"><h2>Style adaptation · Cyanotype exhibition</h2>
 <div class="tabbar-attachment">
   <sui-tab-bar id="gallery-tabs" for="gallery-window">
-    <sui-tab-bar-item selected value="exhibition" action="showExhibition">
-      <span class="gallery-tab" slot="main-content"><sui-icon name="ic_picture" size="20"></sui-icon><sui-text text="Exhibition"></sui-text></span>
+    <sui-tab-bar-item selected value="exhibition" action="showExhibition" semantic-label="Exhibition">
+      <sui-icon slot="main-content" name="ic_picture" size="20"></sui-icon>
+      <sui-text slot="support-content" text="Exhibition"></sui-text>
     </sui-tab-bar-item>
-    <sui-tab-bar-item value="catalogue" action="showCatalogue">
-      <span class="gallery-tab" slot="main-content"><sui-icon name="ic_document" size="20"></sui-icon><sui-text text="Catalogue"></sui-text></span>
+    <sui-tab-bar-item value="catalogue" action="showCatalogue" semantic-label="Catalogue">
+      <sui-icon slot="main-content" name="ic_document" size="20"></sui-icon>
+      <sui-text slot="support-content" text="Catalogue"></sui-text>
     </sui-tab-bar-item>
   </sui-tab-bar>
   <div id="gallery-window" class="gallery-page">

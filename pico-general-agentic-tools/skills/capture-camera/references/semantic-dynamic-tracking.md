@@ -3,7 +3,7 @@
 Use the top-level `camera` family for this recipe; `capture camera` remains compatible.
 Without recording, the same grounded semantic observation can hold a subject centrally.
 Classify the target before adding recording: camera motion during recording is
-supported on both targets. Real devices record the VST-composited user view
+supported on PICO Space Pro and PICO Emulator. Space Pro records the VST-composited user view
 through the App Function system recorder; emulators use ADB screenrecord. Real
 devices also retain moved-view screenshots and camera observation without
 recording.
@@ -11,11 +11,17 @@ recording.
 ## Recording Routing
 
 Ordinary screen recording follows the target preference by default. For an
-explicit system-recorder recording, use `pico-cli app-function record`; it calls
-the system function on any target, never falls back to ADB, and reports the ROM's
-function-not-found error when the function is not registered. Camera plans
+explicit system-recorder recording, use `pico-cli app-function record`; it requires PICO Space Pro and a ready
+ROM recorder. Both this entry and a physical split session fail if that recorder is unavailable.
+Only ordinary one-shot capture can fall back to ADB. Camera plans
 (`--camera-orbit`, `--camera-in-place`, `--text`, `--intent-json`) select their
 backend by target through `capture`.
+
+Emulator VibeLab 16:9 assets do not use the ordinary ADB path or the combined
+`capture record`: start `capture record start --aspect 16:9 --no-cursor` (Test Server
+path, PICO Emulator only), stop it with `capture record stop`, and verify the
+published file is native 2560x1440. The combined `capture record` has no `--aspect`;
+do not record the square 2560x2558 view and crop it for VibeLab.
 
 For one continuous camera trajectory on either target, use a combined command:
 

@@ -35,6 +35,13 @@ Trigger words: pick up / grab / grasp / drag / grabbable / pickup / interactable
 
 ## Dependency
 
+- If the selected Hand Grab path needs Hand enable or repair, complete
+  [orchestration B.0](../orchestration.md#full-orchestration-loop) before B.1
+  or any shared dependency/scene write. Read `agentOriginPresent` and
+  `legacyHandModels`; missing fields or a failed query stop the flow.
+  Declined or unanswered migration consent stops the whole Hand Grab flow.
+  Retain scoped `migrate_legacy=true` approval and the selected `model_source`
+  across Hand enable retries. A broker-only request needs no Hand migration.
 - XR Origin present
 - Package `com.unity.xr.interaction.toolkit` + Sample `Starter Assets` (same as
   every XRI block — the `XRInteractionManager` and the `XRGrabInteractable` type
@@ -54,13 +61,15 @@ Trigger words: pick up / grab / grasp / drag / grabbable / pickup / interactable
   `r.data.controller.installed` and `r.data.hand.installed` before calling
   `pico_xr_grab`.
 - For Hand, `installed` means both model markers AND both Hand Interactor
-  markers are present. A model-only Hand state reports `installed=false`; call
-  `pico_xr_hand(action=enable)` again and refresh `pico_xr_status` before
+  markers are present. A model-only Hand state reports `installed=false`; complete
+  B.0 before B.1, call `pico_xr_hand(action=enable)` again with retained scoped
+  approval/model_source, and refresh `pico_xr_status` before
   continuing.
 - If neither input block is installed, **STOP before calling `pico_xr_grab`** and
   ask: **"Controller Grab or Hand Grab?"** Do not silently choose an input path.
 - When the request already specifies controller or hand, enable that input block
-  first. Take a fresh `pico_xr_status` snapshot and continue only after the
+  first, completing B.0 before B.1 for a Hand path that needs enable or repair.
+  Take a fresh `pico_xr_status` snapshot and continue only after the
   selected input block reports installed.
 - An explicit request to provision only the shared interaction broker, or only
   attach `XRGrabInteractable` for later setup, may bypass this gate. In that

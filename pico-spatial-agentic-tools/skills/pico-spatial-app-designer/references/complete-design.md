@@ -186,6 +186,9 @@ For 3D content, read [3D Preview authoring](../design/design-reference/3d-previe
 
 Inherit the container type and dimensions established in Frame/Explore; do not select them again while composing Preview. Use the matching runtime shell. For Volume, use the `sui-volume` component with explicit width, height and depth in dp. Complete missing dimensions in Plan and synchronize the design record; return any necessary container-type change to the upstream decision.
 
+If the Planar design uses a TabBar, place it outside and above the `sui-planar-window` shell.
+Reserve space in the external wrapper as shown in [TabBar placement](../design/design-reference/components/TabBar/README.md#placement).
+
 Before returning Plan artifacts, run both checks for each authored Preview from this loaded Skill's
 `design/` directory. Substitute the actual project, Preview and current nonempty handoff paths;
 the scanner's `--preview`, `--handoff` and `--out` paths are project-relative. Create the project-local `.scratch/` directory for the temporary

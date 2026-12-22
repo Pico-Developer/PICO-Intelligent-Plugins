@@ -1,8 +1,8 @@
 ---
 name: pico-aps-cli
-description: Query PICO AI Generation Service credits through the regional APS CLI in CN/ROW, including available and frozen balance, credit packages, expiry and refresh time, recharge page links, and credit ledger transactions. Use for balance checks, recharge URLs, deductions, refunds, grants, freezes or request-scoped transaction history. NOT for generation or authentication — use pico-sgs-cli or pico-auth-cli. APS does not handle application-store purchases or payments.
+description: Query PICO AI Generation Service credits through the managed APS CLI in CN, including available and frozen balance, credit packages, expiry and refresh time, recharge page links, and credit ledger transactions. Use for balance checks, recharge URLs, deductions, refunds, grants, freezes, request-scoped transaction history, or reporting ROW/US unavailability without switching regions. NOT for generation or authentication — use pico-sgs-cli or pico-auth-cli. APS does not handle application-store purchases or payments.
 license: 'Apache-2.0'
-allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-aps *) Bash(pico-cli tool exec pico-aps *) Bash(pico-aps-cli-cn *) Bash(pico-aps-cli-row *) Bash(pico-cli auth *) Bash(pico-auth-cli-cn *) Bash(pico-auth-cli-row *) Bash(pico-auth-cli-us *)'
+allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-aps *) Bash(pico-cli tool exec pico-aps *) Bash(pico-aps-cli-cn *) Bash(pico-cli auth *) Bash(pico-auth-cli-cn *) Bash(pico-auth-cli-row *) Bash(pico-auth-cli-us *)'
 ---
 
 # APS CLI
@@ -35,10 +35,13 @@ pico-cli tool list --format json
 ```
 
 Find `toolId: "pico-aps"`. The top-level `region`, `onPath`, and that entry's `command` are
-authoritative. In US, the managed APS CLI is unavailable: stop before running it,
-including any previously installed launcher, and do not switch regions. If the entry is absent or
-unavailable, preserve the reported compatibility action. If it is not installed, guide the user to
+authoritative. Keep the catalog-selected region for every call. If the entry is absent or
+unavailable, preserve the reported compatibility action and do not switch regions. If it is not installed, guide the user to
 run `pico-cli setup`.
+
+In ROW and US, the managed APS CLI is unavailable. Stop before authentication or any APS business
+command, including balance, recharge, and transaction queries. Report the unavailable
+capability and preserve the selected region; do not use a CN command to bypass it.
 
 When the entry is `ready` and `onPath` is `true`, run its exact `command` directly. The current CN
 catalog returns:
@@ -118,7 +121,7 @@ credits.
 
 For `AUTH_PENDING` (APS exit `6`) or a pending Auth status, use `pico-auth-cli` to check status
 and resume the existing request in the same region: CN uses `--resume-pending` or the original
-handle; ROW uses argument-free `--resume`. Preserve the request across waiting timeouts.
+handle. Preserve the request across waiting timeouts.
 For context mismatch or superseded requests, inspect current status before continuing APS.
 Do not logout or force a new login merely to recover a pending request.
 
@@ -160,3 +163,9 @@ store is empty. Preserve backend `details.backend_code` and `details.log_id`.
 
 Never print, summarize, persist, or return AK, SK, Cookie, Authorization, request signatures, or
 credential-bearing commands. Do not ask the user to paste credentials into chat.
+
+## Verification
+
+- Inspect both the exit code and parsed JSON from the selected regional command.
+- Report only observed balances, transaction records, or the returned recharge link.
+- Preserve pagination and timestamps; do not treat a partial ledger as complete.

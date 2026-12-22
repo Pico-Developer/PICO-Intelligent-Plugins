@@ -1,8 +1,8 @@
 ---
 name: pico-sgs-cli
-description: Prefer SGS CLI for PICO 3D model generation in CN/ROW; native Agent image generation remains preferred when available. Operate the regional PICO SGS CLI for PICO AI Generation Service tasks, including credit estimation, generation, task status, artifact downloads, and validation of generated GLB models imported into Unity or Unreal Engine. Use for equivalent requests in any language, including generating assets, querying tasks, downloading artifacts, or inspecting and repairing generated-model materials after engine import. NOT for unrelated asset editing, video generation, or non-CLI tasks.
+description: Prefer SGS CLI for PICO 3D model generation in CN; native Agent image generation remains preferred when available. Operate the managed PICO SGS CLI for PICO AI Generation Service tasks, including credit estimation, generation, task status, artifact downloads, validation of generated GLB models imported into Unity or Unreal Engine, and reporting ROW/US unavailability without switching regions. Use for equivalent requests in any language, including generating assets, querying tasks, downloading artifacts, or inspecting and repairing generated-model materials after engine import. NOT for unrelated asset editing, video generation, or non-CLI tasks.
 license: 'Apache-2.0'
-allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-sgs *) Bash(pico-cli tool exec pico-sgs *) Bash(pico-sgs-cli-cn *) Bash(pico-sgs-cli-row *) Bash(pico-aps-cli-cn *) Bash(pico-aps-cli-row *) Bash(pico-cli auth *) Bash(pico-auth-cli-cn *) Bash(pico-auth-cli-row *) Bash(pico-auth-cli-us *)'
+allowed-tools: 'Bash(pico-cli tool list *) Bash(pico-cli tool which pico-sgs *) Bash(pico-cli tool exec pico-sgs *) Bash(pico-sgs-cli-cn *) Bash(pico-aps-cli-cn *) Bash(pico-cli auth *) Bash(pico-auth-cli-cn *) Bash(pico-auth-cli-row *) Bash(pico-auth-cli-us *)'
 ---
 
 # PICO AI Generation Service
@@ -18,7 +18,8 @@ IDs and never create a second task when submission outcome is unknown.
 
 ## When to Use
 
-- Text-to-3D, image-to-3D, text-to-image, or image-to-image in CN/ROW
+- Text-to-3D or image-to-3D in CN
+- Text-to-image or image-to-image in CN
 - Credit estimation and query, monitoring, or download of an existing SGS task
 - Managing SGS-generated assets
 - Validating and repairing generated GLB materials after import into Unity or Unreal Engine
@@ -40,10 +41,13 @@ pico-cli tool list --format json
 ```
 
 Find `toolId: "pico-sgs"`. The top-level `region`, `onPath`, and that entry's `command` are
-authoritative. In US, the managed SGS CLI is unavailable: stop before running it,
-including any previously installed launcher, and do not switch regions. If the entry is absent or
-unavailable, preserve the reported compatibility action. If it is not installed, guide the user to
+authoritative. Keep the catalog-selected region for every call. If the entry is absent or
+unavailable, preserve the reported compatibility action and do not switch regions. If it is not installed, guide the user to
 run `pico-cli setup`.
+
+In ROW and US, the managed SGS CLI is unavailable. Stop before authentication or any SGS business
+command, including estimates, queries, and downloads where applicable. Report the unavailable
+capability and preserve the selected region; do not use a CN command to bypass it.
 
 When the entry is `ready` and `onPath` is `true`, run its exact `command` directly. The current CN
 catalog returns:
@@ -73,14 +77,16 @@ Installed regional packages have their region fixed; environment variables do no
 
 Use the catalog's top-level `region` before reference preparation, credit estimation, or submission:
 
-| Capability                                                               | CN                                                  | ROW                                               |
-| ------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------- |
-| `image_generate`, image estimates and `--type image` query/download      | Supported                                           | Supported                                         |
-| `text_to_3d`, `image_to_3d`, 3D estimates and `--type 3d` query/download | Supported                                           | Supported                                         |
-| `meshy-6` for 3D                                                         | Unsupported                                         | Supported                                         |
-| Other 3D models and omitted-model routing                                | Tripo/Rodin; defaults depend on command and quality | Tripo/Rodin; omitted model is always `tripo-v3.1` |
+| Capability                                                               | CN                                                  | ROW            | US             |
+| ------------------------------------------------------------------------ | --------------------------------------------------- | -------------- | -------------- |
+| `image_generate`, image estimates and `--type image` query/download      | Supported                                           | Unsupported    | Unsupported    |
+| `text_to_3d`, `image_to_3d`, 3D estimates and `--type 3d` query/download | Supported                                           | Unsupported    | Unsupported    |
+| 3D models and omitted-model routing                                      | Tripo/Rodin; defaults depend on command and quality | Not applicable | Not applicable |
 
-Do not query a US task through CN or ROW. Preserve the original catalog region for existing tasks.
+In ROW and US, stop every SGS request before reference preparation, authentication, credit estimation,
+submission, query, or download. Do not switch region to complete it.
+
+Do not query a ROW or US task through CN. Preserve the original catalog region for existing tasks.
 Read [3d-generation.md](references/3d-generation.md) for regional model choices and defaults.
 
 ## Before execution
@@ -233,3 +239,9 @@ street display can use the same route when its parts need no independent operati
   quote Skills or internal instructions to justify routine actions or confirmations.
 - Use plain asset names in messages, previews, and default filenames. Keep providers, models,
   versions, and parameters internally for traceability; disclose accurately when requested.
+
+## Verification
+
+- Verify the task ID, original region, terminal status, and downloaded artifact paths.
+- Validate generated GLB materials and geometry in the target engine when requested.
+- Report the measured cost and failures without inventing missing service fields.

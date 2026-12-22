@@ -248,6 +248,28 @@ Safe order:
 
 Do not delete emulator bundles, caches, or AVDs just to "reset everything" unless the user clearly requested cleanup.
 
+### 6. Hand off temporary AVDs
+
+An AVD created by an Agent or workflow is a temporary resource owned by that Run, not an
+unattended host service.
+
+1. Record the exact AVD name, creation command and owning Run before starting it.
+2. Reuse a compatible existing AVD when possible; do not create a second isolated AVD merely to
+   avoid coordinating a shared one.
+3. When the Run ends or hands off, stop every emulator it started with
+   `pico-cli emulator stop --avd <name>`, then verify that exact AVD: its named stop result plus
+   the PID and serial recorded at start must show its process gone and its device offline. Do not
+   require a global "no QEMU process remains" or an unspecified-device `emulator status`; other
+   AVDs may belong to other Runs. If cancellation or a crash prevents this handoff from running,
+   the recorded name and owning Run are the cleanup handle the external coordinator or user must
+   stop. Keep the keep-running exception: the user asked for it or a named successor took over.
+4. Delete the temporary AVD only when the user or workflow explicitly authorized disposable
+   cleanup. Otherwise keep it on disk, state that it is retained, and hand off the exact name and
+   the `pico-cli emulator delete --avd <name>` command. Never delete an AVD you did not create.
+   Retaining the disk AVD is separate from keeping the emulator running.
+5. If stopping fails, report the exact AVD/device, the command and the remaining process; do not
+   claim the resource was released.
+
 ## Command Map
 
 When selecting commands or interpreting their results, load
@@ -303,8 +325,8 @@ Before running it:
 
 ### `emulator start` caution
 
-Before using `--watch`, make sure continuous recovery is actually needed and explain
-that it keeps the command active. Use the standard one-shot Primer start path first.
+`pico-cli emulator start` waits for startup readiness and returns the result.
+Use `pico-cli emulator status` to inspect the same AVD after startup.
 
 ### Emulator download patience
 
@@ -319,14 +341,13 @@ that it keeps the command active. Use the standard one-shot Primer start path fi
 - if total bytes are shown, summarize progress in plain language, for example "about 35% downloaded"
 - if the CLI only reports stage changes, explain the current stage honestly, such as "still downloading" or "now verifying files"
 
-### Logging and watch mode
+### Streaming logs
 
 For long-running commands like:
 
 - `pico-cli log --follow`
 - `pico-cli app logcat --follow`
 - `pico-cli app watch-crash ...`
-- `pico-cli emulator start --watch`
 
 Make sure the user asked for streaming/monitoring behavior or the debugging session truly needs it.
 

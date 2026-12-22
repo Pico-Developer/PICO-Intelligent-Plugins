@@ -42,7 +42,7 @@ The operating rhythm is:
 This skill coordinates feature work and verification. Read only the specialist
 material needed for the current stage:
 
-- `pico-spatial-app-designer` during design for shared design knowledge, Figma extraction and the flexible six-stage design method. Every delivered 2D Preview requires review, a generated region index and functional handoff, including custom regions and panels in 3D scenes. 3D appearance requires suitable images with spatial/interaction explanations and asset intent; P arranges production with A.
+- `pico-spatial-app-designer` during design for shared design knowledge, Figma extraction and the flexible six-stage design method. For a complete new or redesigned UI app, follow [Complete UI app design](references/development-procedure.md#complete-ui-app-design) before UI implementation, including direct execution. Every delivered 2D Preview requires review, a generated region index and functional handoff, including custom regions and panels in 3D scenes. 3D appearance requires suitable images with spatial/interaction explanations and asset intent; P arranges production with A.
 - `spatial-app-onboarding` after the design handoff for a missing project scaffold and its initial runnable baseline. Return to the current development request with project facts and evidence.
 - `spatial-design-to-app` during implementation to restore those design materials and read SDK layout, component, state, resource and container guidance. Read the Preview region index and use the `app-reference/` index to locate native component knowledge. Keep overall app delivery here.
 - `spatial-sdk-guideline` for Stage/WindowContainer, ECS, resources, interaction, physics, coordinates, and performance-budget API patterns.
@@ -84,6 +84,20 @@ that the delegated skill can support them.
 Direct entry into a specialist skill is valid. When its scoped work becomes part
 of full app delivery, use this skill's development guidance without repeating
 completed work. A UI-heavy request remains a valid dev request.
+
+## Apply the project budget
+
+For an increment that materially changes concurrent work, resource residency or
+scene complexity (such as a new app/3D scene, new 3D assets/VFX/lights/physics,
+or noticeably heavier concurrent UI), follow
+[Kotlin Performance Profile](../spatial-sdk-guideline/reference/kotlin-performance-profile.md)
+within the current Plan.
+Restore/update `<project-root>/docs/performance/app-budget.md` and its
+project `AGENTS.md` recovery rule before allocating new load, and report unsaved
+content explicitly. Small/local UI or logic tweaks skip this budget branch. In
+managed execution, perform only the assigned role's part and hand off budget
+paths, constraints and evidence without repeating execution selection or
+launching capture/diagnosis.
 
 ## Choose How to Execute
 
@@ -219,6 +233,7 @@ Apply this gate only before environment-dependent execution; purely static code 
 2. Otherwise activate `pico-env-doctor` before running any `pico-cli` command or querying `pico-dev-knowledge` MCP. Continue only after a healthy result; if it reports a blocker, stop the dependent execution and report that blocker.
    Do not treat a top-level `FAILED` alone as proof that the app cannot build or run: read `data.checks[]` and stop only for an `error` on the path this task needs. An incomplete `project.context.doctor` is a non-blocking project-setup warning.
 3. After the gate passes, keep task-specific implementation in this skill. Hand every device/emulator operation—including target discovery, emulator install/start/stop, APK install/launch, file transfer, screenshots/recordings, and device logs—to `pico-emulator-usage`, then resume here with its evidence or blocker.
+4. If this workflow creates a temporary AVD, record its exact name and owning Run. At completion or handoff, stop it and verify it is offline unless the user explicitly asks to keep it running or a named successor has already taken it over; in that case keep it running and record who holds it. If cancellation or a crash prevents that stop, the recorded name and owning Run are the cleanup handle the external coordinator or user must stop. Retaining its disk AVD is separate from keeping it running; retain or delete it only under the `pico-emulator-usage` temporary-AVD handoff rules. Never leave a running Agent-created emulator unowned.
 
 ## Verification
 

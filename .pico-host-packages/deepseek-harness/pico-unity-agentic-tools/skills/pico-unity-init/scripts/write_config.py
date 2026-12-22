@@ -12,6 +12,34 @@ from typing import Any
 
 from environment import check_environment
 
+REQUIRED_BOOTSTRAP_PACKAGES = (
+    "com.unity.ai.assistant",
+    "com.bytedance.pico.mcp-extensions",
+    "com.bytedance.pico.xr",
+    "com.bytedance.pico.spatialadapter",
+    "com.plattar.unitygltf",
+)
+
+
+def verify_bootstrap_dependencies(project_root: Path, expected_assistant: str) -> None:
+    manifest_path = project_root / "Packages/manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    dependencies = manifest.get("dependencies") if isinstance(manifest, dict) else None
+    if not isinstance(dependencies, dict):
+        raise ValueError(f"{manifest_path} must contain a dependencies object")
+    missing = [
+        package
+        for package in REQUIRED_BOOTSTRAP_PACKAGES
+        if not isinstance(dependencies.get(package), str) or not dependencies[package].strip()
+    ]
+    if missing:
+        raise ValueError("Missing required bootstrap dependencies: " + ", ".join(missing))
+    if not expected_assistant.strip():
+        raise ValueError("Capture the expected AI Assistant version before bootstrap changes")
+    actual = dependencies["com.unity.ai.assistant"]
+    if actual != expected_assistant:
+        raise ValueError("AI Assistant dependency changed: com.unity.ai.assistant")
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
@@ -22,6 +50,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", action="append", dest="devices", required=True)
     parser.add_argument("--business-type", required=True, choices=("toB", "toC"))
     parser.add_argument("--editor-open-verified", action="store_true")
+    parser.add_argument("--expected-ai-assistant-version", required=True)
     return parser.parse_args()
 
 
@@ -70,7 +99,8 @@ def main() -> None:
         raise ValueError(
             "Unity terms and valid Editor license must be reverified before completion"
         )
-    config_path = args.project_root.resolve() / ".pico-cli" / "config.json"
+    project_root = args.project_root.resolve()
+    config_path = project_root / ".pico-cli" / "config.json"
     config = read_existing_config(config_path)
     config.pop("sdk", None)
     config.update(
@@ -84,6 +114,7 @@ def main() -> None:
             "pico_unity_init_completed": True,
         }
     )
+    verify_bootstrap_dependencies(project_root, args.expected_ai_assistant_version)
     write_atomic(config_path, config)
     print(config_path)
 

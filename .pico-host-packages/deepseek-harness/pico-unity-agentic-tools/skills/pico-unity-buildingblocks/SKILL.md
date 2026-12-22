@@ -2,7 +2,7 @@
 name: pico-unity-buildingblocks
 description: >-
   Orchestrate PICO XR building blocks through pico_xr_* MCP tools: XR Origin,
-  passthrough/VST, controllers, locomotion, spatial mesh, plane detection, hand
+  passthrough/VST, controllers, controller vibration/haptics, locomotion, spatial mesh, plane detection, hand
   tracking/XR Hands, and grab/drag. Handle tool pre-checks, dependencies, reload
   waits, enable/disable/configure/status, and scene saving.
   Own Play-to-PICO run/preview, start/stop/status, wired/wireless transport,
@@ -63,11 +63,10 @@ provider requirements below apply only to the XR building blocks.
 - The complete 12-tool `pico_xr_*` registry consists of `pico_xr_vst`,
   `pico_xr_controller`, `pico_xr_haptics`, `pico_xr_locomotion`,
   `pico_xr_spatial_mesh`, `pico_xr_plane`, `pico_xr_hand`, `pico_xr_grab`,
-  `pico_xr_package`, `pico_xr_status`, `pico_xr_origin`, and `pico_xr_play_to_pico`. This inventory
-  is not an all-tools readiness gate: an ordinary operation does not require all
-  12 tools. Step 0 computes the exact direct and transitive subset for the
-  requested call chain;
-  every member of that subset must be enabled in
+  `pico_xr_package`, `pico_xr_status`, `pico_xr_origin`, and `pico_xr_play_to_pico`.
+  This inventory is not an all-tools readiness gate: an ordinary operation does
+  not require all 12 tools. Step 0 computes the exact direct and transitive subset
+  for the requested call chain; every member of that subset must be enabled in
   `Edit > Project Settings > AI > Unity MCP`. Validate the complete registry
   only for an explicit whole-extension diagnostic. An unrelated missing tool
   must not block a narrower operation.
@@ -98,6 +97,11 @@ Eight PICO XR feature blocks exposed as MCP tools:
 | Hand         | `pico_xr_hand`         | `enable` / `disable` / `status` / `validate_mesh` / `configure_weights` |
 | Grab         | `pico_xr_grab`         | `enable` / `disable` / `status` / `make_grabbable`                      |
 | Aggregate    | `pico_xr_status`       | (no params) snapshot of all seven blocks                                |
+
+For controller vibration or named effects, follow [Controller haptics](references/blocks/haptics.md)
+and use `pico_xr_haptics` with its exact actions, not the generic `enable` / `disable` flow.
+For writes, verify the PICO-native loader and existing agent XR Origin via `pico_xr_status`
+before changing the scene. Do not create an XR Origin as part of this flow or choose when effects fire.
 
 For a standalone XR Origin request, read [XR Origin](references/blocks/xr-origin.md)
 and use `pico_xr_origin(action=ensure)`. Prepare only its XRI package/sample
@@ -181,17 +185,11 @@ delegates dependency work.
 > Unity MCP bridge may be disconnected, or part of the PICO MCP Extensions tool
 > set may not be exposed.
 >
-> Please:
->
-> 1. Confirm the **Unity Editor** is running and the project is open.
-> 2. Open **Edit > Project Settings > AI > Unity MCP** and confirm the
->    bridge status is **Running**.
-> 3. In the **Tools** list, enable the exact tools reported in `<missing_tools>`
->    for the current operation. Unrelated tools do not need to be enabled.
-> 4. Refresh tool discovery. Restart the AI client only if its Host requires a
->    restart for the restored tools to become visible.
->
-> After discovery succeeds, resume the original request with the restored tool set.
+> Follow [Unity MCP relay recovery](references/mcp-recovery.md): check the
+> intended project with `pico-cli unity doctor`, verify Unity 6+ and AI Assistant
+> installation, enable the missing tools, reconnect only this Unity MCP server
+> through the Host's supported action, and rediscover the required native tools.
+> Resume the original request when the exact required tool set is available.
 
 ## 3. Dependency matrix
 
@@ -213,6 +211,11 @@ Implementation note: the `pico_xr_*` MCP tools themselves contain an
 missing — but you should still resolve it explicitly so the user sees what
 happened, and so the agent can detect "Starter Assets sample missing" before
 the C# layer logs an error.
+
+Hand dependencies, including shared XRI and Starter Assets, require the B.0
+read-only migration preflight before B.1 whenever the call chain includes Hand
+enable or selected Hand Grab. `migrate_legacy=true` is scoped developer approval,
+retained with `model_source` across retries; it does not authorize global weights.
 
 ### 3.1 XR runtime provider (PICO-native vs PICO OpenXR) — user prerequisite
 
@@ -267,6 +270,7 @@ For ANY request "enable / configure / disable / query block B":
 ```
 A. Snapshot         — call pico_xr_status(); if not ok, STOP.
 B. Resolve deps     — for ENABLE/CONFIGURE only (skip for DISABLE/STATUS):
+                      B.0 Hand consent preflight, including selected Hand Grab
                       B.1 XR Origin (XRI package + Starter Assets sample)
                       B.2 Block-specific extras (e.g. Spatial Mesh needs VST)
 C. Perform action   — call pico_xr_<block>(action=<verb>, ...params)
@@ -278,21 +282,29 @@ E. Save scene       — host Save Scene tool (skip for status-only / no-change f
 [`references/orchestration.md`](references/orchestration.md).** Read it before
 performing any block action or when a domain reload occurs.
 
+For Hand enable or a selected Hand Grab path, B.0 must finish before B.1 or
+any dependency/scene write. Reuse the snapshot's `agentOriginPresent` and
+`legacyHandModels` fields; missing fields or query errors stop the flow.
+Declined or unanswered migration consent stops the whole Hand flow. Retain
+scoped `migrate_legacy=true` approval and the selected `model_source` on every
+enable/reload retry. Hand `validate_mesh` / `configure_weights` skip dependency
+resolution; migration, PICO mesh selection, and global weights have independent consent.
+
 ### 4.1 Reload boundary (authoritative)
 
 Choose whether to settle from the MCP result, not merely from whether the
 requested action mutates state:
 
-| Result                                                                                                                                                          | Settle before the next MCP call?                    |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Package `add` / `update` / `import_sample` succeeds                                                                                                             | **Yes**                                             |
-| Package `remove` succeeds with `data.changed=true`                                                                                                              | **Yes**                                             |
-| Package `remove` succeeds with `data.changed=false`                                                                                                             | **No** — it was not installed; no change was made   |
-| Spatial Mesh / Plane / Hand `enable` returns `status=skipped`, `data.recompiling=true`, and names one of the six documented package/import/template transitions | **Yes**, once per distinct transition               |
-| The same first-enable transition repeats after its one settle/retry                                                                                             | **No** — stop and report no progress                |
-| VST / Controller / Locomotion / Grab `enable` / `configure` / `disable`                                                                                         | **No**                                              |
-| Any feature mutation returns a normal `status=ok` without a recompile transition                                                                                | **No** — continue directly to internal verification |
-| `status`, package `list` / `info` / `list_samples`, or `status=already_present`                                                                                 | **No**                                              |
+| Result                                                                                                                                                                             | Settle before the next MCP call?                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Package `add` / `update` / `import_sample` succeeds                                                                                                                                | **Yes**                                             |
+| Package `remove` succeeds with `data.changed=true`                                                                                                                                 | **Yes**                                             |
+| Package `remove` succeeds with `data.changed=false`                                                                                                                                | **No** — it was not installed; no change was made   |
+| Spatial Mesh / Plane / Hand `enable` returns `status=skipped`, `data.recompiling=true`, and an allowlisted `data.transition` (or a legacy response names it in `detail`/`warning`) | **Yes**, once per distinct transition               |
+| The same first-enable transition repeats after its one settle/retry                                                                                                                | **No** — stop and report no progress                |
+| VST / Controller / Locomotion / Grab `enable` / `configure` / `disable`                                                                                                            | **No**                                              |
+| Any feature mutation returns a normal `status=ok` without a recompile transition                                                                                                   | **No** — continue directly to internal verification |
+| `status`, package `list` / `info` / `list_samples`, or `status=already_present`                                                                                                    | **No**                                              |
 
 The six allowed first-enable transitions are
 `spatial_mesh:SpatialMeshManager`, `plane:PlaneDetectionManager`,
@@ -353,23 +365,27 @@ if an authorized scene edit actually occurred.
     the warning, and ask the developer whether to migrate. Only after explicit
     approval may you retry with
     `pico_xr_hand(action=enable, migrate_legacy=true)`.
+    Normal orchestration obtains this consent in B.0 before shared XR Origin
+    dependencies; preserve the scoped approval and model_source on every retry.
   - **Transitional first-enable recompile** — only
     `pico_xr_spatial_mesh(action=enable)`, `pico_xr_plane(action=enable)`, or
-    `pico_xr_hand(action=enable)`, when `data.recompiling == true` and
-    `detail`/`warning` identifies a documented driver/sample import. Track the
-    transition by block plus imported driver/sample and run ONE bounded
-    post-write settle loop before retrying the SAME action. Each distinct
-    transition may advance once; the same transition repeating means no progress
-    and must stop. Hand enable may expose up to three distinct dependency stages
+    `pico_xr_hand(action=enable)`, when `data.recompiling == true` and the
+    transition key is allowlisted for the called tool. Treat a non-empty
+    `data.transition` as authoritative: do not require `detail`/`warning` to
+    repeat the imported item, and never replace an unknown structured key by
+    parsing text. Only when `data.transition` is absent, derive the key from the
+    called tool plus the exact imported package/sample/template named in
+    `detail`/`warning`, not from `summary`. Run ONE bounded post-write settle loop
+    before retrying the SAME action. Each distinct transition may advance once;
+    the same transition repeating means no progress and must stop. Hand enable
+    may expose up to three distinct dependency stages
     on either runtime (`com.unity.xr.hands`, then `HandVisualizer`, then
     `Hands Interaction Demo`) plus the `hand:PicoHandAdapterTemplates` stage when
     `model_source=pico_mesh` copies the adapter templates. The
     only valid transition keys are `spatial_mesh:SpatialMeshManager`,
     `plane:PlaneDetectionManager`, `hand:com.unity.xr.hands`,
     `hand:HandVisualizer`, `hand:Hands Interaction Demo`, and
-    `hand:PicoHandAdapterTemplates`; derive the key from the called
-    tool plus the exact imported package/sample/template named in `detail`/`warning`, not
-    from `summary`.
+    `hand:PicoHandAdapterTemplates`.
   - **Transitional dependency resolution** — only a package/sample dependency
     step within the current, already-authorized `enable` / `configure` flow.
     Follow the pico-unity-package-manager §4.1-§4.3 fallback, including its

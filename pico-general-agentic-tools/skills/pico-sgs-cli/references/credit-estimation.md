@@ -5,8 +5,10 @@ estimate.
 
 ## Choose the generation
 
-Use exactly one generation supported by the selected catalog region. CN/ROW support all three
+Use exactly one generation supported by the selected catalog region. CN supports all three
 rows below.
+ROW and US do not provide the managed SGS CLI. Stop all ROW and US estimates before authentication or
+upload; preserve the selected region and report the unavailable capability.
 
 | Intended task                   | Generation       |
 | ------------------------------- | ---------------- |
@@ -28,7 +30,7 @@ Start with:
 
 Add only model and billing-related options explicitly supplied or requested by the user.
 
-For CN/ROW `text_to_3d` and `image_to_3d`, supported estimation options are:
+For CN `text_to_3d` and `image_to_3d`, supported estimation options are:
 
 | Option                       | Accepted values                                                                                                           |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -38,9 +40,8 @@ For CN/ROW `text_to_3d` and `image_to_3d`, supported estimation options are:
 | `--texture-quality`          | `standard` or `high`                                                                                                      |
 | `--target-polycount`         | Positive decimal int32 from `1` through `2147483647`                                                                      |
 
-ROW additionally accepts `--model meshy-6`; omitted 3D model means `tripo-v3.1`. CN uses
-its command/quality defaults from [3d-generation.md](3d-generation.md). Estimate with the same
-region, model and billing options planned for generation; do not compare mismatched defaults.
+CN uses its command/quality defaults from [3d-generation.md](3d-generation.md). Estimate with the
+same region, model and billing options planned for generation; do not compare mismatched defaults.
 
 For `image_generate`, supported estimation options are:
 

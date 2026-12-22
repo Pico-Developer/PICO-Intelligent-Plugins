@@ -3,8 +3,9 @@
 - Verify before fixing; re-verify after each fix.
 - Discover the installed command surface before using doctor-style commands.
 - Strongly recommend updating `pico-cli` within the current channel before `setup` or `plugin update` when it is outdated. Preserve explicit pins and deferred updates; continue supported work without upgrading the business SDK.
-- Treat embedded plugin-doctor findings as diagnostic guidance while accounting
-  for root doctor's conditional catalog-cache effects. Execute the
+- Treat embedded plugin-doctor findings as diagnostic guidance for the local installation. Use
+  `--refresh-plugin-catalog` for an explicit refresh from the configured source. Internal test
+  and beta builds with an embedded catalog can refresh from their bundled ZIP offline. Execute the
   finding-specific setup, project configure, or plugin update command explicitly,
   then rerun doctor once.
 - For a Spatial SDK project task, confirm the PICO development knowledge line

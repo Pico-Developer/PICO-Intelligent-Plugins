@@ -1,8 +1,9 @@
 # App Function Command Reference
 
+Physical recording supports PICO Space Pro only. Ordinary emulator recording uses ADB.
+
 All commands accept `-d, --device <id>` and `--format <plain|json>`. Prefer `--format json` when
-the result is parsed, compared, or reported. With multiple online devices, writes require an
-explicit `--device` or configured target.
+the result is parsed, compared, or reported.
 
 ## Commands
 
@@ -29,16 +30,29 @@ Each entry in `results[]` carries `functionId`, `packageName`, `accepted`, `code
 
 `pico-cli capture` is the default entry and selects the App Function or ADB route internally.
 `pico-cli app-function screenshot` / `app-function record` are the explicit App Function atomic
-commands; they call the system function on a real device and never fall back to ADB.
-App Function is currently not supported on the emulator:
+commands; they call the system function on any target and never fall back to ADB. The App Function
+registry never wraps ADB `screencap` or `screenrecord`:
 
-| Command                                                    | Real device                                                | Emulator                 |
-| ---------------------------------------------------------- | ---------------------------------------------------------- | ------------------------ |
-| `pico-cli capture screenshot --out shot.jpeg`              | App Function JPEG; default output is `.jpeg`               | standard `screencap` PNG |
-| `pico-cli capture screenshot --out shot.png`               | spatial `screencap --spatial` PNG                          | standard `screencap` PNG |
-| `pico-cli capture record -t <seconds> --out recording.mp4` | App Function start/stop first; `adb screenrecord` fallback | standard `screenrecord`  |
-| `pico-cli app-function screenshot --out shot.jpeg`         | system screenshot App Function                             | Unsupported              |
-| `pico-cli app-function record -t <seconds> --out rec.mp4`  | system screen-recording App Function                       | Unsupported              |
+| Command                                                               | Real device                                              | Emulator                                              |
+| --------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------- |
+| `pico-cli capture screenshot --out <path>`                            | App Function native JPEG; `.jpeg`/omit `--out`           | standard `screencap` native PNG; `.png`/omit          |
+| `pico-cli capture screenshot --spatial --size 1920x1080 --out <path>` | spatial `screencap --spatial` native PNG; `.png`/omit    | spatial `screencap --spatial` native PNG; `.png`/omit |
+| `pico-cli capture record -t <seconds> --out <path>`                   | App Function start/stop                                  | standard `screenrecord`                               |
+| `pico-cli app-function screenshot --out <path>`                       | system screenshot App Function native JPEG; `.jpeg`/omit | system screenshot App Function (or code 1003)         |
+| `pico-cli app-function record -t <seconds> --out <path>`              | system screen-recording App Function                     | system screen-recording App Function (or code 1003)   |
+
+Capture never converts or renames image formats. The target, not the output suffix, selects the
+route, and the output path must match the native product: real-device current-view capture uses
+`.jpeg`/`.jpg` or omits `--out`; emulator and explicit spatial capture use `.png` or omit `--out`.
+A mismatched path is rejected before capture and never routed to another transport. An eligible
+App Function screenshot call failure falls back only to the spatial ADB PNG; an artifact-stage
+failure is reported with the retained `devicePath`, and recording failures are not switched to ADB.
+If another format is needed, the user or calling Agent decides whether to convert the native
+artifact outside pico-cli.
+
+The recording App Function does not declare a duration parameter or readiness query. The CLI waits
+for the ROM's fresh hidden active MP4 before starting the requested-duration clock, then sends stop.
+It does not count time from asynchronous start acceptance.
 
 ## Function IDs Behind Each Command
 
@@ -75,10 +89,20 @@ pico-cli adb shell cmd power wakeup --device <device-id>
 pico-cli adb shell cmd power sleep --device <device-id>
 ```
 
-Verify the result with `dumpsys power` (`mWakefulness`) and `dumpsys display` (`mDisplayState`).
-`system screen-timeout off` only disables future auto screen-off; it cannot wake
-an already-off display. `capture` wakes a real device before capture and fails with
-`DISPLAY_WAKE_TIMEOUT` if the display does not turn on.
+Use the no-delay wake form; `cmd power wakeup 0` can fail on root ADB with
+`Calling uid 0 is not an android package`. Verify the result with `dumpsys power`
+(`mWakefulness`) and `dumpsys display` (`mDisplayState`).
+
+`system screen-timeout off` behavior depends on the registered function:
+
+- `timeout_level`: writes -1 and wakes an asleep headset; an already-on headset is left alone.
+  Re-run it after any screen-on because it does not cancel a queued ROM auto-off task.
+- `status` only: disables future auto screen-off but cannot wake an already-off display. Use the
+  ADB wake passthrough instead, and treat the effective timeout as unverified.
+
+`capture` wakes a real device before capture and fails with `DISPLAY_WAKE_TIMEOUT` if the display
+does not turn on; `DISPLAY_WAKE_STATE_UNKNOWN` means `dumpsys power` did not report `mWakefulness`
+and no wake was sent. Restore the saved per-serial timeout level after the run, not the default 60.
 
 ## Battery Recommendation
 
@@ -93,26 +117,6 @@ an already-off display. `capture` wakes a real device before capture and fails w
 The recommendation is advisory. The Agent applies it with
 `app-function system power-saving on/off`, so the user keeps control and sees the warning.
 
-## Explicit Initialization of an Absent Policy
-
-When `system status` reports `screenOff.picoPolicy.rawValue` as an empty string, recording
-cannot save and restore that absent policy. It returns
-`APP_FUNCTION_SCREEN_TIMEOUT_POLICY_UNAVAILABLE` before starting or changing the policy.
-
-If the registered `set_screen_timeout` function declares `timeout_level`, the user may explicitly
-choose 10, 30, 60, or 300 seconds and initialize it with:
-
-```bash
-pico-cli app-function system screen-timeout on --timeout-level <chosen-seconds> --device <id>
-pico-cli app-function system status --device <id> --format json
-```
-
-Require readback of the selected PICO seconds before retrying recording. Retain that new value as
-the session baseline. This is a deliberate configuration choice; Android timeout values do not
-select it, and the command does not restore the original absent property. `on` without an explicit
-level, `off`, a failed read, or an invalid non-empty property cannot initialize it. A status-only
-ROM remains on its existing parameter protocol and does not use this initialization path.
-
 ## Return Codes
 
 | Code            | Meaning                                     |
@@ -126,6 +130,3 @@ ROM remains on its existing parameter protocol and does not use this initializat
 | 1001            | Business precondition failed                |
 
 A call is successful only when `accepted: true`. The CLI applies the success plus allowed-code rule.
-
-For original PICO screen-policy preservation and exact restoration, follow the
-[Real-Device Session Workflow](../SKILL.md#real-device-session-workflow).

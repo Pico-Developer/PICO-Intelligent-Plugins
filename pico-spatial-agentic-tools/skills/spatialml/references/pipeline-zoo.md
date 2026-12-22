@@ -4,6 +4,16 @@ Read this reference whenever a SpatialML request involves discovering, selecting
 adapting, importing, loading, or verifying a Pipeline Zoo package. This is a sub-workflow of the
 registered `spatialml` skill, whether the package is the whole request or one step in app creation.
 
+## Contents
+
+- [Native OpenXR package requests](#native-openxr-package-requests)
+- [Kotlin workflow](#kotlin-workflow)
+- [Recovery By Failure Layer](#recovery-by-failure-layer)
+- [SDK Package Loader Is Mandatory](#sdk-package-loader-is-mandatory)
+- [Reconcile the Kotlin loader contract](#reconcile-the-kotlin-loader-contract)
+- [Reuse the protected face detection sample](#reuse-the-protected-face-detection-sample)
+- [Greenfield Authoring Boundary](#greenfield-authoring-boundary)
+
 ## Native OpenXR package requests
 
 Preserve the existing Native project. Check `pico-cli spatialml onboard --help`,
@@ -29,7 +39,8 @@ evidence or blocker without declaring the Native capability absent.
      use `spatial-app-dev-workflow` for delivery and `spatial-app-onboarding` for a missing
      scaffold. Return here for the package task; a package-only request does not start an app workflow.
 
-2. Run explicit SpatialML setup:
+2. Follow the parent skill's `spatialml doctor` result. Run setup only when it requests the
+   integration step, then rerun doctor:
 
    ```bash
    pico-cli spatialml setup --project <project-path>
@@ -85,8 +96,10 @@ evidence or blocker without declaring the Native capability absent.
    The install command installs the unmodified repository package; it does not accept a local derived
    package. Keep the base as a known-good comparison and do not overwrite the source repository.
 
-6. **Produce an explicit old-vs-new tensor contract comparison as a mandatory deliverable.**
-   Before changing any code, table every contract field for the original model and the replacement:
+6. **When replacing a model, produce an explicit old-vs-new tensor contract comparison as a mandatory deliverable.**
+   Before changing any code for that replacement, table every contract field for the original model
+   and the replacement. For an unchanged package, verify its existing contract without inventing a
+   replacement comparison:
 
    | Field                       | Original (base package model) | Replacement | Impact |
    | --------------------------- | ----------------------------- | ----------- | ------ |
@@ -142,11 +155,24 @@ evidence or blocker without declaring the Native capability absent.
    the base package proves a derived package.
 
 9. Run representative input and verify output coordinates, classes, scores, and rendering on the
-   target SDK or device.
+   target SDK. Camera/VST and headset-rendered behavior require a physical PICO device.
+
+## Recovery By Failure Layer
+
+- Project, parent-SDK, or SpatialML integration failure: return to `spatialml doctor`, follow its
+  `firstAction`/`handoff`, then rerun doctor.
+- Search or download failure: retain the query and catalog metadata, distinguish transport failure
+  from an empty or truncated result, and retry only that operation.
+- Package validation or model-contract failure: preserve the base and derived copies, repair the
+  reported package/model issue, then rerun verification. Do not reinstall the SDK.
+- Kotlin load/runtime failure: confirm the exact assets path and package-load marker, then inspect
+  scoped app and OpenMR/SpatialML logs, permissions, tensor bindings, and execution order.
+- Rendering/alignment failure: keep inference evidence separate and inspect coordinate conventions,
+  capture metadata, transforms, and the Spatial output path.
 
 ### Before claiming completion
 
-Before marking the task as complete, present the tensor contract comparison table from step 6 as a
+When a model was replaced, present the tensor contract comparison table from step 6 as a
 visible deliverable in the final summary. The comparison must be explicit — no vague
 "compatible/same format" claims, no omitted rows. If any row could not be populated with a concrete
 value, state why and whether the gap blocks correctness. Every preprocessing, post-processing,
@@ -166,9 +192,46 @@ This rule applies to unchanged and derived packages. Send the complete derived p
 the Kotlin SDK's loader so its compatibility checks, tensor binding, and package semantics remain
 authoritative.
 
+## Reconcile the Kotlin loader contract
+
+Retrieve pipeline-packages and use-pipeline-packages for the resolved Kotlin SDK before adaptation.
+For the reviewed 6.2.8 loader, distinguish three independent contracts:
+
+- Package `schema_version` is `"2"` and `runtime.supported_modes` includes `spatial`.
+- Optional pipeline `metadata.version` is `1`; this does not make it a v1 package.
+- Model metadata belongs to each inference operator, not manifest-level `model` or `models`.
+
+Reconcile the whole schema and operator support rather than editing version strings. Keep paths
+relative to the package root. Inspect merged APK assets when Gradle shares model files across modules.
+The loader creates objects and shared globals; it does not schedule pipelines. Preserve its
+`submitBindings`, pipeline IDs and producer/consumer dependencies when submitting work.
+
+Use the loader for every delivered package. If it cannot represent a required operator or camera
+initialization, retain a verified Kotlin sample-library graph rather than omit required work or
+reconstruct package JSON in app code. Mark package loading inapplicable for that integration; do not
+claim a sample library is a validated Pipeline Zoo package.
+
+## Reuse the protected face detection sample
+
+Use [FaceMediaPipePipelineApp](https://github.com/Pico-Developer/PICO-Spatial-SDK-Sample-SpatialML/tree/main/FaceMediaPipePipelineApp)
+for protected portal output, not Full Space face-mesh readback. Match its revision to the resolved SDK.
+The current sample sets up the `gltf/frame.gltf` scene with `newSceneFromGLTF` and passes it to
+`loadPipelinePackageFromAssets` as the external global `frame_gltf`. Do not assume the package's
+`is_gltf` and `asset` fields cause the loader to materialize the scene. Obtain `frame_pose` from the
+loaded bundle and apply it with `SceneGraphProperty.CameraAnchor.Follow` in the app-owned frame pipeline.
+
+Initialize the scene, then submit `detection` → `display` → frame update, preserving each loaded
+pipeline's `submitBindings`. Chain the next detection after the previous frame update so shared
+outputs are not overwritten. The current JSON uses object tensor bindings (`{"tensor": "..."}`),
+`data` for constants and `attrs` for operator arguments. Validate against the resolved authoring
+schema; don't copy older `value`, string-only bindings, or `script`/`expression` fields from stale
+examples or normalize the JSON inside the app. Treat package validation, a successful Kotlin load,
+and a visible, tracked frame on a physical headset as separate checks.
+
 ## Greenfield Authoring Boundary
 
-If no package offers a reusable topology, use pySpatialML as the authoritative authoring tool:
+If no package offers a reusable topology and the resolved loader supports all required operators,
+use pySpatialML as the authoritative authoring tool:
 
 1. Build and validate pipeline JSON with `pyspatialml pipeline ...` commands.
 2. Create the package with `pyspatialml package create`, providing explicit pipeline ids, output, and

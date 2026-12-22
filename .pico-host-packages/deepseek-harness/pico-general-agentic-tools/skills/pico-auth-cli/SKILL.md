@@ -189,7 +189,7 @@ Read `pico-cli auth userinfo --format json` first. When CN `user_info.uid` or RO
 is present, return only the requested cached fields as personal data. Cached information does not prove that the login is
 currently valid. Installing or refreshing tooling does not populate missing cached UID.
 
-If CN `user_info` is `null` or `uid` is absent or `null`, check `status` in the same credential-store
+If CN `user_info` is absent or `null`, or `uid` is absent or `null`, check `status` in the same credential-store
 permission context. Resume a valid pending login with its original options first. A signed-out user
 without a valid pending flow needs login; storage or platform unavailability needs diagnosis.
 Re-read `userinfo` after login or resume and skip recovery when UID is now present. Do not refresh
@@ -275,7 +275,7 @@ the signed-out branch below. Do not create another request simply because `authe
 - For pending split login, preserve the same flow across handoff and interruption: CN uses
   `--resume-pending` or the original handle; ROW/US use argument-free `--resume`.
 - Share only sanitized authentication diagnostics and the returned login link; return cached personal fields only when requested and do not expose codes or credentials.
-- For a UID lookup, inspect CN `user_info.uid` or ROW/US `identity.uid` rather than treating refresh success as completion. After an explicitly requested logout check, verify `authenticated: false`; CN returns `user_info: null`, while ROW/US userinfo exits `3` with `NOT_LOGGED_IN`.
+- For a UID lookup, inspect CN `user_info.uid` or ROW/US `identity.uid` rather than treating refresh success as completion. After an explicitly requested logout check, verify `authenticated: false`; CN omits `user_info` when no profile is cached, while ROW/US userinfo exits `3` with `NOT_LOGGED_IN`.
 
 ## Protect credentials
 

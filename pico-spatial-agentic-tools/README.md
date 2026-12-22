@@ -51,10 +51,11 @@ before setup or diagnostic work begins. Generated commands should use the canoni
 `claude-code` value. Other Host identifiers use the table values; in particular,
 `trae` is not an alias for `traecli`.
 
-Install `pico-cli`:
+Install the public CLI. If your network blocks npmjs, replace the registry URL with
+an approved mirror that serves the package and its dependencies.
 
 ```bash
-npm install -g @picoxr/pico-cli
+npm install -g @picoxr/pico-cli --registry=https://registry.npmjs.org/
 ```
 
 Verify the commands you need are on `PATH`:
@@ -82,8 +83,8 @@ this plugin.
 ```bash
 pico-cli setup
 
-# Non-interactive: one or more --agent-tool values from the prerequisites table above. The list is
-# the complete set of hosts for this user; a host configured earlier and omitted is removed.
+# Pass one or more --agent-tool values from the prerequisites table above.
+# Setup keeps other configured hosts. Add --prune-hosts to remove their global plugins.
 # Select your region: cn, row, or us. It is required on first non-interactive setup.
 pico-cli setup --agent-tool claude-code --region cn --yes
 pico-cli setup --agent-tool claude-code codex --region cn --yes
@@ -154,9 +155,10 @@ Hosts or switch a project's platform; use `pico-cli project configure` for that.
 Some advertised routes cross into capabilities owned by another plugin or MCP server. They are not
 bundled or provisioned by `pico-spatial-agentic-tools`:
 
-| Route                    | External prerequisite                                     | Behavior when absent                                                                                                                                                                      |
-| ------------------------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any Unity SpatialML task | **PICO Unity Agentic Tools** (`pico-unity-agentic-tools`) | Report `BLOCKED`; continue `pico-project-setup` for the intended Unity project, then read its returned continuation in the same session. Verify native Unity tools before dependent work. |
+| Route                                           | External prerequisite                                                                              | Behavior when absent                                                                                                                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any Unity SpatialML task                        | **PICO Unity Agentic Tools** (`pico-unity-agentic-tools`)                                          | Report `BLOCKED`; continue `pico-project-setup` for the intended Unity project, then read its returned continuation in the same session. Verify native Unity tools before dependent work. |
+| VibeLab publication from Spatial Quality Review | **PICO General Agentic Tools** (`pico-general-agentic-tools`), which provides `release-to-vibelab` | Report the publication handoff as blocked and keep the review result. Use the user-level `pico-cli setup` flow above and verify Skill discovery in the current Host before resuming.      |
 
 The Spatial plugin does not own Unity implementation, setup, package management, importer, or runtime
 guidance. Hand the complete Unity request to the Unity plugin's `spatialml` skill.
@@ -208,7 +210,7 @@ Distributable assets live under `skills/` (each host's `plugin.json` points to t
 - `skills/spatial-sdk-update/`: PICO Spatial SDK version update/migration assistant (with risk notes and constraints).
 - `skills/spatial-editor/`: Editor authoring guidance that discovers `spatial-editor-workflow` and follows its active node contracts.
 - `skills/spatial-bundle-scene-reader/`: On-demand reading of an existing Editor handoff. Covers manifest field inventory, scoped name lookup, bounded subtree extraction, mapping a manifest path to level-by-level runtime traversal, and the manifest's known gaps (empty `components`, runtime-unstable `entityId`, non-key `path`).
-- `skills/spatial-sdk-scene-builder/`: Kotlin/Spatial SDK Entity scene implementation and repair skill for code-owned hierarchy, asset loading, transforms, bounds-aware placement, SpatialView/WindowContainer clipping, and runtime validation. Explicit offline transform plans remain supported as intermediate artifacts; editor-authored scene or asset content stays with `spatial-editor`.
+- `skills/spatial-sdk-scene-builder/`: Kotlin/Spatial SDK Entity scene implementation and repair skill for code-owned hierarchy, asset loading, transforms, bounds-aware placement, SpatialView/WindowContainer clipping, and runtime validation. An explicit planning request can end with coordinates or a window-relative rule. Editor-authored scene or asset content stays with `spatial-editor`.
 - `skills/scene-inspector/`: Live EC snapshots, field events and edits, and Scene Export through PICO CLI.
 - general’s `pico-env-doctor`: Verify-first environment workflow for tasks that execute `pico-cli`, query MCP, install/update plugin hosts, or start emulator/device workflows. It checks whether `pico-cli` is installed/current, discovers supported setup/plugin/MCP commands before doctor-style checks, allows short-term session reuse of healthy results, and requires explicit authorization before running repair commands.
 - general’s `pico-cli-device-target`: Reusable target-classification gate that distinguishes real PICO hardware from an emulator before device-specific workflows.
@@ -242,13 +244,18 @@ When imported manually, the host loads `skills/` using the relative path in `plu
 
 ## MCP
 
-The general plugin's public `.mcp.json` starts the managed Spatial Editor gateway server through `npx`:
+The user-level general plugin owns the Spatial Editor gateway and the `pico-dev-knowledge`
+server, which serves the knowledge version selected for this project. When `pico-cli setup`
+verifies the global public installation, the Host starts the installed CLI directly with
+Node.js. The corresponding commands are `pico-cli editor bootstrap` and `pico-cli knowledge server`.
+
+For an independent installation, the portable plugin uses the following Editor fallback.
 
 ```bash
-npx -y @picoxr/pico-cli editor:bootstrap
+npx -y --registry=https://registry.npmjs.org/ @picoxr/pico-cli editor:bootstrap
 ```
 
-The `pico-dev-knowledge` server (`npx -y @picoxr/pico-cli knowledge:server`) belongs to the general plugin `pico-general-agentic-tools`, which `pico-cli setup` installs once per user. It serves the knowledge version selected for this project.
+The Host manages the server process. Avoid adding a second registration for the same server.
 
 The gateway exposes the public `spatial-3d-generation` root Workflow for
 `backendPreference="codegen"`. Resume, status, wait and cancel use the root Run ID
@@ -262,7 +269,9 @@ Skills own native Editor operations, independent review and packaging.
 
 This platform plugin provisions no MCP servers. `pico-spatial-editor` comes from general at the user level. Designer's `figma/` reference describes extraction through an available source tool, including the external `codin-d2c-figma-to-code` server. Missing source access is reported explicitly; supplied screenshots or exports can support the task with reduced evidence. Optional D2C code review belongs to application implementation.
 
-Installing `pico-cli` is still the recommended setup path because setup/update commands and MCP server configuration expect the `pico-cli` command on `PATH`. When setup, plugin visibility, skill loading, or MCP connectivity is suspect, use the `pico-env-doctor` verify-first workflow before environment-dependent CLI or MCP work. It is not required for purely local code reading or static project analysis.
+Keep `pico-cli` on `PATH` for setup and updates. If setup, plugin visibility, skill loading,
+or MCP connectivity fails, use `pico-env-doctor` to inspect the affected capability and the
+Host's actual launcher.
 
 ## License, Security, and Privacy
 

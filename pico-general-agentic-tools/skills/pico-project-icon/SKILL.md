@@ -1,12 +1,13 @@
 ---
 name: pico-project-icon
 description: >-
-  Prepare layered application launcher artwork and generate local icon/SDF
-  resources with pico-cli project icon create across project frameworks,
-  including Spatial SDK, Unity Android exports and other Android projects.
-  Use when creating or replacing launcher icons, preparing background/foreground
-  image layers, or integrating layered icon resources. NOT for generic CLI syntax
-  or publishing media; use pico-cli or release-to-vibelab respectively.
+  Prepare launcher image layers and generate local icon/SDF resources with
+  pico-cli project icon create across Spatial SDK, Unity Android exports and
+  other Android projects. Use when integrating prepared layers, repairing icon
+  resources, or preparing artwork without an assigned project design owner.
+  NOT for Spatial launcher visual design or review covered by project design
+  guidance; follow that guidance. For generic CLI syntax use pico-cli; for
+  publishing media use release-to-vibelab.
 license: 'Apache-2.0'
 ---
 
@@ -23,7 +24,7 @@ Loading this Skill does not start a Workflow Run or configure a project platform
 
 ## When to Use
 
-- Create or replace a PICO application's launcher, Dock or app-library icon.
+- Generate or replace launcher, Dock or app-library resources from prepared artwork.
 - Prepare actual background/foreground images for a layered application icon.
 - Integrate image layers and local SDF resources with `pico-cli project icon create`.
 - Repair icon resource arrays, Manifest integration or layer composition.
@@ -42,7 +43,9 @@ Loading this Skill does not start a Workflow Run or configure a project platform
 
 ## Ownership
 
-The current application Agent may prepare and integrate the icon directly.
+Follow the project's existing design owner for launcher visual design and review;
+reuse its delivered layers here for resource generation and integration. When no
+design owner is assigned, the current application Agent may prepare artwork directly.
 Within an existing managed assignment, preserve its writers: the asset producer
 delivers ordered images and preparation evidence; the application writer owns
 resource and Manifest integration. Do not launch a competing producer or a new
@@ -106,7 +109,7 @@ halos and unwanted opaque rectangles. A painted checkerboard is not alpha
 transparency. Check square/circular previews when those crops are part of the
 requested launcher appearance.
 
-Prepare decodable PNG files before integration. The current engine copies layer
+Prepare decodable PNG files before integration. `pico-cli project icon create` copies layer
 bytes into `.png` resources, scales SDFs to a square, and merges the fallback at
 the first layer's dimensions; inconsistent canvases can misalign the result.
 This is preparation guidance, not a CLI input-size limit. Rasterize SVG or
@@ -123,13 +126,30 @@ handoff. Do not invent a Workflow receipt or new asset schema.
 Before calling the generation command, run the bundled
 [quality checker](scripts/check_icon_quality.py). Resolve the installed Skill
 directory through the Host catalog. Use Python 3.11+ with Pillow; the Skill's
-[requirements.txt](requirements.txt) records the tested version. Reuse an image
-processing environment or prepare a project-local environment within the caller's
-installation/network constraints. Missing Pillow is a prerequisite error, not a
-passed check; do not silently skip validation or install into global Python.
+[requirements.txt](requirements.txt) pins the tested dependency. Reuse a verified
+prepared interpreter with these dependencies when available: replace the uv
+prefix through `python` in the examples below with that interpreter's quoted
+absolute path. Verify its Python version and `from PIL import Image, ImageChops,
+ImageFilter` before use; an interpreter version probe alone is insufficient.
+
+Otherwise, when installation is allowed, use the resolved uv executable with
+`--with-requirements` as shown below. `--no-project` avoids modifying the
+application's Python environment; `--managed-python --python 3.11` avoids
+unverified system/Windows Store aliases. Keep the same dependency and interpreter
+selection for input and output checks. Do not install into global Python.
+
+Preserve the caller's restrictions for dependency preparation and every uv
+invocation: add `--offline` for offline work and `--no-python-downloads` when
+Python downloads are forbidden. If installation is denied, use an already
+prepared environment; do not create a venv or use `--with-requirements` to install
+packages. If the permitted interpreter or dependencies are unavailable, retain
+the concrete error, mark quality checks unexecuted, and stop generation or
+build/delivery at the affected stage. Missing Pillow is a prerequisite failure.
 
 ```bash
-python3 "<installed-pico-project-icon-skill>/scripts/check_icon_quality.py" inputs \
+uv run --no-project --managed-python --python 3.11 \
+  --with-requirements "<installed-pico-project-icon-skill>/requirements.txt" \
+  python "<installed-pico-project-icon-skill>/scripts/check_icon_quality.py" inputs \
   --image "<absolute-background.png>" \
   --image "<absolute-foreground.png>" \
   --output "<absolute-input-report.json>"
@@ -144,7 +164,8 @@ does not require transparency. `hasAlpha: yes` or RGBA encoding is insufficient.
 QuickLook thumbnails can flatten SVG transparency; use a rasterizer that
 preserves alpha and run the same preflight on its actual PNG output.
 
-`FAIL` (exit 1) stops generation until inputs are repaired. `REVIEW` (exit 2)
+`FAIL` (exit 1), `MISSING_PILLOW`, or an unexecuted input check stops generation
+until the inputs or prerequisites are repaired. `REVIEW` (exit 2)
 requires inspection and a recorded disposition, such as aligned canvas evidence
 or corrected exports. `PASS` (exit 0) completes automated checks, not visual
 design acceptance. Never infer readiness from the exit code without reading the
@@ -199,9 +220,8 @@ save/restore `JAVA_TOOL_OPTIONS` around the invocation in PowerShell. Preserve
 existing proxy, trust-store, agent and memory options. Apply the same explicit
 module, absolute image paths and result checks as the ordinary invocation.
 
-Do not pass `--method`, `--channel` or arguments after `--`. Do not bypass pico-cli
-with a direct Primer invocation or switch to AI/adaptive methods; the method is
-fixed to local. Image preparation is a separate capability choice. Local image
+Do not pass `--method`, `--channel` or arguments after `--`. Use `pico-cli project icon create` for generation; do not switch to AI/adaptive
+methods. The method is fixed to local. Image preparation is a separate capability choice. Local image
 processing does not promise that runtime provisioning is offline.
 
 The command replaces generated icon resources and updates the target module's
@@ -243,10 +263,10 @@ For the command's current Android resource integration, verify:
   `icon_3d_sdf_<index>.png` exist and decode for each input.
 - `src/main/res/values/drawables_3d.xml` contains `icon_3d_list` and
   `icon_sdf_list` with the expected count and resolvable references.
-- Layer index 0 is the first input. The engine reverses both XML arrays; check
+- Layer index 0 is the first input. The command reverses both XML arrays; check
   corresponding layer/SDF pairs and do not reverse them again by hand.
 - `src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png` exists, decodes and
-  matches the expected composite. Its resource name is engine-defined and does
+  matches the expected composite. Its resource name is command-defined and does
   not restrict the application framework.
 - The effective application Manifest references `icon.3d.list`, `icon.sdf.list`,
   `android:icon` and `android:roundIcon` through the generated arrays/fallback.
@@ -256,7 +276,9 @@ Run output quality checks with one SDF for each image in input-index order,
 independently of the reversed XML arrays:
 
 ```bash
-python3 "<installed-pico-project-icon-skill>/scripts/check_icon_quality.py" outputs \
+uv run --no-project --managed-python --python 3.11 \
+  --with-requirements "<installed-pico-project-icon-skill>/requirements.txt" \
+  python "<installed-pico-project-icon-skill>/scripts/check_icon_quality.py" outputs \
   --image "<absolute-background.png>" \
   --image "<absolute-foreground.png>" \
   --sdf "<absolute-layer-0-sdf.png>" \
@@ -272,18 +294,22 @@ normalized silhouettes fail. Different colors with the same silhouette may
 produce identical SDFs; hash equality alone is not a defect. Opaque backgrounds
 may legitimately produce solid SDFs.
 
-Coverage and compositing use conservative heuristics: the current Primer's
+Coverage and compositing use conservative heuristics: the generation command's
 1024-square fit and alpha ceiling 200, a two-pixel edge margin, and 5% material
 drift. These are review tolerances, not SDK limits or pixel-exact distance-field
 validation. Review flagged overlays/composites and each layer's visible
 contribution; record intentional differences rather than hiding warnings.
-When Primer's image/SDF encoding changes, revisit this checker and its tests.
+When the command's image/SDF encoding changes, revisit this checker and its tests.
 
 Output checks run after the command has written resources. A failed check stops
 further build/delivery and retains the candidate files and diagnostics; it does
 not promise rollback or prevent the first write. Require output `PASS`, or an
-evidenced disposition of `REVIEW`, before continuing. A CLI `SUCCESS` alone is
-insufficient. Recheck the affected outputs after repairs.
+evidenced disposition of `REVIEW`, before continuing. `pico-cli project icon create`
+generates icon resources and updates the target module's Manifest. Its `SUCCESS`
+result reports successful command completion with no reported warnings; it does
+not certify foreground alpha or visual quality. Run this Skill's input alpha
+and output quality checks separately before accepting the artwork. Recheck the
+affected outputs after repairs.
 
 For an application implementation assignment, use the verified build target
 and wrapper (`./gradlew :app:assembleDebug` on macOS, or

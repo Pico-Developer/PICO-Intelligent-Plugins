@@ -204,7 +204,10 @@ again or return `needs-input` merely because a declaration is removed.
 4. A separate AGP-default debug variant may be built for authorized capture. Never create a key or
    sign an unsigned release copy for preview. Debug APKs remain ignored local material and never
    replace the final release APK evidence. Missing device prerequisites use the owning recovery
-   contract rather than changing the release signing rule.
+   contract rather than changing the release signing rule. For US-region GitHub Releases upload
+   only, follow [stage-2-github-publication.md](stage-2-github-publication.md) to upload an already
+   signed (user-signed or debug-signed) release APK, or sign an unsigned release APK copy outside
+   Git-tracked paths before uploading.
 
 ### Build-time command requirements
 

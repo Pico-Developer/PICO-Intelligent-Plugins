@@ -8,11 +8,14 @@
 - [Task readiness and authorized repair](#task-readiness-and-authorized-repair)
 
 `pico-cli doctor` is the top-level environment summary when the installed build
-exposes it. Root doctor is diagnostic by default but not unconditionally
-read-only. When the release catalog cache is missing, stale, or incompatible,
-it may prepare the cache and add conditional `host-write`, `network`, and
-`long-running` effects. In a strictly read-only context, skip root doctor.
-Instead, inspect the nearest project-local `.pico-env.json` (or
+exposes it. Root doctor reads the local plugin catalog snapshot by default. An absent or
+expired snapshot leaves plugin update availability unknown. Run
+`pico-cli doctor --refresh-plugin-catalog` to refresh from the configured source.
+Remote sources may require network access. Internal test and beta builds with
+an embedded catalog can refresh from the bundled ZIP offline. The option
+declares `host-write`, `network`, and `long-running` effects. The result includes
+a diagnostic log path if the log was written. In a strictly read-only context,
+skip root doctor and inspect the nearest project-local `.pico-env.json` (or
 `~/.pico/.pico-env.json`), the Host's local plugin manifest or registry entry,
 and installed plugin files. These static checks do not refresh the release
 catalog and therefore cannot verify catalog freshness. Root doctor should report

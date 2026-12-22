@@ -31,6 +31,7 @@ Use the name, package name, container, and SDK version from `conversion-contract
 
 ```bash
 pico-cli project create \
+  --sdk-type spatial \
   --dir <output_project> \
   --name <app_name> \
   --package <package_name> \
@@ -38,8 +39,17 @@ pico-cli project create \
   --sdk <sdk_version>
 ```
 
-Must not use `--force` to overwrite an existing Gradle project. When the target directory is
-non-empty, stop and request a new output location.
+Keep `--sdk-type spatial` explicit for unconfigured output directories: `pico-cli project create`
+can infer the SDK type only when `<output_project>` is inside an already configured PICO project,
+and rejects unconfigured directories without it. Passing `--sdk-type spatial` also works when
+`<output_project>` is already configured for `spatial`.
+
+Must not use `--force` to overwrite an existing Gradle project or existing source files. If
+`<output_project>` contains only PICO/Host setup files written by `pico-cli project configure`
+(such as `.pico-env.json`, `.gitignore`, or Host plugin directories, with no existing Gradle or
+source files), keep that configured target directory and proceed with `pico-cli project create`
+(which preserves the managed `.gitignore` block). When `<output_project>` contains any other
+existing project or source files, stop and request a new output location.
 
 Container selection:
 
@@ -105,8 +115,9 @@ SpatialView(
 The source side calls after each state stabilizes:
 
 ```js
-measureThreeSceneAabb({ root: sceneRoot, stateId: 'fully-assembled' })
+measureThreeSceneAabb({ root: sceneRoot, stateId: 'fully-assembled' });
 ```
+
 - Create a single `migrated-scene-root` that uniformly carries the unit, forward axis, and overall
   fit transform.
 - Build Entities according to the source scene's parent-child relationships; do not flatten all
@@ -223,15 +234,15 @@ to replace complete source pages.
 
 Define symmetric cleanup for each creation behavior:
 
-| Creation | Cleanup |
-|---|---|
-| Entity | `destroy()` |
-| Resource | `close()` or owner destruction |
-| ECS System | unregister |
-| tracking provider | stop |
-| event subscription | unsubscribe |
-| coroutine | cancel |
-| audio/video player | stop/release |
+| Creation           | Cleanup                        |
+| ------------------ | ------------------------------ |
+| Entity             | `destroy()`                    |
+| Resource           | `close()` or owner destruction |
+| ECS System         | unregister                     |
+| tracking provider  | stop                           |
+| event subscription | unsubscribe                    |
+| coroutine          | cancel                         |
+| audio/video player | stop/release                   |
 
 Use fixed-capacity pools for high-frequency created content. Capacity comes from the source project
 peak or the migration contract; do not guess during implementation.

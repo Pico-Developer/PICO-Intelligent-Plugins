@@ -149,8 +149,8 @@ in the first minute to 0.9 GB at idle. After roughly two hours with the display 
 `Unknown`; available guest memory fell below 400 MB and swap was exhausted. Use the current
 AVD's baseline and RAM size when interpreting a new run.
 
-`emulator start --watch` detects a process exit or ADB going offline. A guest under memory
-pressure can remain online throughout, so keep sampling during long runs.
+`pico-cli emulator status` checks process and ADB availability for the selected AVD.
+A guest under memory pressure can remain online throughout, so keep sampling during long runs.
 
 **Decide whether to restart.** Rising PSS alone warrants another sample. Apply the thresholds and
 recovery steps in [health-and-recovery.md](health-and-recovery.md). A matching low-memory kill in

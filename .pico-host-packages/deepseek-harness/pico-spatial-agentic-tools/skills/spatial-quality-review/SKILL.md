@@ -42,6 +42,15 @@ regex hits, a green build, or an unverified historical workaround is not a quali
 - SDK migration, visual implementation or publication → `spatial-sdk-update`,
   `spatial-design-to-app` or `release-to-vibelab`.
 
+## Publication handoff
+
+When the user explicitly requests VibeLab publication, hand it off to `release-to-vibelab`
+from the user-level PICO General Agentic Tools plugin (`pico-general-agentic-tools`). Verify
+that the Skill is discoverable in the current Host before handing off. If it is unavailable,
+report the publication handoff as blocked and keep the review verdict and evidence. Direct
+the user to `pico-cli setup` for their Host, then resume the handoff once the Host discovers
+the Skill. A request for review or delivery readiness alone ends with the review result.
+
 ## Application composition boundary
 
 This is a Spatial application specialist. It composes domain/device Skills; it is not a new CLI

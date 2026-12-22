@@ -1,6 +1,6 @@
 ---
 name: spatial-sdk-scene-builder
-description: Implements and repairs code-owned Entity scenes in a PICO Spatial Android/Kotlin app, including loading, hierarchy, transforms, placement, alignment, clipping, and validation. For app-level delivery, use spatial-app-dev-workflow as the development backbone and apply this skill to the current scene implementation step. Use spatial-editor for new or revised Editor-authored content. When an existing `.bundle` and `.scenes.json` pair needs app integration, this skill may handle the Kotlin Entity step within the enclosing app integration workflow. Do not infer Kotlin ownership merely because an app will consume Editor-authored content.
+description: Plans, implements, and repairs code-owned Entity scenes in a PICO Spatial Android/Kotlin app, including loading, hierarchy, transforms, placement, alignment, clipping, and validation. For app-level delivery, use spatial-app-dev-workflow as the development backbone and apply this skill to the current scene implementation step. NOT for new or revised Editor-authored content. Use spatial-editor for that work. When an existing `.bundle` and `.scenes.json` pair needs app integration, this skill may handle the Kotlin Entity step within the enclosing app integration workflow. Do not infer Kotlin ownership merely because an app will consume Editor-authored content.
 license: 'Apache-2.0'
 ---
 
@@ -24,9 +24,12 @@ Skill's installation/network policy, pinned dependencies and any prepared interp
 
 ## Outcome
 
-Implement the requested scene outcome as PICO Spatial SDK Kotlin code. Select
-the request scope before editing:
+Select the deliverable before editing:
 
+- **Plan-only mode:** when the user asks only for an offline layout, coordinates,
+  or transform JSON, deliver the checked plan following [scene plan format](references/scene-plan-format.md).
+  Reply inline unless a file is requested. Leave the app unchanged and stop
+  before authoring, building or running the scene.
 - **Complete-scene mode:** create, assemble, reproduce, or materially revise the
   requested scene and own the complete runnable result.
 - **Focused-placement mode:** repair or implement the requested placement of one
@@ -34,13 +37,13 @@ the request scope before editing:
   hierarchy, composition, behavior, and transforms; do not expand the request
   into a full-scene redesign.
 
-Both modes are first-class uses of this skill. Static placement is not a reason
+The two implementation modes deliver Kotlin scene changes. Static placement is not a reason
 to route away from this skill when Kotlin code owns the Entity. Lights,
 particle emitters, and other effect-bearing Entities remain in scope when the
 task is to create, attach, transform, or validate them in code.
 
-A transform plan or coordinate calculation is supporting evidence, not the
-implemented result. For new or existing app delivery, follow
+When implementation is requested, a transform plan is supporting evidence.
+For new or existing app delivery, follow
 `spatial-app-dev-workflow` as the development backbone. Read
 `spatial-app-onboarding` when the project needs a scaffold. Read the relevant
 `spatial-design-to-app` design guidance when the current scene or UI has an
@@ -226,6 +229,15 @@ or wait duration. Handoff responses select `resume_3d_generation_workflow`. Use
   internals or reconstruct meters manually from pixels.
 - Do not guess source bounds, units, pivot semantics, up axis, or model-forward
   direction. Keep unresolved facts explicit.
+- Anchor window-dependent placements to the usable region of the
+  `SpatialView` and bounded `WindowContainer`. Keep the relationship relative
+  even when a sample size is known. In Kotlin, measure the region in meters
+  at runtime, recompute on resize and verify the final visual bounds.
+  For a single-axis adjustment, preserve the other axes. Add a delta
+  measured from current bounds to the current position. Use a retained
+  base position only with bounds measured at that base pose.
+  If a required gap and containment conflict, report no-fit before moving
+  the object. Never discard the gap by clamping the position.
 - Apply translation in the space that owns the Entity's
   `TransformComponent.position`; do not mix parent-local, view-local, and
   container coordinates.
@@ -284,13 +296,18 @@ app or managed Codegen build succeeds.
 
 ## Completion Contract
 
+For plan-only mode, give units, parent spaces and the constraints you checked.
+Report numeric results for known bounds. For runtime-dependent bounds, give
+the placement rule and explain when it fits. Flag missing inputs or conflicts.
+Reserve claims of runtime containment for measured implementations.
+
 For complete-scene mode, report the scene root, important Entities, hierarchy,
 assets, coordinate spaces, complete composition, and reviewed full-scene views.
 For focused-placement mode, report the target, reference or region, preserved
 invariants, changed source locations, and views that prove the requested local
 relationship; do not claim unrelated parts of the scene were revalidated.
 
-For both modes, report verified scale and orientation evidence, bounds sources,
+For both implementation modes, report verified scale and orientation evidence, bounds sources,
 runtime constraint results, build and launch status, relevant source-gate and
 log findings, screenshot or recording paths, and any exact blocker. Separate
 numeric constraint status from visual status. If an available capture cannot

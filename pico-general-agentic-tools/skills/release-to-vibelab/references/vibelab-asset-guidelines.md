@@ -196,6 +196,19 @@ Hard requirements:
   calls; or skip video.
 - Aspect ratio: `16:9`.
 - Dimensions: `2560 x 1440`.
+- Emulator Agent captures: set the emulator to the high graphics level and restart before capture
+  (`pico-cli emulator config set quality high --avd <avd> --location <bundle> -y`), verify
+  `adb shell wm size` reports `2560x2558`, then use `pico-cli capture screenshot --aspect 16:9`
+  and `pico-cli capture record start --aspect 16:9 --no-cursor` followed by
+  `pico-cli capture record stop`. High quality yields native
+  2560x1440 files; a default-quality 2160x1215 capture fails the dimension check. Do not use the
+  combined `capture record` (it has no `--aspect` and records the square 2560x2558 view) and do not
+  crop or scale a square recording for VibeLab. The quality level
+  is persistent and capture does not restore it. `emulator config set quality` records the previous
+  level in a restore marker; after capture run
+  `pico-cli emulator config restore quality --avd <avd> --location <bundle> -y`, restart if required,
+  and verify the level and display size. The restore command applies the recorded level, verifies
+  readback, and removes the marker.
 - Each image: less than `5 MB`.
 - Each video: at most `500 MB`.
 - Included video: `30-60` seconds at `2560 x 1440`, with the core experience visible in the first

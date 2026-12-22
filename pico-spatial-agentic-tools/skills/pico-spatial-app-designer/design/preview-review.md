@@ -270,6 +270,10 @@ Body: show the specific events directly
   Subwindow for accompanying details/tools, and suitable popups, Sheets or dialogs for temporary
   content. Select by role with no component quota. Judge placement, scale and occlusion in the
   supplied spatial views, including how UI panels belong to their objects and task.
+  For Planar TabBar, trace the entire window shell and check the
+  [attachment placement](design-reference/components/TabBar/README.md#placement).
+  A bar inside the application background or positioned only above an inset page frame needs
+  correction; selecting pages successfully does not establish correct window attachment.
 - **4.5 — Standard and custom composition.** Check controls against the
   [SUI/custom guidance](../SKILL.md#compose-preview-from-component-knowledge) and
   [CE-010](counterexamples.md#ce-010-redrawing-controls-before-component-selection). A custom outer
@@ -332,8 +336,11 @@ Body: show the specific events directly
 
 - **5.1 — Clear visual focus.** Typography, placement, whitespace, backgrounds, badges and
   actions establish a focus appropriate to the task. Identify ordinary information and secondary
-  actions whose emphasis competes with it. This does not require a particular color or a uniformly
-  unboxed page.
+  actions whose emphasis competes with it. Check the combined information density at the intended
+  window size: the current activity and main controls remain easy to find among metrics, upcoming
+  steps and history. Apply [task priority](design-reference/general-rules.md#prioritize-the-current-task)
+  while preserving required information and discoverable access to details. This does not require
+  a particular color or a uniformly unboxed page.
 - **5.2 — Action emphasis.** Apply the
   [Button emphasis guidance](design-reference/components/Button/README.md#plan-composition-emphasis-and-color-pairing).
   Compare soft, strong and transparent treatments by recognition and priority. Check both weak
@@ -352,6 +359,15 @@ Body: show the specific events directly
   On custom backgrounds, choose text and nested control colors together: default fills can blend
   into their parent even with readable labels. Apply
   [CE-014](counterexamples.md#ce-014-default-action-fill-blends-into-its-parent).
+  When high contrast is part of the reviewed scope, inspect default and high-contrast views, confirming each
+  image's actual state. Selection and increased contrast follow the
+  [state emphasis guidance](design-reference/general-rules.md#backgrounds-and-colors): prefer
+  highlights, fills, text/icon contrast or state markers; check for added outlines without an
+  explicit requirement in the user's supplied design materials. Check hierarchy as well as text, control and focus visibility; retain the
+  accessibility function when correcting visual competition. Designer reviews the supplied Preview
+  views and records missing design evidence needed to judge the affected states. After implementation,
+  native visual acceptance compares runtime views of both states under
+  [restoration verification](../../spatial-design-to-app/SKILL.md#verification).
 
 **Problem:** A calendar uses equally strong filled Buttons for New event, Previous month, Today,
 Next month and every row's Edit/Delete actions. Each is readable alone, but the whole view gives
@@ -368,13 +384,25 @@ Judge their combined effect in the task context.
 
 - **5.5 — Distinguishable items.** Inspect repeated content on its actual background. Transparent
   items remain distinguishable through layout; filled items have visible separation from the
-  surface beneath and readable text.
+  surface beneath and readable text. For application-authored outer card and internal row borders,
+  verify that the user's supplied design materials explicitly require each treatment under
+  [border guidance](design-reference/general-rules.md#backgrounds-and-colors). Remove unsupported
+  outlines and preserve grouping and selection through spacing, alignment, highlights or state
+  markers. Retain standard components' built-in borders and focus/error indicators; source-required
+  outlines keep their intended scope and prominence.
 - **5.6 — Redundant fills.** Inspect both nested fills and repeated large filled blocks that give
   statistics, supporting information and main content equal prominence. Follow the
   [shared background guidance](design-reference/general-rules.md#backgrounds-and-colors): standalone
   regions and organizing containers default to transparency over a readable background. Preserve
   standard control surfaces and established source/user exceptions; do not judge a composition by
   background count.
+  For a suspected whole-page frame, trace the shell, application root and page organizer, including
+  gradients, borders, shadows, pseudo-elements and padding that exposes the outer fill. Separate
+  system material from application fills and apply [CE-001](counterexamples.md#ce-001-nested-application-backgrounds).
+  When a page organizer duplicates the main background without a distinct content or action purpose,
+  report a required correction: name the parent/child selectors, visible effect and owner to retain.
+  Prefer a transparent organizer while preserving layout and local cards; recheck affected
+  destinations, themes and applicable media branches. A matching agent-authored handoff is not an accepted exception.
 - **5.7 — Useful local surfaces.** Distinguish transparent layout organizers from repeated cards,
   case items and date cells. Consider whether local backgrounds clarify object and action ownership,
   even if not already present or explicitly requested. Apply both sides of
